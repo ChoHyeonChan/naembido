@@ -1,0 +1,10 @@
+[
+  { "id": "kitchen", "name": "부엌", "things": ["iron-pot", "dishwasher", "kimchi-fridge", "jang", "barley-tea", "banchan"] },
+  { "id": "bedroom", "name": "침실", "things": ["mattress", "motion-bed", "pillow", "duvet", "candle", "perfume"] },
+  { "id": "living", "name": "거실", "things": ["vacuum", "plant", "plant-grower", "board-game", "guitar", "tissue", "cat-food", "dog-toy"] },
+  { "id": "desk", "name": "책상", "things": ["laptop", "hard-drive", "power-bank", "multitool"] },
+  { "id": "outdoors", "name": "바깥", "out": true, "things": ["tent", "camp-stove", "hiking-boots", "running-shoes", "thermal-wear"] },
+  { "id": "garage", "name": "차고", "things": ["suv", "hybrid-sedan", "tire", "e-bike"] },
+  { "id": "bar", "name": "홈바", "things": ["whisky", "wine", "sparkling-water", "soda"] },
+  { "id": "town", "name": "동네", "out": true, "things": ["family-dinner", "date-dinner", "bakery-cafe", "seongbuk-cafe", "music-school"] }
+]

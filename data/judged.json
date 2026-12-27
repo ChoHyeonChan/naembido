@@ -1,0 +1,19 @@
+{
+  "alone": 1500,
+  "both": 600,
+  "split": 49,
+  "hard": [
+    81,
+    76
+  ],
+  "how": "alone : Claude 가 혼자 판정한 문장. both : Claude 와 Codex 가 따로 판정한 문장. split : 둘의 판정이 갈려 뺀 문장. hard : 시험에 갈린 29문장까지 넣어 300문장으로 쟀을 때 맞은 비율과 찾은 비율(두 판정 가운데 점수가 낮게 나오는 쪽을 정답으로 둔 값). read : 무쇠냄비의 답 158문장을 점수표, Claude, Codex 가 따로 센 수. both 는 Claude 와 Codex 가 둘 다 칭찬이라고 한 문장",
+  "read": {
+    "thing": "iron-pot",
+    "week": "2026-12-27",
+    "sentences": 158,
+    "table": 50,
+    "claude": 52,
+    "codex": 54,
+    "both": 51
+  }
+}

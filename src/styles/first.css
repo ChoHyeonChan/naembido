@@ -1,0 +1,222 @@
+/* 휴대폰 첫 화면. 빌드할 때 이 파일이 통째로 첫 HTML 의 <style> 이 된다(scripts/build.mjs).
+   이어지는 것과 넓은 화면은 site.css 에 있고, 늘 이 파일 다음에 읽힌다. */
+
+/* 바탕은 고무장갑, 그 위에 냄비. 물건 하나는 본색, 어두운 면, 밝은 면 셋으로만 그린다. */
+:root{
+  color-scheme:only light;
+  --glove:#F79DB2;        /* 분홍 고무장갑 */
+  --glove-light:#FCCBD6;
+  --gold:#F4C03C;         /* 양은 냄비 */
+  --gold-dark:#D99C1E;
+  --gold-light:#FFDD7E;
+  --steel:#DDE3E6;        /* 스댕 */
+  --steel-dark:#B3BEC4;
+  --steel-light:#F7FAFB;
+  --dish:#EAEEF0;         /* 흰 그릇 안쪽, 쓰는 자리 */
+  --green:#1F7548;        /* 초록 수세미 */
+  --green-dark:#155735;
+  --green-light:#4DA673;
+  --red:#BE2F1C;          /* 빨간 고무대야 */
+  --red-dark:#8F1F10;
+  --red-light:#DC4B34;
+  --ink:#32121A;
+  --ink-soft:#5C3A44;
+  --white:#FFFFFF;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --pop:cubic-bezier(.34,1.5,.5,1);
+  --ear:36px;
+  --bodyw:calc(100vw - 20px - 2 * var(--ear) + 10px);
+  --tilt:-11deg;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--red);overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:16px}
+body{background:var(--glove);color:var(--ink);font-family:"Naembi Sans",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-weight:500;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img,svg{display:block}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.basin :focus-visible{outline-color:var(--white)}
+
+/* 머리 */
+.top{padding:max(14px,env(safe-area-inset-top)) 16px 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;line-height:1.2;min-height:44px;text-decoration:none}
+.brand svg{width:38px;height:32px;flex:none}
+.brand small{display:block;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:-.04em}
+.season{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-underline-offset:4px;text-decoration-thickness:1px}
+h1{font-weight:700;letter-spacing:-.03em}
+.top h1{margin-top:10px}
+.top h1 a,.lead a{text-underline-offset:.16em;text-decoration-thickness:2px}
+.lead a{text-underline-offset:4px;text-decoration-thickness:1px}
+.lead .do{font-weight:700;text-decoration-thickness:2px;padding-block:12px}
+/* 처음부터 큰 글. 휴대폰에서 글자를 크게 해 두면 --fit 이 붙어 한 단계만 커지고, 뚜껑 이름은 제 크기에 머문다(app/env.js 의 fitBig) */
+.setup,.punch,.say,.pad .hint,.pad .hint b{font-size:calc(var(--fs)*var(--fit,1))}
+.dome :is(p,h2){font-size:calc(var(--fs)*var(--fit-lid,1))}
+.setup{display:block;--fs:clamp(20px,6.05vw,25px);line-height:1.36}
+.setup .many{font-size:1.35em;font-weight:800;line-height:1}
+.punch{display:block;--fs:clamp(50px,16.4vw,68px);line-height:1.12;letter-spacing:-.02em;font-weight:800}
+.punch.long{--fs:clamp(42px,13.2vw,58px);line-height:1.392}
+.punch.longer{--fs:clamp(38px,12vw,54px);line-height:1.53}
+.lead{line-height:1.5;margin-top:8px;text-wrap:balance}
+.who-pick{display:flex;gap:6px;margin:14px -16px 0;padding:4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.who-pick::-webkit-scrollbar{display:none}
+.who-pick a,.who-line a{flex:none;display:grid;place-items:center;height:44px;min-width:56px;padding:0 15px;border-radius:22px;background:var(--glove-light);font-size:17px;font-weight:700;text-decoration:none;transition:transform .14s var(--ease)}
+.who-pick a[aria-current]{background:var(--ink);color:var(--white)}
+
+/* 탑 */
+.tower{position:relative;width:var(--bodyw);margin:0 auto;padding-top:44px}
+.lid{position:relative;z-index:2;width:calc(100% + 6px);margin-left:-3px;transform-origin:4% 100%;transition:transform .16s ease-in}
+.knob{position:relative;width:56px;height:26px;margin:0 auto -7px;background:var(--red);border-radius:20px 20px 12px 12px}
+.knob::before{content:"";position:absolute;left:10px;top:6px;width:14px;height:6px;border-radius:3px;background:var(--red-light)}
+.knob::after{content:"";position:absolute;left:18px;bottom:-6px;width:20px;height:10px;background:var(--red-dark);z-index:-1}
+.dome{position:relative;min-height:88px;background:var(--gold-dark);border-radius:50% 50% 0 0/100% 100% 0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 8% 9px;text-align:center}
+.dome::before{content:"";position:absolute;inset:0 5% 0 -3%;background:var(--gold);border-radius:inherit}
+.dome::after{content:"";position:absolute;left:10%;top:46px;width:30px;height:9px;border-radius:5px;background:var(--gold-light);transform:rotate(-44deg)}
+.dome p,.dome h2{position:relative;z-index:1;font-weight:800;--fs:36px;line-height:1.15;letter-spacing:-.045em;text-wrap:balance}
+.dome .mid{--fs:28px}
+.dome .small{--fs:21px;line-height:1.3}
+.dome .tiny{--fs:17px;line-height:1.4;letter-spacing:-.05em}
+/* 긴 이름은 두 줄이 된다. 윗줄이 반달에 안 잘리게 뚜껑을 조금 높인다. */
+.dome:has(.tiny){min-height:104px}
+.dome .from{--fs:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.lip{height:11px;margin:0 -5px;border-radius:6px;background:var(--gold-light)}
+
+.pot{position:relative;left:var(--dx,0);--z:4}
+.body,.ear,.rim{z-index:var(--z)}
+.rim{position:relative;height:14px;margin:0 -6px;border-radius:7px;background:var(--l)}
+.body{position:relative;background:var(--d);color:var(--t);border-radius:0 0 var(--rad) var(--rad);overflow:hidden;padding:20px 30px 20px 22px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.body::before{content:"";position:absolute;inset:0 13px 9px 0;background:var(--c);border-radius:0 0 calc(var(--rad) - 4px) calc(var(--rad) - 2px)}
+.body::after{content:"";position:absolute;left:6px;top:16px;width:6px;height:min(38%,84px);border-radius:3px;background:var(--l)}
+.body>*{position:relative;z-index:1}
+.gold{--c:var(--gold);--d:var(--gold-dark);--l:var(--gold-light);--t:var(--ink);--rad:58px}
+.steel{--c:var(--steel);--d:var(--steel-dark);--l:var(--steel-light);--t:var(--ink);--rad:40px;--z:6;--dx:3px}
+.green{--c:var(--green);--d:var(--green-dark);--l:var(--green-light);--t:var(--white);--rad:74px;--z:8;--dx:-3px}
+.green :focus-visible{outline-color:var(--white)}
+.ear{position:absolute;top:26px;width:calc(var(--ear) + 6px);aspect-ratio:42/66;color:var(--c)}
+.ear path{fill:currentColor}
+.ear .in{fill:var(--d)}
+.ear.l{right:calc(100% - 6px);transform:scaleX(-1)}
+.ear.r{left:calc(100% - 6px)}
+.ear svg{width:100%;height:100%;overflow:visible;transform-origin:0 70%}
+
+.say{font-weight:700;letter-spacing:-.035em;text-wrap:balance;line-height:1.36;--fs:22px;margin-block:auto;transition:opacity .14s ease}
+.say.s{--fs:38px;line-height:1.22;letter-spacing:-.045em}
+.say.m{--fs:27px;line-height:1.3}
+.say.xl{--fs:19px;line-height:1.42;letter-spacing:-.03em}
+.first .say.s{--fs:clamp(34px,11.4vw,46px);line-height:1.18}
+.src{margin-top:8px;text-wrap:balance}
+.src b{display:block;font-size:17px;font-weight:700;line-height:1.4}
+.src .q{font-size:15px;line-height:1.45;margin-top:1px}
+/* 이번 주 답에서 새로 골라 온 말 */
+.src .q strong{display:block;font-weight:700}
+.acts{display:flex;justify-content:center;align-items:center;gap:4px 6px;flex-wrap:wrap;margin-top:6px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 5px;font-size:15px;font-weight:500;background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.acts button{font-weight:700;text-decoration-thickness:2px}
+/* 냄비 아래 귀퉁이에 선 물건이 이 줄의 끝을 가리지 않게 반대쪽으로 비킨다 */
+.steel .acts{margin-right:28px}
+.green .acts{margin-left:36px}
+.pot .acts button{padding:0 15px;border-radius:22px;background:var(--d);text-decoration:none;transition:transform .14s var(--ease)}
+/* 물건은 제 냄비의 아래 귀퉁이에, 다음 냄비의 테를 딛고 선다. 첫 물건만 뚜껑 옆으로 고개를 내민다 */
+.item{position:absolute;z-index:calc(var(--z) + 1);width:clamp(62px,17vw,72px);aspect-ratio:1;bottom:-7px;clip-path:inset(-60px -60px 0 -60px)}
+.item img{position:absolute;left:-10%;bottom:-10%;width:120%;max-width:none;height:120%;transform:none}
+.steel .item{right:-9px}
+.green .item{left:-9px}
+/* 앞에 선 물건이 같은 색 냄비에 묻히지 않게 냄비 그늘색으로 테를 두른다 */
+.steel .item img{filter:drop-shadow(-1.5px 0 0 var(--steel-dark)) drop-shadow(0 -1.5px 0 var(--steel-dark))}
+.green .item img{filter:drop-shadow(1.5px 0 0 var(--green-dark)) drop-shadow(0 -1.5px 0 var(--green-dark))}
+.first .item{z-index:calc(var(--z) - 1);width:clamp(80px,23vw,94px);right:4px;bottom:calc(100% - 9px)}
+.first .item:not(.wide) img{filter:drop-shadow(-2px 0 0 var(--gold-dark)) drop-shadow(0 -2px 0 var(--gold-dark))}
+/* 앞에 선 물건이 뚜껑 글을 가리지 않게 글을 조금 왼쪽으로 민다 */
+.tower:has(.first .item:not(.wide)) .dome :is(h2,.from){margin-right:13%}
+.first .item.wide{z-index:1;width:184px;aspect-ratio:184/128;right:-42px;bottom:calc(100% - 26px);clip-path:inset(-60px -60px 6px -60px)}
+.first .item.wide img{left:0;bottom:0;width:100%;height:100%}
+/* 바꾸는 동안에도 「다른 말」 단추는 그 자리에 있다 */
+.src b,.src .q,.acts a{transition:opacity .14s ease}
+
+/* 흰 그릇 */
+.bowl{position:relative;z-index:10;width:calc(100vw - 20px);margin-left:calc((var(--bodyw) - 100vw + 20px)/2)}
+.bowl .rim{--l:var(--steel);margin:0;height:12px;border-radius:6px}
+.bowl .in{position:relative;margin:0 6px;background:var(--steel-dark);border-radius:0 0 140px 140px/0 0 160px 160px;padding:18px 20px 16px;text-align:center;overflow:hidden}
+.bowl .in::before{content:"";position:absolute;inset:0 13px 9px 0;background:var(--white);border-radius:0 0 134px 138px/0 0 154px 158px}
+.bowl .in>*{position:relative;z-index:1}
+.ask{font-size:16px;line-height:1.45;text-wrap:balance}
+.ask strong{display:block;font-size:22px;font-weight:700;letter-spacing:-.035em}
+.pad{position:relative;aspect-ratio:480/300;margin:12px auto 0;max-width:340px;background:var(--dish);border-radius:16px 16px 62px 62px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:inherit}
+/* 고대비 화면에서도 글씨와 칸은 제 색을 지킨다 */
+.pad{forced-color-adjust:none}
+/* 쓰는 줄 */
+.pad.line{background:linear-gradient(var(--steel-dark),var(--steel-dark)) 50% 76%/76% 2px no-repeat,var(--dish)}
+.pad .hint{position:absolute;inset:0 0 24% 0;display:grid;align-content:center;gap:4px;padding:0 14px;--fs:15px;line-height:1.45;color:#53474B;pointer-events:none;text-wrap:balance}
+.pad .hint b{--fs:18px;letter-spacing:-.02em;color:var(--ink)}
+.pad-to{font-size:17px;font-weight:700;line-height:1.4;padding:2px 60px 4px;text-wrap:balance}
+.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:none;resize:none;text-align:center;font-size:22px;font-weight:700;line-height:1.4;padding:30px 24px 16px}
+.pad-ctl{display:flex;justify-content:center;gap:0 2px;flex-wrap:wrap;margin-top:2px}
+.pad-ctl button{background:none;min-height:44px;padding:0 9px;font-size:16px;font-weight:700;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.foot{height:26px;width:128px;margin:-3px auto 0;background:var(--steel-dark);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);position:relative;z-index:-1}
+
+/* 고무대야 */
+.basin{position:relative;z-index:11;margin-top:-16px;background:var(--red);color:var(--white)}
+.basin::before{content:"";display:block;height:24px;background:var(--red-light);border-bottom:8px solid var(--red-dark);box-sizing:content-box}
+.basin-in{padding:26px 16px 30px;max-width:520px;margin:0 auto}
+.field label{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.field small{font-size:15px;font-weight:500;letter-spacing:0;margin-left:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(--white);color:var(--ink);padding:0 16px;font-size:18px;font-weight:700;margin-top:6px;appearance:none}
+.btn{display:grid;place-items:center;width:100%;min-height:52px;padding:0 18px;border-radius:26px;background:var(--red-dark);color:var(--white);font-size:17px;font-weight:700;text-align:center;text-decoration:none;line-height:1.3;transition:transform .14s var(--ease)}
+.btn.send{min-height:70px;margin-top:18px;border-radius:35px;background:var(--gold);color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.04em}
+.go{display:inline-grid;place-items:center;min-height:60px;padding:0 28px;margin-top:24px;border-radius:30px;background:var(--ink);color:var(--white);font-size:20px;font-weight:800;letter-spacing:-.03em;text-decoration:none}
+
+/* 휴대폰과 태블릿 : 「마지막 줄 쓰기」가 화면 아래에 떠 있다가, 그 줄에 닿으면 사라진다 */
+@media (max-width:999px){
+  .jump{position:fixed;z-index:20;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .2s ease,transform .24s var(--ease),visibility 0s .24s}
+  .jump.on{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .24s var(--ease)}
+  .jump .go{pointer-events:auto;margin:0;min-height:54px;font-size:18px;padding:0 26px}
+}
+@media (max-width:599px){
+  /* 뚜껑 앞에 선 물건에 긴 이름이 닿지 않게 한 단계 줄인다 */
+  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:25px}
+  .write .top .lead a{padding-block:13px}
+  .write .top .lead a.nb{margin-left:8px}
+}
+/* 폭 375 에서 설명 글이 세 줄에 들어가게 한다. 네 줄이 되면 첫 말의 원문 링크가 첫 화면 밖으로 밀린다 */
+@media (max-width:389px){
+  .write .top .lead a.nb{margin-left:3px}
+}
+@media (max-width:379px){
+  .dome{padding-inline:4%}
+  .dome p,.dome h2{--fs:31px}.dome .mid{--fs:25px}
+  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:23px}
+  .tower:has(.first .item:not(.wide)) .dome .tiny{margin-right:16%}
+  .acts a,.acts button{font-size:14px;padding:0 3px}
+  .pot .acts button{padding:0 12px}
+  /* 단추 셋이 그릇의 둥근 테에 닿지 않게 한다 */
+  .pad-ctl button{padding:0 5px;font-size:15px}
+}
+@media (max-width:349px){
+  .brand small{display:none}
+  .pad-ctl{padding-inline:20px}
+  .first .item:not(.wide){width:68px}
+  .tower:has(.first .item:not(.wide)) .dome :is(h2,.from){margin-right:22%}
+  .tower:has(.first .item:not(.wide)) .dome .tiny{margin-right:4%}
+}
+/* 글자를 두 배로 키워 폭이 반으로 준 화면 */
+@media (max-width:260px){
+  .bar{flex-wrap:wrap}
+}
+/* 낮은 휴대폰에서도 첫 화면에 첫 냄비의 말이 보인다 */
+@media (max-width:599px) and (max-height:700px){
+  .bar{margin-bottom:-4px}
+  .write .top h1{margin-top:6px}
+  .write .top .lead{margin-top:4px;line-height:1.45}
+  .dome{min-height:78px}
+  .first .src{margin-top:4px}
+  .punch{--fs:clamp(42px,13vw,52px)}
+  .who-pick{margin-top:8px}
+  .tower{padding-top:34px}
+  .first .say.s{--fs:clamp(30px,9.6vw,38px)}
+  .first .body{padding-top:14px}
+}

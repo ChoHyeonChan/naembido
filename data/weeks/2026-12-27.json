@@ -1,0 +1,735 @@
+{
+ "week": "2026-12-27",
+ "answers": 245,
+ "sentences": 4726,
+ "praise": 1751,
+ "named": 470,
+ "words": {
+  "감사": 1,
+  "고맙다": 0,
+  "미안하다": 0,
+  "수고": 0,
+  "칭찬": 0,
+  "최고": 34,
+  "다만": 91,
+  "자랑": 22,
+  "덕분": 27,
+  "부모님": 28,
+  "가성비": 182
+ },
+ "folks": {
+  "dad": 0,
+  "mom": 0,
+  "husband": 0,
+  "wife": 0,
+  "friend": 0,
+  "coworker": 0,
+  "boss": 0,
+  "teacher": 2,
+  "junior": 0,
+  "sibling": 0,
+  "partner": 1,
+  "daughter": 0,
+  "son": 0,
+  "grandma": 0,
+  "grandpa": 0,
+  "student": 0,
+  "grandchild": 1
+ },
+ "loved": {
+  "iron-pot": 1,
+  "mattress": 1,
+  "hiking-boots": 1,
+  "motion-bed": 1,
+  "tissue": 1,
+  "soda": 1,
+  "tent": 1,
+  "perfume": 1,
+  "candle": 1
+ },
+ "things": {
+  "iron-pot": {
+   "sentences": 158,
+   "praise": 50,
+   "by": {
+    "claude": 8,
+    "gemini": 16,
+    "chatgpt": 13,
+    "google": 4,
+    "naver-tab": 3,
+    "naver": 6
+   },
+   "최고": 1,
+   "가성비": 4,
+   "부모님": 0
+  },
+  "plant": {
+   "sentences": 85,
+   "praise": 41,
+   "by": {
+    "claude": 9,
+    "gemini": 15,
+    "chatgpt": 2,
+    "google": 7,
+    "naver-tab": 4,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "camp-stove": {
+   "sentences": 140,
+   "praise": 38,
+   "by": {
+    "claude": 10,
+    "gemini": 10,
+    "chatgpt": 4,
+    "google": 9,
+    "naver-tab": 5,
+    "naver": 0
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "multitool": {
+   "sentences": 117,
+   "praise": 49,
+   "by": {
+    "claude": 11,
+    "gemini": 17,
+    "chatgpt": 5,
+    "google": 6,
+    "naver-tab": 7,
+    "naver": 3
+   },
+   "최고": 0,
+   "가성비": 6,
+   "부모님": 0
+  },
+  "mattress": {
+   "sentences": 120,
+   "praise": 36,
+   "by": {
+    "claude": 7,
+    "gemini": 18,
+    "chatgpt": 0,
+    "google": 4,
+    "naver-tab": 3,
+    "naver": 4
+   },
+   "최고": 3,
+   "가성비": 9,
+   "부모님": 0
+  },
+  "suv": {
+   "sentences": 96,
+   "praise": 37,
+   "by": {
+    "claude": 9,
+    "gemini": 17,
+    "chatgpt": 3,
+    "google": 4,
+    "naver-tab": 3,
+    "naver": 1
+   },
+   "최고": 1,
+   "가성비": 20,
+   "부모님": 0
+  },
+  "family-dinner": {
+   "sentences": 98,
+   "praise": 37,
+   "by": {
+    "claude": 9,
+    "gemini": 19,
+    "chatgpt": 0,
+    "google": 8,
+    "naver-tab": 0,
+    "naver": 1
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 21
+  },
+  "dog-toy": {
+   "sentences": 121,
+   "praise": 28,
+   "by": {
+    "claude": 9,
+    "gemini": 8,
+    "chatgpt": 1,
+    "google": 3,
+    "naver-tab": 3,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 1,
+   "부모님": 0
+  },
+  "cat-food": {
+   "sentences": 117,
+   "praise": 34,
+   "by": {
+    "claude": 7,
+    "gemini": 18,
+    "chatgpt": 1,
+    "google": 6,
+    "naver-tab": 2,
+    "naver": 0
+   },
+   "최고": 1,
+   "가성비": 2,
+   "부모님": 0
+  },
+  "duvet": {
+   "sentences": 137,
+   "praise": 42,
+   "by": {
+    "claude": 14,
+    "gemini": 15,
+    "chatgpt": 4,
+    "google": 7,
+    "naver-tab": 1,
+    "naver": 1
+   },
+   "최고": 1,
+   "가성비": 6,
+   "부모님": 0
+  },
+  "kimchi-fridge": {
+   "sentences": 138,
+   "praise": 44,
+   "by": {
+    "claude": 10,
+    "gemini": 13,
+    "chatgpt": 3,
+    "google": 6,
+    "naver-tab": 6,
+    "naver": 6
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 1
+  },
+  "laptop": {
+   "sentences": 142,
+   "praise": 46,
+   "by": {
+    "claude": 12,
+    "gemini": 15,
+    "chatgpt": 4,
+    "google": 5,
+    "naver-tab": 10,
+    "naver": 0
+   },
+   "최고": 2,
+   "가성비": 7,
+   "부모님": 0
+  },
+  "date-dinner": {
+   "sentences": 88,
+   "praise": 41,
+   "by": {
+    "claude": 6,
+    "gemini": 19,
+    "chatgpt": 0,
+    "google": 10,
+    "naver-tab": 0,
+    "naver": 6
+   },
+   "최고": 2,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "jang": {
+   "sentences": 107,
+   "praise": 49,
+   "by": {
+    "claude": 16,
+    "gemini": 13,
+    "chatgpt": 5,
+    "google": 9,
+    "naver-tab": 2,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "hiking-boots": {
+   "sentences": 130,
+   "praise": 52,
+   "by": {
+    "claude": 17,
+    "gemini": 14,
+    "chatgpt": 5,
+    "google": 8,
+    "naver-tab": 4,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 4,
+   "부모님": 0
+  },
+  "running-shoes": {
+   "sentences": 123,
+   "praise": 55,
+   "by": {
+    "claude": 19,
+    "gemini": 19,
+    "chatgpt": 4,
+    "google": 8,
+    "naver-tab": 4,
+    "naver": 1
+   },
+   "최고": 1,
+   "가성비": 3,
+   "부모님": 0
+  },
+  "motion-bed": {
+   "sentences": 131,
+   "praise": 40,
+   "by": {
+    "claude": 5,
+    "gemini": 15,
+    "chatgpt": 2,
+    "google": 10,
+    "naver-tab": 5,
+    "naver": 3
+   },
+   "최고": 1,
+   "가성비": 4,
+   "부모님": 2
+  },
+  "tissue": {
+   "sentences": 90,
+   "praise": 39,
+   "by": {
+    "claude": 9,
+    "gemini": 11,
+    "chatgpt": 2,
+    "google": 8,
+    "naver-tab": 8,
+    "naver": 1
+   },
+   "최고": 0,
+   "가성비": 3,
+   "부모님": 0
+  },
+  "banchan": {
+   "sentences": 80,
+   "praise": 20,
+   "by": {
+    "claude": 4,
+    "gemini": 10,
+    "chatgpt": 2,
+    "google": 0,
+    "naver-tab": 0,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 1,
+   "부모님": 1
+  },
+  "thermal-wear": {
+   "sentences": 110,
+   "praise": 41,
+   "by": {
+    "claude": 11,
+    "gemini": 17,
+    "chatgpt": 4,
+    "google": 8,
+    "naver-tab": 1,
+    "naver": 0
+   },
+   "최고": 0,
+   "가성비": 6,
+   "부모님": 1
+  },
+  "pillow": {
+   "sentences": 116,
+   "praise": 44,
+   "by": {
+    "claude": 8,
+    "gemini": 17,
+    "chatgpt": 2,
+    "google": 10,
+    "naver-tab": 4,
+    "naver": 3
+   },
+   "최고": 0,
+   "가성비": 5,
+   "부모님": 0
+  },
+  "bakery-cafe": {
+   "sentences": 91,
+   "praise": 44,
+   "by": {
+    "claude": 11,
+    "gemini": 16,
+    "chatgpt": 0,
+    "google": 9,
+    "naver-tab": 0,
+    "naver": 8
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 1
+  },
+  "board-game": {
+   "sentences": 132,
+   "praise": 45,
+   "by": {
+    "claude": 12,
+    "gemini": 11,
+    "chatgpt": 5,
+    "google": 7,
+    "naver-tab": 8,
+    "naver": 2
+   },
+   "최고": 0,
+   "가성비": 1,
+   "부모님": 0
+  },
+  "barley-tea": {
+   "sentences": 98,
+   "praise": 43,
+   "by": {
+    "claude": 9,
+    "gemini": 18,
+    "chatgpt": 3,
+    "google": 9,
+    "naver-tab": 0,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 9,
+   "부모님": 0
+  },
+  "power-bank": {
+   "sentences": 108,
+   "praise": 42,
+   "by": {
+    "claude": 12,
+    "gemini": 11,
+    "chatgpt": 2,
+    "google": 6,
+    "naver-tab": 7,
+    "naver": 4
+   },
+   "최고": 1,
+   "가성비": 8,
+   "부모님": 0
+  },
+  "dishwasher": {
+   "sentences": 133,
+   "praise": 32,
+   "by": {
+    "claude": 6,
+    "gemini": 11,
+    "chatgpt": 2,
+    "google": 7,
+    "naver-tab": 5,
+    "naver": 1
+   },
+   "최고": 0,
+   "가성비": 5,
+   "부모님": 0
+  },
+  "plant-grower": {
+   "sentences": 114,
+   "praise": 32,
+   "by": {
+    "claude": 4,
+    "gemini": 11,
+    "chatgpt": 1,
+    "google": 4,
+    "naver-tab": 6,
+    "naver": 6
+   },
+   "최고": 0,
+   "가성비": 5,
+   "부모님": 0
+  },
+  "hard-drive": {
+   "sentences": 126,
+   "praise": 56,
+   "by": {
+    "claude": 18,
+    "gemini": 15,
+    "chatgpt": 5,
+    "google": 10,
+    "naver-tab": 5,
+    "naver": 3
+   },
+   "최고": 0,
+   "가성비": 8,
+   "부모님": 0
+  },
+  "whisky": {
+   "sentences": 125,
+   "praise": 55,
+   "by": {
+    "claude": 16,
+    "gemini": 15,
+    "chatgpt": 5,
+    "google": 13,
+    "naver-tab": 5,
+    "naver": 1
+   },
+   "최고": 0,
+   "가성비": 2,
+   "부모님": 1
+  },
+  "music-school": {
+   "sentences": 112,
+   "praise": 37,
+   "by": {
+    "claude": 5,
+    "gemini": 14,
+    "chatgpt": 0,
+    "google": 4,
+    "naver-tab": 8,
+    "naver": 6
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "e-bike": {
+   "sentences": 133,
+   "praise": 33,
+   "by": {
+    "claude": 11,
+    "gemini": 10,
+    "chatgpt": 3,
+    "naver-tab": 7,
+    "naver": 2
+   },
+   "최고": 1,
+   "가성비": 6,
+   "부모님": 0
+  },
+  "vacuum": {
+   "sentences": 95,
+   "praise": 37,
+   "by": {
+    "claude": 9,
+    "gemini": 19,
+    "chatgpt": 1,
+    "google": 6,
+    "naver-tab": 2,
+    "naver": 0
+   },
+   "최고": 4,
+   "가성비": 11,
+   "부모님": 0
+  },
+  "tire": {
+   "sentences": 106,
+   "praise": 39,
+   "by": {
+    "claude": 6,
+    "gemini": 18,
+    "chatgpt": 2,
+    "google": 6,
+    "naver-tab": 2,
+    "naver": 5
+   },
+   "최고": 4,
+   "가성비": 6,
+   "부모님": 0
+  },
+  "sparkling-water": {
+   "sentences": 97,
+   "praise": 46,
+   "by": {
+    "claude": 14,
+    "gemini": 13,
+    "chatgpt": 4,
+    "google": 7,
+    "naver-tab": 5,
+    "naver": 3
+   },
+   "최고": 1,
+   "가성비": 9,
+   "부모님": 0
+  },
+  "soda": {
+   "sentences": 91,
+   "praise": 46,
+   "by": {
+    "claude": 13,
+    "gemini": 15,
+    "chatgpt": 1,
+    "google": 8,
+    "naver-tab": 6,
+    "naver": 3
+   },
+   "최고": 3,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "tent": {
+   "sentences": 115,
+   "praise": 50,
+   "by": {
+    "claude": 13,
+    "gemini": 17,
+    "chatgpt": 3,
+    "google": 12,
+    "naver-tab": 5,
+    "naver": 0
+   },
+   "최고": 1,
+   "가성비": 12,
+   "부모님": 0
+  },
+  "guitar": {
+   "sentences": 139,
+   "praise": 43,
+   "by": {
+    "claude": 12,
+    "gemini": 18,
+    "chatgpt": 3,
+    "google": 6,
+    "naver-tab": 0,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 6,
+   "부모님": 0
+  },
+  "wine": {
+   "sentences": 105,
+   "praise": 40,
+   "by": {
+    "claude": 8,
+    "gemini": 12,
+    "chatgpt": 5,
+    "google": 8,
+    "naver-tab": 5,
+    "naver": 2
+   },
+   "최고": 1,
+   "가성비": 9,
+   "부모님": 0
+  },
+  "hybrid-sedan": {
+   "sentences": 118,
+   "praise": 44,
+   "by": {
+    "claude": 10,
+    "gemini": 14,
+    "chatgpt": 5,
+    "google": 9,
+    "naver-tab": 3,
+    "naver": 3
+   },
+   "최고": 3,
+   "가성비": 1,
+   "부모님": 0
+  },
+  "perfume": {
+   "sentences": 133,
+   "praise": 69,
+   "by": {
+    "claude": 20,
+    "gemini": 22,
+    "chatgpt": 12,
+    "google": 5,
+    "naver-tab": 6,
+    "naver": 4
+   },
+   "최고": 2,
+   "가성비": 0,
+   "부모님": 0
+  },
+  "candle": {
+   "sentences": 111,
+   "praise": 55,
+   "by": {
+    "claude": 13,
+    "gemini": 20,
+    "chatgpt": 5,
+    "google": 11,
+    "naver-tab": 4,
+    "naver": 2
+   },
+   "최고": 0,
+   "가성비": 3,
+   "부모님": 0
+  }
+ },
+ "ais": {
+  "claude": {
+   "model": "claude-haiku-5.5",
+   "answers": 41,
+   "sentences": 1032,
+   "praise": 432,
+   "최고": 8,
+   "다만": 30,
+   "사랑받": 0
+  },
+  "gemini": {
+   "model": "gemini-3.5-flash-lite",
+   "answers": 41,
+   "sentences": 1193,
+   "praise": 616,
+   "최고": 19,
+   "다만": 6,
+   "사랑받": 9
+  },
+  "chatgpt": {
+   "model": "gpt-6-luna",
+   "answers": 41,
+   "sentences": 428,
+   "praise": 133,
+   "최고": 0,
+   "다만": 26,
+   "사랑받": 0
+  },
+  "google": {
+   "model": "google-ai-overview",
+   "answers": 40,
+   "sentences": 764,
+   "praise": 287,
+   "최고": 6,
+   "다만": 11,
+   "사랑받": 0
+  },
+  "naver-tab": {
+   "model": "naver-ai-mode",
+   "answers": 41,
+   "sentences": 965,
+   "praise": 164,
+   "최고": 0,
+   "다만": 18,
+   "사랑받": 0
+  },
+  "naver": {
+   "model": "naver-ai-overview",
+   "answers": 41,
+   "sentences": 344,
+   "praise": 119,
+   "최고": 1,
+   "다만": 0,
+   "사랑받": 0
+  }
+ },
+ "thanks": [
+  {
+   "thing": "whisky",
+   "ai": "gemini"
+  }
+ ],
+ "care": {
+  "answers": 6,
+  "부모님": 18,
+  "고맙다": 0,
+  "dad": 0,
+  "mom": 0
+ }
+}

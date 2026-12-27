@@ -1,0 +1,65 @@
+# 월요일 아침마다 GenRank.com 의 새 측정 주를 읽어 칭찬을 다시 센다.
+# 세어 둔 숫자(data/weeks), 새로 골라 온 말(data/fresh), 원문과 맞춰 본 기록(data/seen.json)만 커밋한다. 답 원문은 남기지 않는다.
+# 공모전 심사 동안(1월 12일부터 19일까지)에는 week.mjs 가 스스로 쉰다. 그 뒤로는 다시 월요일마다 센다.
+name: 월요일에 다시 세기
+
+on:
+  schedule:
+    - cron: '30 0 * * 1' # 한국 시간 월요일 아침 9시 30분
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: week
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 남이 만든 액션은 커밋 값으로 묶는다. 쓰기 권한이 든 토큰은 디스크에 남기지 않고 마지막 단계에만 준다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      # 열쇠를 안 넣은 저장소(포크한 곳도)에서는 실패로 끝내지 않고 쉰다.
+      - name: 열쇠가 있는지 본다
+        id: key
+        run: |
+          if [ -n "$GENRANK_API_KEY" ]; then
+            echo 'here=yes' >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::저장소 비밀 값에 GENRANK_API_KEY 가 없어 이번 주는 세지 않았다'
+          fi
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      - name: 새 주의 답을 받아 센다
+        if: steps.key.outputs.here == 'yes'
+        run: node scripts/week.mjs
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      # 열쇠를 줘야 지은 파일에 그 열쇠가 섞이지 않았는지 볼 수 있다.
+      - name: 새 숫자로 지은 웹이 약속을 지키는지 본다
+        if: steps.key.outputs.here == 'yes'
+        run: npm test
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      - name: 숫자가 바뀌었으면 올린다
+        if: steps.key.outputs.here == 'yes'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add data/weeks data/fresh
+          if git diff --cached --quiet; then
+            echo '새 숫자가 없다'
+            exit 0
+          fi
+          git add data/seen.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "새 측정 주를 셌다"
+          git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" "HEAD:${GITHUB_REF_NAME}"

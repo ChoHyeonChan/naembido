@@ -1,0 +1,1482 @@
+[
+ {
+  "week": "2026-12-20",
+  "thing": "seongbuk-cafe",
+  "ai": "chatgpt",
+  "sha": "76aa68f89788",
+  "same": [
+   "kmCW"
+  ],
+  "seals": [
+   "926096a1"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-20",
+  "thing": "seongbuk-cafe",
+  "ai": "claude",
+  "sha": "51a5f6510dd6",
+  "same": [
+   "VXc-"
+  ],
+  "seals": [
+   "55773e8c"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-20",
+  "thing": "seongbuk-cafe",
+  "ai": "naver-tab",
+  "sha": "71dc4a1fe66d",
+  "same": [
+   "q0ty",
+   "CIJU"
+  ],
+  "seals": [
+   "ab4b7245",
+   "088254d3"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "bakery-cafe",
+  "ai": "gemini",
+  "sha": "9f23dca1286e",
+  "same": [
+   "6OBT"
+  ],
+  "seals": [
+   "e8e053ed"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "banchan",
+  "ai": "claude",
+  "sha": "04c7aff2dfb9",
+  "same": [
+   "ugCF",
+   "hWjh",
+   "0lOW"
+  ],
+  "seals": [
+   "ba00850e",
+   "8568e1c1",
+   "d25396a4"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "banchan",
+  "ai": "gemini",
+  "sha": "ffa8abc72ec7",
+  "same": [
+   "L6ON"
+  ],
+  "seals": [
+   "2fa38da8"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "barley-tea",
+  "ai": "gemini",
+  "sha": "37bce774470f",
+  "same": [
+   "aGDZ"
+  ],
+  "seals": [
+   "6860d979"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "board-game",
+  "ai": "chatgpt",
+  "sha": "e8adb4f92c26",
+  "same": [
+   "XhfM",
+   "ilhZ"
+  ],
+  "seals": [
+   "5e17cc5a",
+   "8a5859d6"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "board-game",
+  "ai": "claude",
+  "sha": "b0ec7ff7db8a",
+  "same": [
+   "zB0w"
+  ],
+  "seals": [
+   "cc1d3096"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "board-game",
+  "ai": "gemini",
+  "sha": "85a82e6b6ddb",
+  "same": [
+   "n2pj",
+   "tBAl"
+  ],
+  "seals": [
+   "9f6a63e6",
+   "b41025cf"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "board-game",
+  "ai": "naver-tab",
+  "sha": "b93f09e06f6b",
+  "same": [
+   "Mfk-",
+   "-59p"
+  ],
+  "seals": [
+   "31f93e42",
+   "fb9f6945"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "camp-stove",
+  "ai": "gemini",
+  "sha": "b93efacbf274",
+  "same": [
+   "SItO",
+   "_stV",
+   "TfNz",
+   "Tq50",
+   "akZK"
+  ],
+  "seals": [
+   "488b4eee",
+   "fecb5514",
+   "4df37357",
+   "4eae74cf",
+   "6a464a17"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "camp-stove",
+  "ai": "naver-tab",
+  "sha": "7c59f82b8d34",
+  "same": [
+   "gsaq",
+   "cFUo",
+   "bxLT"
+  ],
+  "seals": [
+   "82c6aa72",
+   "7055289a",
+   "6f12d363"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "candle",
+  "ai": "gemini",
+  "sha": "eb5f14cd741e",
+  "same": [
+   "JDqq"
+  ],
+  "seals": [
+   "3225bc71"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "cat-food",
+  "ai": "gemini",
+  "sha": "f4b439ce768d",
+  "same": [
+   "GKao"
+  ],
+  "seals": [
+   "18a6a85a"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "date-dinner",
+  "ai": "claude",
+  "sha": "ee70decb23e0",
+  "same": [
+   "i6hV"
+  ],
+  "seals": [
+   "8ba85536"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "date-dinner",
+  "ai": "gemini",
+  "sha": "a012ba730970",
+  "same": [
+   "YK9H",
+   "rcx4",
+   "7cmG"
+  ],
+  "seals": [
+   "60af472d",
+   "adcc785e",
+   "edc98611"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dishwasher",
+  "ai": "chatgpt",
+  "sha": "693bc5acdc50",
+  "same": [
+   "3S7s",
+   "zT8C"
+  ],
+  "seals": [
+   "dd2eec31",
+   "cd3f0211"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dishwasher",
+  "ai": "naver-tab",
+  "sha": "261576014c7d",
+  "same": [
+   "Wu6H",
+   "LwEo",
+   "n3la",
+   "QwJs"
+  ],
+  "seals": [
+   "5aee87ac",
+   "2f0128ce",
+   "9f795ad6",
+   "43026cad"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dog-toy",
+  "ai": "chatgpt",
+  "sha": "94fab3768b2a",
+  "same": [
+   "ynbg"
+  ],
+  "seals": [
+   "ca76e0ae"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dog-toy",
+  "ai": "claude",
+  "sha": "0f0bd3c672ed",
+  "same": [
+   "oW7Q",
+   "NBxX",
+   "h7Vd"
+  ],
+  "seals": [
+   "a16ed09a",
+   "341c57a4",
+   "87b55df9"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dog-toy",
+  "ai": "gemini",
+  "sha": "8d055c7e722b",
+  "same": [
+   "85ie"
+  ],
+  "seals": [
+   "f3989e61"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dog-toy",
+  "ai": "google",
+  "sha": "bb7c9d17fd1e",
+  "same": [
+   "-AtO"
+  ],
+  "seals": [
+   "f80b4ed1"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "dog-toy",
+  "ai": "naver-tab",
+  "sha": "2f5c87e135be",
+  "same": [
+   "WmkO"
+  ],
+  "seals": [
+   "5a690ed0"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "duvet",
+  "ai": "naver-tab",
+  "sha": "b5a446c9b631",
+  "same": [
+   "cVUI",
+   "1IwS"
+  ],
+  "seals": [
+   "715508b6",
+   "d48c12b4"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "e-bike",
+  "ai": "claude",
+  "sha": "13fe1544e0f0",
+  "same": [
+   "2Q8O",
+   "aylC"
+  ],
+  "seals": [
+   "d90f0e0a",
+   "6b2942ff"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "e-bike",
+  "ai": "gemini",
+  "sha": "e482b829b01e",
+  "same": [
+   "7O-1",
+   "pqJp",
+   "Odxl"
+  ],
+  "seals": [
+   "ecefb56c",
+   "a6a26907",
+   "39dc6550"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "e-bike",
+  "ai": "naver-tab",
+  "sha": "7a8e7219df86",
+  "same": [
+   "j4-6",
+   "BVHH"
+  ],
+  "seals": [
+   "8f8fba66",
+   "0551c7cd"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "family-dinner",
+  "ai": "gemini",
+  "sha": "c6caf92b6bfb",
+  "same": [
+   "SimO",
+   "tG_F"
+  ],
+  "seals": [
+   "4a298e92",
+   "b46fc59d"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "guitar",
+  "ai": "gemini",
+  "sha": "00c87bdb9554",
+  "same": [
+   "zl9j",
+   "KpEj",
+   "PpFl"
+  ],
+  "seals": [
+   "ce5f6324",
+   "2a912370",
+   "3e916516"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hard-drive",
+  "ai": "claude",
+  "sha": "dea902463c4b",
+  "same": [
+   "Q_7p"
+  ],
+  "seals": [
+   "43fee9d0"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hard-drive",
+  "ai": "gemini",
+  "sha": "23d15c37e6df",
+  "same": [
+   "oQ0C",
+   "r2jx",
+   "MBp4",
+   "yW53",
+   "PZV1",
+   "3szg"
+  ],
+  "seals": [
+   "a10d02a4",
+   "af68f133",
+   "301a78f6",
+   "c96e7703",
+   "3d95751e",
+   "decce031"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hard-drive",
+  "ai": "naver-tab",
+  "sha": "3f0f11273978",
+  "same": [
+   "HPtx",
+   "LQY7"
+  ],
+  "seals": [
+   "1cfb7181",
+   "2d063b80"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hiking-boots",
+  "ai": "chatgpt",
+  "sha": "15d32065c828",
+  "same": [
+   "IrF9"
+  ],
+  "seals": [
+   "22b17dbd"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hiking-boots",
+  "ai": "claude",
+  "sha": "ce2511569205",
+  "same": [
+   "dQki"
+  ],
+  "seals": [
+   "75092296"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hiking-boots",
+  "ai": "naver-tab",
+  "sha": "0a3a192d2c29",
+  "same": [
+   "lL7g"
+  ],
+  "seals": [
+   "94bee000"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hybrid-sedan",
+  "ai": "claude",
+  "sha": "9c4ef6a28bd4",
+  "same": [
+   "RSVq",
+   "1FbD",
+   "0Z5l"
+  ],
+  "seals": [
+   "45256ad3",
+   "d456c3b8",
+   "d19e6569"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "hybrid-sedan",
+  "ai": "gemini",
+  "sha": "93ea24d237ef",
+  "same": [
+   "g47X"
+  ],
+  "seals": [
+   "838ed752"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "iron-pot",
+  "ai": "claude",
+  "sha": "8bd132c9baae",
+  "same": [
+   "n5Oq"
+  ],
+  "seals": [
+   "9f93aacf"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "iron-pot",
+  "ai": "gemini",
+  "sha": "76561c8f4db2",
+  "same": [
+   "vYrZ",
+   "S1FQ",
+   "xhnV"
+  ],
+  "seals": [
+   "bd8ad9bc",
+   "4b515055",
+   "c619d5d4"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "iron-pot",
+  "ai": "naver-tab",
+  "sha": "c14d0a959e6b",
+  "same": [
+   "xSsN",
+   "NuRm"
+  ],
+  "seals": [
+   "c52b0d76",
+   "36e4665c"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "jang",
+  "ai": "chatgpt",
+  "sha": "6eab9e69fafb",
+  "same": [
+   "xMtP"
+  ],
+  "seals": [
+   "c4cb4f49"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "jang",
+  "ai": "claude",
+  "sha": "e4709fae9556",
+  "same": [
+   "h-uG",
+   "7Kq1",
+   "mMSl"
+  ],
+  "seals": [
+   "87eb8629",
+   "ecaab5db",
+   "98c4a5ce"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "jang",
+  "ai": "gemini",
+  "sha": "751147b1df4e",
+  "same": [
+   "8BUs",
+   "-rJj",
+   "p9XE",
+   "JDt6"
+  ],
+  "seals": [
+   "f0152c60",
+   "fab263ad",
+   "a7d5c492",
+   "243b7a2c"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "jang",
+  "ai": "naver-tab",
+  "sha": "0fcd2e18316b",
+  "same": [
+   "y-q8"
+  ],
+  "seals": [
+   "cbeabc48"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "kimchi-fridge",
+  "ai": "claude",
+  "sha": "877be60e754f",
+  "same": [
+   "dUeL"
+  ],
+  "seals": [
+   "75478b41"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "kimchi-fridge",
+  "ai": "gemini",
+  "sha": "d7678fdb05ff",
+  "same": [
+   "7C2b"
+  ],
+  "seals": [
+   "ec2d9bc2"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "kimchi-fridge",
+  "ai": "naver-tab",
+  "sha": "4eb4b630dd4c",
+  "same": [
+   "sEMC"
+  ],
+  "seals": [
+   "b04302d1"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "laptop",
+  "ai": "gemini",
+  "sha": "672321127d95",
+  "same": [
+   "-qoP"
+  ],
+  "seals": [
+   "faaa0f9a"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "mattress",
+  "ai": "chatgpt",
+  "sha": "5e188fa9e25a",
+  "same": [
+   "Ix72"
+  ],
+  "seals": [
+   "231ef6b7"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "mattress",
+  "ai": "gemini",
+  "sha": "eb2d992e3cb2",
+  "same": [
+   "jjbu"
+  ],
+  "seals": [
+   "8e36ee24"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "mattress",
+  "ai": "naver-tab",
+  "sha": "0da781aa5b17",
+  "same": [
+   "qJvU",
+   "PKeG",
+   "uZEx"
+  ],
+  "seals": [
+   "a89bd43c",
+   "3ca78669",
+   "b9913120"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "motion-bed",
+  "ai": "gemini",
+  "sha": "1a3d32ab4839",
+  "same": [
+   "0-a2"
+  ],
+  "seals": [
+   "d3e6b6a1"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "motion-bed",
+  "ai": "naver-tab",
+  "sha": "ba4b1deb166b",
+  "same": [
+   "xoXf",
+   "y2YM"
+  ],
+  "seals": [
+   "c685df24",
+   "cb660ca5"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "multitool",
+  "ai": "claude",
+  "sha": "eaa94eda5c23",
+  "same": [
+   "_ZmX",
+   "yCv2"
+  ],
+  "seals": [
+   "fd99976e",
+   "c82bf602"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "multitool",
+  "ai": "gemini",
+  "sha": "09e1d53ebc2c",
+  "same": [
+   "8fZ9",
+   "YUnp"
+  ],
+  "seals": [
+   "f1f67d3d",
+   "6149e930"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "music-school",
+  "ai": "claude",
+  "sha": "69e7077048f7",
+  "same": [
+   "BufI"
+  ],
+  "seals": [
+   "06e7c876"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "music-school",
+  "ai": "gemini",
+  "sha": "e8ef4b85d222",
+  "same": [
+   "DfmV"
+  ],
+  "seals": [
+   "0df99518"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "music-school",
+  "ai": "naver-tab",
+  "sha": "7205d5a5b048",
+  "same": [
+   "Zy9i",
+   "AMvZ",
+   "Q2C7",
+   "P5rr"
+  ],
+  "seals": [
+   "672f62ac",
+   "00cbd988",
+   "4360bbd9",
+   "3f9aeb70"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "perfume",
+  "ai": "chatgpt",
+  "sha": "4e8f994990f4",
+  "same": [
+   "8Q4w",
+   "UgJK",
+   "DSsC"
+  ],
+  "seals": [
+   "f10e30b2",
+   "52024ae3",
+   "0d2b02db"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "perfume",
+  "ai": "gemini",
+  "sha": "bc0e187f83fc",
+  "same": [
+   "HBy5",
+   "tzSS",
+   "xvHI"
+  ],
+  "seals": [
+   "1c1cb9f8",
+   "b7349220",
+   "c6f1c8a2"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "perfume",
+  "ai": "naver-tab",
+  "sha": "4f5abc13cd8a",
+  "same": [
+   "iYui"
+  ],
+  "seals": [
+   "898ba2ef"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "pillow",
+  "ai": "gemini",
+  "sha": "3d0c23cc14b2",
+  "same": [
+   "0tef"
+  ],
+  "seals": [
+   "d2d79f06"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant-grower",
+  "ai": "gemini",
+  "sha": "498553ccd42d",
+  "same": [
+   "Da5d"
+  ],
+  "seals": [
+   "0dae5dee"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant-grower",
+  "ai": "naver-tab",
+  "sha": "c6b8a13163e1",
+  "same": [
+   "NqmG",
+   "IJf4"
+  ],
+  "seals": [
+   "36a986b3",
+   "2097f82c"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant",
+  "ai": "chatgpt",
+  "sha": "1f6773e1f586",
+  "same": [
+   "dOTp"
+  ],
+  "seals": [
+   "74e4e956"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant",
+  "ai": "claude",
+  "sha": "30b30352c1af",
+  "same": [
+   "gIKB",
+   "Ik9B",
+   "rihj",
+   "D2NA",
+   "1jjo"
+  ],
+  "seals": [
+   "8082811a",
+   "224f411e",
+   "ae28631b",
+   "0f63405d",
+   "d638e867"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant",
+  "ai": "gemini",
+  "sha": "be83e1e2cd34",
+  "same": [
+   "CbQD",
+   "pCJ6",
+   "Kqf6"
+  ],
+  "seals": [
+   "09b4034c",
+   "a4227aa0",
+   "2aa7fa94"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant",
+  "ai": "google",
+  "sha": "8287f0b8db22",
+  "same": [
+   "Pfv5"
+  ],
+  "seals": [
+   "3dfbf95d"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "plant",
+  "ai": "naver-tab",
+  "sha": "451e33fee351",
+  "same": [
+   "KacN"
+  ],
+  "seals": [
+   "29a70dfe"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "power-bank",
+  "ai": "claude",
+  "sha": "b24975d19141",
+  "same": [
+   "G1jj",
+   "eWaw"
+  ],
+  "seals": [
+   "1b58e35b",
+   "7966b0bf"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "running-shoes",
+  "ai": "gemini",
+  "sha": "159eee311006",
+  "same": [
+   "pIOv"
+  ],
+  "seals": [
+   "a483afbb"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "running-shoes",
+  "ai": "naver-tab",
+  "sha": "ba7776020b16",
+  "same": [
+   "VaH2"
+  ],
+  "seals": [
+   "55a1f6ae"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "soda",
+  "ai": "claude",
+  "sha": "4d8fc50ec88c",
+  "same": [
+   "t_k-",
+   "Uyd-",
+   "ic5Z"
+  ],
+  "seals": [
+   "b7f93e74",
+   "53277e4e",
+   "89ce5930"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "soda",
+  "ai": "gemini",
+  "sha": "ffdee170de50",
+  "same": [
+   "O9cg"
+  ],
+  "seals": [
+   "3bd720b1"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "sparkling-water",
+  "ai": "claude",
+  "sha": "a5ea1c90cc0d",
+  "same": [
+   "rDyx"
+  ],
+  "seals": [
+   "ac3cb1bb"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "sparkling-water",
+  "ai": "gemini",
+  "sha": "250200b72b4d",
+  "same": [
+   "RCk6"
+  ],
+  "seals": [
+   "44293a7a"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "sparkling-water",
+  "ai": "naver-tab",
+  "sha": "ed839a915b53",
+  "same": [
+   "AKBZ"
+  ],
+  "seals": [
+   "00a059da"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "suv",
+  "ai": "claude",
+  "sha": "ca5ebf43aa77",
+  "same": [
+   "xSqP"
+  ],
+  "seals": [
+   "c52a8f78"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "suv",
+  "ai": "gemini",
+  "sha": "cbf702cfc812",
+  "same": [
+   "Wa6G"
+  ],
+  "seals": [
+   "59ae86bf"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tent",
+  "ai": "chatgpt",
+  "sha": "281662566930",
+  "same": [
+   "IC5P"
+  ],
+  "seals": [
+   "202e4f62"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tent",
+  "ai": "claude",
+  "sha": "13752ff9a0a0",
+  "same": [
+   "zECP",
+   "OFhS"
+  ],
+  "seals": [
+   "cc408fb5",
+   "3858523b"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tent",
+  "ai": "naver-tab",
+  "sha": "972341d487cb",
+  "same": [
+   "XYS6",
+   "5Cfr"
+  ],
+  "seals": [
+   "5d84baff",
+   "1dd464b0"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "thermal-wear",
+  "ai": "claude",
+  "sha": "4dc250b68006",
+  "same": [
+   "mKoo"
+  ],
+  "seals": [
+   "98aa28e0"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tire",
+  "ai": "gemini",
+  "sha": "a94f7abd1422",
+  "same": [
+   "snnD",
+   "w_fw"
+  ],
+  "seals": [
+   "b279c310",
+   "c3f7f0f5"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tissue",
+  "ai": "chatgpt",
+  "sha": "4caeeac719ef",
+  "same": [
+   "i0Us"
+  ],
+  "seals": [
+   "8b452cb9"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tissue",
+  "ai": "claude",
+  "sha": "8d27366202b7",
+  "same": [
+   "5ypu"
+  ],
+  "seals": [
+   "e72a6e91"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "tissue",
+  "ai": "naver-tab",
+  "sha": "9f5a28dc9f39",
+  "same": [
+   "gPX-"
+  ],
+  "seals": [
+   "80f5fe9f"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "vacuum",
+  "ai": "chatgpt",
+  "sha": "bf2e2b87e79c",
+  "same": [
+   "-3fg"
+  ],
+  "seals": [
+   "fb77e005"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "vacuum",
+  "ai": "gemini",
+  "sha": "2b47951c539a",
+  "same": [
+   "KdwF",
+   "kC_7"
+  ],
+  "seals": [
+   "29dc0530",
+   "902ffb40"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "vacuum",
+  "ai": "naver-tab",
+  "sha": "a723f86b535a",
+  "same": [
+   "C_W7",
+   "R--f"
+  ],
+  "seals": [
+   "0bf5bb24",
+   "47ef9f1c"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "whisky",
+  "ai": "claude",
+  "sha": "84f8ab7aeb34",
+  "same": [
+   "s9VE",
+   "s-PV"
+  ],
+  "seals": [
+   "b3d544f7",
+   "b3e3d5e8"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "whisky",
+  "ai": "gemini",
+  "sha": "94817eadde5e",
+  "same": [
+   "TQwr"
+  ],
+  "seals": [
+   "4d0c2b3f"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "wine",
+  "ai": "chatgpt",
+  "sha": "d26e798fd3ae",
+  "same": [
+   "tXAf"
+  ],
+  "seals": [
+   "b5701f0a"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ },
+ {
+  "week": "2026-12-27",
+  "thing": "wine",
+  "ai": "gemini",
+  "sha": "a2bd24563757",
+  "same": [
+   "VzHn",
+   "M597",
+   "XqeG",
+   "z7gS"
+  ],
+  "seals": [
+   "5731e7cd",
+   "339f7b6f",
+   "5ea7863b",
+   "be70274f"
+  ],
+  "gone": [],
+  "day": "2026-12-28"
+ }
+]

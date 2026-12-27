@@ -1,0 +1,8 @@
+[
+  {"id": "claude", "model": "claude-haiku-5.5", "name": "Claude", "card": ["Claude", "Claude"]},
+  {"id": "gemini", "model": "gemini-3.5-flash-lite", "name": "Gemini", "card": ["Gemini", "Gemini"]},
+  {"id": "chatgpt", "model": "gpt-6-luna", "name": "ChatGPT", "card": ["ChatGPT", "GPT"]},
+  {"id": "google", "model": "google-ai-overview", "name": "Google AI 개요", "card": ["구글 AI 개요", "가중치"]},
+  {"id": "naver-tab", "model": "naver-ai-mode", "name": "네이버 AI 탭", "card": ["네이버 AI탭", "가중치"]},
+  {"id": "naver", "model": "naver-ai-overview", "name": "네이버 AI 브리핑", "card": ["네이버 AI 브리핑", "가중치"]}
+]

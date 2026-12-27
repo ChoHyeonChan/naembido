@@ -1,0 +1,88 @@
+# Pretendard 를 웹에서 쓸 만큼만 잘라 public/fonts/ 에 woff2 로 둔다(이름은 Naembi Sans). 화면 글이 크게 바뀔 때만 다시 돌린다.
+#   node scripts/build.mjs && python scripts/fonts.py <Pretendard ttf 폴더>
+# 조각 셋 : first(첫 화면), site(나머지 쪽), rest(손님이 칠 수 있는 나머지 한글. 그 글자를 칠 때만 받는다)
+import hashlib
+import io
+import json
+import pathlib
+import re
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FONTS = pathlib.Path(sys.argv[1])
+OUT = ROOT / 'public' / 'fonts'
+WEIGHTS = {500: 'Medium', 700: 'Bold', 800: 'ExtraBold'}
+
+pages = sorted((ROOT / 'dist').rglob('*.html'))
+text = {p.relative_to(ROOT / 'dist').as_posix(): re.sub(r'<(script|style)[^>]*>.*?</\1>', '', p.read_text(encoding='utf-8'), flags=re.S) for p in pages}
+basic = {chr(c) for c in range(0x20, 0x7F)} | set('·「」…×')
+
+
+def top(html):
+    return html.split('<section class="store">')[0]
+
+
+first = set(basic)
+for name, html in text.items():
+    if name == 'index.html' or name.startswith(('to/', 'r/')):
+        first |= set(top(html))
+code = ''.join(f.read_text(encoding='utf-8') for d in ('app', 'lib') for f in sorted((ROOT / 'src' / d).glob('*.js')))
+site = set(''.join(text.values())) | set((ROOT / 'dist/data/site.json').read_text(encoding='utf-8')) | set(''.join(re.findall(r"'[^'\n]*'|`[^`]*`", code)))
+ksx = {bytes([a, b]).decode('euc-kr') for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)}
+jamo = {chr(c) for c in range(0x3131, 0x3164)}
+first = {c for c in first if ord(c) >= 0x20}
+site = {c for c in site if ord(c) >= 0x20}
+slices = {'first': first, 'site': site - first, 'rest': (ksx | jamo | set('♡♥')) - site - first}
+
+
+def ranges(codes):
+    codes = sorted(codes)
+    out, a = [], None
+    for i, c in enumerate(codes):
+        if a is None:
+            a = c
+        if i + 1 == len(codes) or codes[i + 1] != c + 1:
+            out.append(f'U+{a:X}' if a == c else f'U+{a:X}-{c:X}')
+            a = None
+    return ','.join(out)
+
+
+def cut(job):
+    weight, part, codes = job
+    font = TTFont(FONTS / f'Pretendard-{WEIGHTS[weight]}.ttf')
+    have = set(font.getBestCmap())
+    opt = subset.Options()
+    opt.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'mark', 'mkmk', 'locl']
+    opt.name_IDs = [0, 1, 2, 4, 6, 13, 14]
+    opt.hinting = False
+    cutter = subset.Subsetter(opt)
+    cutter.populate(unicodes=codes)
+    cutter.subset(font)
+    # 라이선스가 고친 글꼴에 원래 이름(Pretendard)을 못 쓰게 한다. 그래서 안쪽 이름도 바꾼다.
+    for record in font['name'].names:
+        if record.nameID in (1, 4, 6, 16):
+            record.string = 'NaembiSans' if record.nameID == 6 else 'Naembi Sans'
+    font.flavor = 'woff2'
+    font.recalcTimestamp = False
+    buf = io.BytesIO()
+    font.save(buf)
+    data = buf.getvalue()
+    file = f'naembi-{weight}-{part}-{hashlib.sha256(data).hexdigest()[:8]}.woff2'
+    (OUT / file).write_bytes(data)
+    kept = sorted(set(codes) & have)
+    return {'weight': weight, 'file': file, 'first': part == 'first', 'range': ranges(kept)}, len(kept), len(data), set(codes) - have
+
+
+if __name__ == '__main__':
+    jobs = [(w, part, sorted(map(ord, chars))) for w in WEIGHTS for part, chars in slices.items()]
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        done = list(pool.map(cut, jobs))
+    for row, letters, size, _ in done:
+        print(f"{row['file']}  글자 {letters}  {size / 1024:.0f}KB")
+    missing = set().union(*(d[3] for d in done))
+    print('글꼴에 없는 글자 :', ' '.join(f'U+{c:04X}' for c in sorted(missing)) or '없음')
+    (OUT / 'fonts.json').write_text(json.dumps([d[0] for d in done], ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
