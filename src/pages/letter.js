@@ -72,7 +72,7 @@ export function writePage(ctx, person, home) {
 <header class="top">
 <div class="bar">${brand(ctx.base, SAY)}<a class="season" id="season" href="${ctx.base}when/${soon[0].id}/" data-days="${esc(JSON.stringify(soon.map((d) => [d.date, d.name, d.id])))}">${dayName(soon[0].date)} ${soon[0].name}</a></div>
 <h1><span class="setup">AI가 ${weekWord(pot.when, pot.week, '에')} ${praisedOf(ctx.thing(POT))},<br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
-<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>에서 세어 본 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> AI가 물건에게 한 말을 <span id="whom">${toOf(person)}</span> 옮겼으니, <a class="do" href="#last">마지막 줄만 써서 보내세요.</a> <a class="nb" href="${ctx.sample}">다 쓴 추천서 보기</a></p>
+<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> AI가 물건에게 한 말을 <span id="whom">${toOf(person)}</span> 옮겼으니, <a class="do" href="#last">마지막 줄만 써서 보내세요.</a> <a class="nb" href="${ctx.sample}">다 쓴 추천서 보기</a></p>
 <nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
 <p class="jump" id="jump"><a class="go" href="#last">마지막 줄 쓰기</a></p>
 </header>

@@ -1,9 +1,9 @@
 {
  "week": "2026-12-27",
- "answers": 245,
- "sentences": 4726,
- "praise": 1751,
- "named": 470,
+ "answers": 251,
+ "sentences": 4842,
+ "praise": 1800,
+ "named": 488,
  "words": {
   "감사": 1,
   "고맙다": 0,
@@ -12,8 +12,8 @@
   "칭찬": 0,
   "최고": 34,
   "다만": 91,
-  "자랑": 22,
-  "덕분": 27,
+  "자랑": 23,
+  "덕분": 28,
   "부모님": 28,
   "가성비": 182
  },
@@ -22,13 +22,13 @@
   "mom": 0,
   "husband": 0,
   "wife": 0,
-  "friend": 0,
+  "friend": 1,
   "coworker": 0,
   "boss": 0,
   "teacher": 2,
   "junior": 0,
   "sibling": 0,
-  "partner": 1,
+  "partner": 2,
   "daughter": 0,
   "son": 0,
   "grandma": 0,
@@ -423,6 +423,21 @@
    "가성비": 8,
    "부모님": 0
   },
+  "seongbuk-cafe": {
+   "sentences": 116,
+   "praise": 49,
+   "by": {
+    "claude": 10,
+    "gemini": 14,
+    "chatgpt": 7,
+    "google": 8,
+    "naver-tab": 6,
+    "naver": 4
+   },
+   "최고": 0,
+   "가성비": 0,
+   "부모님": 0
+  },
   "dishwasher": {
    "sentences": 133,
    "praise": 32,
@@ -666,54 +681,54 @@
  "ais": {
   "claude": {
    "model": "claude-haiku-5.5",
-   "answers": 41,
-   "sentences": 1032,
-   "praise": 432,
+   "answers": 42,
+   "sentences": 1057,
+   "praise": 442,
    "최고": 8,
    "다만": 30,
    "사랑받": 0
   },
   "gemini": {
    "model": "gemini-3.5-flash-lite",
-   "answers": 41,
-   "sentences": 1193,
-   "praise": 616,
+   "answers": 42,
+   "sentences": 1211,
+   "praise": 630,
    "최고": 19,
    "다만": 6,
    "사랑받": 9
   },
   "chatgpt": {
    "model": "gpt-6-luna",
-   "answers": 41,
-   "sentences": 428,
-   "praise": 133,
+   "answers": 42,
+   "sentences": 441,
+   "praise": 140,
    "최고": 0,
    "다만": 26,
    "사랑받": 0
   },
   "google": {
    "model": "google-ai-overview",
-   "answers": 40,
-   "sentences": 764,
-   "praise": 287,
+   "answers": 41,
+   "sentences": 786,
+   "praise": 295,
    "최고": 6,
    "다만": 11,
    "사랑받": 0
   },
   "naver-tab": {
    "model": "naver-ai-mode",
-   "answers": 41,
-   "sentences": 965,
-   "praise": 164,
+   "answers": 42,
+   "sentences": 996,
+   "praise": 170,
    "최고": 0,
    "다만": 18,
    "사랑받": 0
   },
   "naver": {
    "model": "naver-ai-overview",
-   "answers": 41,
-   "sentences": 344,
-   "praise": 119,
+   "answers": 42,
+   "sentences": 351,
+   "praise": 123,
    "최고": 1,
    "다만": 0,
    "사랑받": 0
