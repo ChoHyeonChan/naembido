@@ -10,7 +10,7 @@ export function thingList(ctx) {
   const sorted = [...ctx.things].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const old = sorted.filter((t) => ctx.count(t.id).week !== ctx.week);
   const head = `<h1>AI가 칭찬한 물건 ${ctx.things.length}개</h1>
-<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 AI ${ctx.ais.length}곳에 이 물건들을 추천해 달라고 물었습니다. 숫자는 ${dayName(ctx.week)} 주의 답에서 우리가 칭찬으로 센 문장의 수입니다.${old.length ? ` ${josa(old.map((t) => t.name).join(', '), '은는')} 그 주에 안 재서, 잰 주를 옆에 적었습니다.` : ''} 물건의 순위나 품질을 뜻하지 않습니다.</p>`;
+<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 AI ${ctx.ais.length}곳에 이 물건들을 추천해 달라고 물었습니다. 숫자는 <span class="nb">${dayName(ctx.week)} 주의</span> 답에서 우리가 칭찬으로 센 문장의 수입니다.${old.length ? ` ${josa(old.map((t) => t.name).join(', '), '은는')} 그 주에 안 재서, 잰 주를 옆에 적었습니다.` : ''} 물건의 순위나 품질을 뜻하지 않습니다.</p>`;
   const body = `${sheet(ctx, { head })}
 <section class="store"><div>${shelf(ctx, sorted)}</div></section>`;
   return shell(ctx, {

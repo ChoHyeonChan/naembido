@@ -2,7 +2,7 @@
   "name": "naembido",
   "version": "0.1.0",
   "private": true,
-  "description": "AI가 물건에게 한 칭찬을 한 글자도 안 고치고 빌려 사람 추천서를 쓰는 웹",
+  "description": "AI가 물건을 추천하며 쓴 말을 한 글자도 안 고치고 빌려 사람 추천서를 쓰는 웹",
   "type": "module",
   "license": "SEE LICENSE IN NOTICE",
   "engines": { "node": ">=22.9" },

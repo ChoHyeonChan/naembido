@@ -1,6 +1,6 @@
 [
   {"id": "dad", "name": "아빠", "words": ["아빠", "아버지"], "first": ["Ik9B", "xhnV", "7O-1"], "reply": ["daughter", "son"], "hint": "아빠, 그날 고마웠어요", "once": "눈 오던 날 데리러 오신 일", "sign": "막내", "elder": true, "place": 0},
-  {"id": "mom", "name": "엄마", "words": ["엄마", "어머니"], "first": ["D2NA", "uZEx", "ugCF"], "reply": ["daughter", "son"], "hint": "엄마, 그날 고마웠어요", "once": "수능 날 싸 주신 도시락", "sign": "막내", "elder": true, "place": 1},
+  {"id": "mom", "name": "엄마", "words": ["엄마", "어머니"], "first": ["D2NA", "uZEx", "w_fw"], "reply": ["daughter", "son"], "hint": "엄마, 그날 고마웠어요", "once": "수능 날 싸 주신 도시락", "sign": "막내", "elder": true, "place": 1},
   {"id": "husband", "name": "남편", "words": ["남편"], "first": ["cVUI", "xSsN", "aGDZ"], "reply": ["wife"], "hint": "그날 고마웠어", "once": "이사한 날 밤새 짐 나른 일", "sign": "아내", "place": 5},
   {"id": "wife", "name": "아내", "words": ["아내"], "first": ["VaH2", "ugCF", "7cmG"], "reply": ["husband"], "hint": "그날 고마웠어", "once": "야근한 날마다 켜 둔 현관 불", "sign": "남편", "place": 6},
   {"id": "friend", "name": "친구", "words": ["친구"], "first": ["tXAf", "dOTp", "0lOW"], "back": ["t_k-", "8Q4w", "Wa6G"], "reply": ["friend"], "hint": "그날 고마웠어", "once": "첫차까지 같이 기다린 일", "sign": "", "place": 4},

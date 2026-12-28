@@ -9,6 +9,7 @@ import { weeklyPart } from './weekly.js';
 
 const out = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const quote = (t) => `「${t}」`;
+const mine = (ctx) => `<a class="nb" href="${ctx.base}how/">우리가 셌습니다</a>`;
 const times = (n) => (n ? `${n}번` : '0번');
 // 덜 급한 이야기는 한 줄로 접는다. 접어도 글은 첫 HTML 에 있다.
 const fold = (title, html) => `<details class="fold"><summary><span>${title}</span></summary>${html}</details>`;
@@ -30,7 +31,7 @@ function bestPart(ctx, w, b) {
   const asked = now.filter((t) => t.ask.includes('가성비')), rest = now.filter((t) => !asked.includes(t));
   const n = b.things.length;
   return `<p class="lead">AI ${ctx.ais.length}곳에 가장 좋은 것을 물은 질문은 ${n}개, 답은 ${b.answers}편입니다.${b.things.every((t) => t.가성비 > t.최고) ? ` ${n}개 모두 「가성비」가 더 많이 나옵니다.` : ''}</p>
-<p>${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 우리가 셌습니다. 답 읽기 : ${b.things.map((t) => out(genrank.question(t.question), esc(t.name))).join(', ')}</p>
+<p>${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. 답 읽기 : ${b.things.map((t) => out(genrank.question(t.question), esc(t.name))).join(', ')}</p>
 <p>${share(`${bestLine(b)} ${counted(ctx)}`, 'found/', '이 사실 보내기')}</p>
 ${fold('질문마다 따로 세면', `<ul class="facts">${b.things.map((t) => `<li><span>${esc(t.ask)}</span><b>${t.최고}번, ${t.가성비}번</b></li>`).join('')}</ul>
 <p>앞이 「최고」, 뒤가 「가성비」입니다. 다른 질문까지 답 ${w.answers}편을 다 세면 「최고」는 ${w.words.최고}번, 「가성비」는 ${w.words.가성비}번입니다.</p>
@@ -87,7 +88,13 @@ function ownersPart(ctx, w) {
 <p>말투도 다릅니다. 아래 막대는 AI마다 100문장에 칭찬이 몇 문장이었는지입니다.</p>
 <ul class="facts bars">${byRate.map((a) => `<li><span>${esc(a.name)}</span><b>${rate(a)}문장</b><svg width="100%" height="10" aria-hidden="true"><rect width="${rate(a)}%" height="10" rx="5" fill="#F4C03C"/></svg></li>`).join('')}</ul>
 <p>「다만」이나 「단,」은 ${josa(esc(but.name), '과와')} ${josa(esc(but2.name), '이가')} 많이 씁니다(${but.w.다만}번, ${but2.w.다만}번). 말버릇이 다르다는 이야기이고, 어느 AI가 더 낫다는 뜻은 아닙니다.</p>
-<p><small>이 주에 답한 모델 이름은 ${lent.map((a) => a.w.model).filter((m) => !/^(?:google|naver)-/.test(m)).sort().map(esc).join(', ')}입니다.</small></p>`;
+<p><small>이 주에 답한 모델 이름은 ${lent.map((a) => a.w.model).filter((m) => !/^(?:google|naver)-/.test(m)).sort().map(esc).join(', ')}입니다. 나머지는 답에 모델 이름이 따로 없습니다.</small></p>`;
+}
+
+// 답이 안 온 자리. 질문 수에 AI 수를 곱한 것보다 답이 적은 까닭을 적는다.
+function missed(ctx, now) {
+  const gone = now.flatMap((t) => ctx.ais.filter((a) => !(a.id in ctx.latest.things[t.id].by)).map((a) => `${esc(t.name)}에 대한 ${esc(aiName(a))}의 답`));
+  return gone.length ? `<p>질문 ${now.length}개에 AI ${ctx.ais.length}곳이 모두 답하면 ${now.length * ctx.ais.length}편인데, ${gone.slice(0, 3).join(', ')}${gone.length > 3 ? `을 비롯해 모두 ${gone.length}편` : ''}이 없었습니다.</p>` : '';
 }
 
 export function foundPage(ctx) {
@@ -99,7 +106,7 @@ export function foundPage(ctx) {
     head: `<h1>${best ? 'AI에게 가장 좋은 것을 물어도 「최고」보다 「가성비」가 많습니다.' : oneLine(w)}</h1>`,
     hero: best ? piles([['「최고」', best.최고], ['「가성비」', best.가성비]])
       : w.folks.dad ? heroPot(ctx, ctx.line('Ix72')) : piles([['「가성비」', w.words.가성비], ['「아빠」', 0]]),
-    rest: `${best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 우리가 셌습니다. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
+    rest: `${best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
 <p>${share(`${oneLine(w)} ${counted(ctx)}`, 'found/', '이 사실 보내기')}</p>`}
 
 ${bowlsPart(ctx, w)}
@@ -118,7 +125,7 @@ ${lovers.length === 1 ? `<p>모두 ${josa(esc(lovers[0].name), '이가')} 쓴 �
 <h2 id="asks">질문 ${now.length}개의 답을 셌습니다</h2>
 <p>AI ${ctx.ais.length}곳이 쓴 답 ${w.answers}편, ${num(w.sentences)}문장입니다. GenRank.com에는 질문이 훨씬 많고, 우리가 고른 것만 셌습니다.${old.length ? ` ${josa(andOf(old.map((t) => t.name)), '은는')} 이 주에 재지 않아 뺐습니다.` : ''}</p>
 <div class="folds">${fold(`질문 ${now.length}개 보기`, asks(ctx, now))}
-${fold('무엇을 어떻게 셌나', `<p>낱말은 표와 링크 제목까지 넣은 답 전체에서 셌고, 칭찬은 표와 링크만 있는 줄을 뺀 뒤 문장으로 나눠 셌습니다. <a href="${ctx.base}how/">세는 법 보기</a></p>`)}
+${fold('무엇을 어떻게 셌나', `<p>낱말은 표와 링크 제목까지 넣은 답 전체에서 셌고, 칭찬은 표와 링크만 있는 줄을 뺀 뒤 문장으로 나눠 셌습니다. <a href="${ctx.base}how/">세는 법 보기</a></p>${missed(ctx, now)}`)}
 ${fold('다른 말은 몇 번 나왔나', wordTable(w))}
 ${fold('상표를 부르며 한 칭찬은 어떻게 했나', `<p>칭찬 ${num(w.praise)}번 가운데 ${num(w.named)}번은 상표나 가게 이름을 부르며 한 말입니다. 그 말은 추천서에 옮기지 않고 GenRank.com에 남겨 두었습니다.</p>`)}
 ${fold('누구 말을 많이 빌렸나', ownersPart(ctx, w))}</div>`,
@@ -156,7 +163,7 @@ export function howPage(ctx) {
 <p>이름, 마지막 줄, 손글씨, 언제였는지는 보내는 주소의 # 뒤에 담깁니다. 브라우저는 # 뒤를 서버로 보내지 않습니다. 그래서 우리는 볼 수도, 되찾아 드릴 수도 없습니다. 아빠 추천서인지 엄마 추천서인지는 주소 앞쪽(/r/dad/)에 있어 접속 기록에 남습니다.</p>
 <p>생신은 화면에서 계산하고, 달력 파일도 화면에서 만듭니다. 아이폰과 아이패드, 카카오톡·네이버·인스타그램 같은 앱 안의 브라우저는 만들어 둔 파일을 받아야 달력이 열려서, 그때는 몇 월 며칠 파일인지가 접속 기록에 남습니다. 누구의 생신인지는 남지 않습니다. 「구글 캘린더에 넣기」를 누르면 「엄마 생신」 같은 제목과 날짜, 첫 줄, 추천서 쓰는 주소가 구글로 갑니다.</p>
 <p>쓰던 글은 그 탭에 잠깐 적어 두고, 탭을 닫으면 지워집니다. 브라우저를 다시 켜서 이전 탭을 이어 열면 남아 있을 수 있습니다. 추천서를 열거나 「받는 화면 먼저 보기」를 누르면 추천서가 담긴 주소가 그 기기의 방문 기록에 남습니다. 여럿이 쓰는 기기라면 방문 기록에서 지워 주세요.</p>
-<p>추천서를 보내면 누구에게 언제 썼는지만 이 기기에 적어 둡니다. 「아빠, 12월 27일」처럼 적고, 이름과 글은 안 적습니다. 보내기 아래의 「목록 지우기」를 누르면 지워집니다. 쿠키와 방문 기록 수집 도구는 쓰지 않습니다. 페이지를 열면 IP 주소, 연 주소, 시각, 브라우저 종류가 이 사이트를 올려 둔 회사 Vercel(미국)의 서버에 남습니다. 우리가 볼 수 있는 것은 길어야 하루 치입니다. 하나씩 적은 것은 <a href="${ctx.base}privacy/">개인정보 처리방침</a>에 있습니다.</p>
+<p>추천서를 보내면 누구에게 언제 썼는지만 이 기기에 적어 둡니다. 「아빠, 12월 27일」처럼 적고, 이름과 글은 안 적습니다. 보내기 아래의 「목록 지우기」를 누르면 지워집니다. 쿠키와 방문 기록 수집 도구는 쓰지 않습니다. 페이지를 열면 IP 주소, 연 주소, 시각, 브라우저 종류가 이 사이트를 올려 둔 회사 <span class="nb">Vercel(미국)의</span> 서버에 남습니다. 우리가 볼 수 있는 것은 길어야 하루 치입니다. 하나씩 적은 것은 <a href="${ctx.base}privacy/">개인정보 처리방침</a>에 있습니다.</p>
 <p>주소를 가진 사람은 누구나 추천서를 열 수 있습니다. 모두가 보는 곳에는 올리지 말고 받을 분에게만 보내 주세요.</p>
 
 <h2>월요일마다 다시 셉니다</h2>

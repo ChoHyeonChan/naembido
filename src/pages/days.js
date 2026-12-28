@@ -1,6 +1,6 @@
 // 언제 건넬까. 음력 생신을 양력으로 옮기고, 가까운 날을 달력에 넣는다.
 import { googleCalendarUrl } from '../lib/ics.js';
-import { dayName, esc, fullDay, weekday } from '../lib/html.js';
+import { dayName, esc, fullDay, keepDay, weekday } from '../lib/html.js';
 import { andOf } from '../lib/josa.js';
 import { comingLunar, comingSolar, iso } from '../lib/lunar.js';
 import { birthdayOf, giveOf, startNote, titleOf } from '../lib/people.js';
@@ -76,10 +76,10 @@ export function dayPage(ctx, day) {
   const h1 = later ? `${main.name}은 ${fullDay(main.date)}, ${later.name}은 ${dayIn(main.date.slice(0, 4), later.date)}입니다.`
     : main ? `${main.name}은 ${fullDay(main.date)} ${weekday(main.date)}입니다.` : `${day.name}에 건넬 추천서를 씁니다.`;
   const body = sheet(ctx, {
-    head: `<h1>${h1}</h1>
+    head: keepDay(`<h1>${h1.replace('일, ', '일,<br>')}</h1>
 <p class="lead">${main?.call ?? day.call}${later ? ` ${later.date.slice(0, 4) === main.date.slice(0, 4) ? '' : '다음 '}${later.name}은 ${dayIn(main.date.slice(0, 4), later.date)} ${weekday(later.date)}입니다.` : ''}</p>
 ${day.tip ? `<p>${day.tip}</p>\n` : ''}${whoLine(ctx, people)}
-${dates.length ? `<div class="box">${dates.map((d) => `<div class="cal"><p><b>${d.name}, ${dayIn(main.date.slice(0, 4), d.date)}</b></p>${calendarLinks(ctx, day, d)}</div>`).join('')}</div>` : ''}`,
+${dates.length ? `<div class="box">${dates.map((d) => `<div class="cal"><p><b>${d.name}, ${dayIn(main.date.slice(0, 4), d.date)}</b></p>${calendarLinks(ctx, day, d)}</div>`).join('')}</div>` : ''}`),
     hero: heroPot(ctx, ctx.line(day.pot)),
     rest: `<h2>추천서는 이렇게 시작합니다</h2>
 ${people.map((p) => trio(ctx, p)).join('')}`,

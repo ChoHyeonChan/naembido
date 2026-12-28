@@ -20,8 +20,8 @@ export const giveOf = (p) => (HONOR.has(p.id) ? '께' : '에게');
 export const toOf = (p, call = '') => `${call || p.name}${giveOf(p)}`;
 // 링크를 보냈을 때 붙는 제목과 설명
 export const inviteOf = (p) => [`${josa(p.name, '을를')} 추천합니다`, `냄비도 듣는 칭찬, ${p.name}도 ${p.elder ? '들으시라고' : '들으라고'} 썼습니다. 눌러서 펴 보세요.`];
-// 받는 화면 첫 줄. 왜 냄비 말을 빌렸는지부터 말한다.
-export const whyOf = (p, call = '') => `냄비도 듣는 칭찬을 ${josa(call || p.name, '은는')} 못 ${p.elder ? '들으신' : '들은'} 것 같아서`;
+// 받는 화면 첫 줄. 왜 냄비 말을 빌렸는지부터 말한다. 띄어 쓴 이름은 두 줄로 갈라지지 않게 붙여 둔다.
+export const whyOf = (p, call = '') => `냄비도 듣는 칭찬을 ${josa((call || p.name).replaceAll(' ', '\u00a0'), '은는')} 못 ${p.elder ? '들으신' : '들은'} 것 같아서`;
 
 // 그 사람을 부르는 말이 추천 답에 몇 번 나왔는지.
 export function saidOf(p) {

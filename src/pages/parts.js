@@ -45,7 +45,7 @@ const newNote = (ctx, l) => (ctx.isFresh(l) ? `<p class="by">${l.week === ctx.we
 export const wordsOf = (ctx, lines) => `<ul class="words plainly">${lines.map((l) => row(ctx, l, {
   pic: false,
   note: newNote(ctx, l),
-  does: `<span>건넬 사람</span>${(l.to.length ? ctx.shown.filter((p) => l.to.includes(p.id)) : ctx.shown.slice(0, 5)).map((p) => pick(ctx, p, l, p.name, ` aria-label="이 말로 ${esc(titleOf(p))} 쓰기"`)).join('')}`,
+  does: `<span>건넬 사람</span><span class="folk">${(l.to.length ? ctx.shown.filter((p) => l.to.includes(p.id)) : ctx.shown.slice(0, 5)).map((p) => pick(ctx, p, l, p.name, ` aria-label="이 말로 ${esc(titleOf(p))} 쓰기"`)).join('')}</span>`,
 })).join('')}</ul>`;
 
 // 새로 들은 말. 지금 고른 사람의 첫 냄비에 담는다. 다른 사람에게 어울리는 말이면 그 사람 추천서에 담는다.

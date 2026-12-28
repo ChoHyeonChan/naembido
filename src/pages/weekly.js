@@ -20,10 +20,14 @@ const pots = (ctx, title, things, color) => (things.length ? `<h3>${title}</h3>
 ` : '');
 
 // 지금까지 한 번도 안 나온 말. 답이 덜 온 주에라도 나왔으면 적지 않고, 쉬어서 빠진 주가 있으면 「몇 주째」라고 하지 않는다.
+const unbroken = (ctx) => weeksFrom(ctx.full[0].week, ctx.latest.week) === ctx.full.length - 1;
+// 그 말이 몇 주째 없는지. 한 주뿐이거나, 사이에 빠진 주가 있거나, 한 번이라도 나왔으면 0 이다.
+export const quietWeeks = (ctx, times) => (ctx.full.length > 1 && unbroken(ctx) && !ctx.weeks.some(times) ? ctx.full.length : 0);
+
 function never(ctx) {
   const words = [['「아빠」', (w) => w.folks.dad], ['「고맙다」', (w) => w.words.고맙다]].filter(([, times]) => !ctx.weeks.some(times)).map(([word]) => word);
-  const n = ctx.full.length, unbroken = weeksFrom(ctx.full[0].week, ctx.latest.week) === n - 1;
-  return words.length ? `<p class="big">그사이 ${josa(andOf(words), '은는')} 그대로입니다. ${unbroken ? `${n}주째` : `세어 본 ${n}주 모두`} 0번입니다.</p>
+  const n = ctx.full.length;
+  return words.length ? `<p class="big">그사이 ${josa(andOf(words), '은는')} 그대로입니다. ${unbroken(ctx) ? `${n}주째` : `세어 본 ${n}주 모두`} 0번입니다.</p>
 ` : '';
 }
 
@@ -39,6 +43,14 @@ export function weeklyPart(ctx) {
 ${pots(ctx, '많이 늘어난 물건', up, 'gold')}${pots(ctx, '많이 줄어든 물건', down, 'steel')}<p>AI가 다르게 답한 것이지, 물건이 좋아지거나 나빠졌다는 뜻은 아닙니다. 두 주에 같은 AI들이 답한 물건만 견줬습니다.</p>
 ${never(ctx)}
 `;
+}
+
+// 가까운 두 주 사이에 칭찬이 가장 많이 달라진 물건 하나. 첫 화면에 한 줄로 적는다.
+export function mostMoved(ctx) {
+  const [t] = pairs(ctx).sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was));
+  if (!t || Math.abs(t.now - t.was) < MUCH) return '';
+  const gap = weeksFrom(ctx.before.week, ctx.latest.week);
+  return `같은 질문인데 ${josa(esc(t.name), '이가')} 들은 칭찬은 ${gap === 1 ? '한 ' : gap}주 만에 ${t.was}번에서 ${t.now}번으로 ${t.now > t.was ? '늘' : '줄'}었습니다.`;
 }
 
 // 물건 하나가 주마다 들은 칭찬. 길어지면 가까운 네 주만 적는다. 수가 내내 같으면 답이 달랐다고 하지 않고 수만 적는다.

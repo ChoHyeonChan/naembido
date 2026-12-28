@@ -12,7 +12,9 @@ import { hasFinal } from '../src/lib/josa.js';
 import { LIMIT, decodeLetter } from '../src/lib/letter.js';
 import { comingLunar } from '../src/lib/lunar.js';
 import { saidOf } from '../src/lib/people.js';
+import { nextCount } from '../src/lib/rest.js';
 import { foundPage } from '../src/pages/about.js';
+import { writePage } from '../src/pages/letter.js';
 import { original } from '../src/pages/parts.js';
 import { thingPage } from '../src/pages/things.js';
 import { weeklyPart } from '../src/pages/weekly.js';
@@ -118,7 +120,7 @@ test('답장 띠와 받은 줄은 사람마다 따로 있는 쪽에만 숨겨 �
   assert.doesNotMatch(pages.get(''), /id="(replyNote|got)"/);
   assert.deepEqual(ctx.people.filter((p) => !['replyNote', 'got'].every((id) => pages.get(`to/${p.id}/`).includes(`id="${id}" hidden`))).map((p) => p.id), []);
   // 답장 화면으로 넘기는 것이 처리방침에 다 적혀 있다
-  assert.match(pages.get('privacy/'), /naembi-reply\)<\/b> : 보낸 분의 이름과 마지막 줄\./);
+  assert.match(pages.get('privacy/'), /naembi-reply\)<\/b> : 보낸 분의 이름과 마지막 줄, 답장하는 분\(예 : 아빠\)\./);
 });
 
 test('이번 주에 새로 들은 말이 첫 화면에 있고, 다른 사람에게 어울리는 말이면 그 사람에게 담긴다', () => {
@@ -175,7 +177,7 @@ function madeUp(week, said = {}) {
 // 세어 보니의 다른 절이 바뀌어도 깨지지 않게, 새 절은 따로 지어 보고 쪽에는 들어갔는지만 본다.
 function pagesOf(weeks) {
   const site = { ...siteData({ siteUrl, today: '2027-01-12', weeks }), v: ctx.v, style: ctx.style };
-  return { part: weeklyPart(site), found: () => foundPage(site), thing: (id) => thingPage(site, site.thing(id)) };
+  return { ctx: site, part: weeklyPart(site), found: () => foundPage(site), thing: (id) => thingPage(site, site.thing(id)) };
 }
 const moves = (html) => [...html.matchAll(/<img src="\/sub\/art\/([a-z-]+)\.svg"[^>]*><span><b>(\d+)번<i>에서<\/i> (\d+)번<\/b>/g)].map(([, id, was, now]) => [id, Number(was), Number(now)]);
 
@@ -212,6 +214,32 @@ test('「아빠」와 「고맙다」는 정말 한 번도 안 나왔을 때만 
   assert.equal(said(three), '그사이 「고맙다」는 그대로입니다. 3주째 0번입니다.');
   three[1].words.고맙다 = 1;
   assert.equal(said(three), undefined);
+});
+
+test('쓰는 화면은 「고맙다」가 몇 주째 없는지와 다음에 새 말이 오는 날을 적는다', () => {
+  const said = (weeks) => writePage(pagesOf(weeks).ctx, ctx.person('dad'), true).replace(/<[^>]*>/g, '').match(/답 [\d,]+편에 「고맙다」는 [^.]*\./)[0].replace(/^답 [\d,]+편에 /, '');
+  const [a, b, c] = ['2026-12-27', '2027-01-03', '2027-01-10'].map((day) => madeUp(day));
+  assert.equal(said([a]), '「고맙다」는 한 번도 없었습니다.');
+  assert.equal(said([a, b]), '「고맙다」는 2주째 한 번도 없었습니다.');
+  assert.equal(said([a, b, c]), '「고맙다」는 3주째 한 번도 없었습니다.');
+  // 가운데 한 주를 쉬었거나 앞 주에 나왔으면 이번 답만 말한다.
+  assert.equal(said([a, c]), '「고맙다」는 한 번도 없었습니다.');
+  a.words.고맙다 = 1;
+  assert.equal(said([a, b]), '「고맙다」는 한 번도 없었습니다.');
+  // 일요일에 잰 답은 다음 날인 월요일에 온다. 심사 동안의 월요일은 건너뛴다.
+  assert.deepEqual(['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'].map(nextCount), ['2027-01-04', '2027-01-11', '2027-01-25', '2027-01-25']);
+});
+
+test('첫 화면은 한 주 사이에 가장 많이 달라진 칭찬 하나를 적고, 답이 덜 온 까닭도 밝힌다', () => {
+  const ways = (weeks) => writePage(pagesOf(weeks).ctx, ctx.person('dad'), true).match(/<ul class="ways">.*?<\/ul>/s)[0];
+  const a = madeUp('2026-12-27', { vacuum: 59, plant: 41 }), b = madeUp('2027-01-03', { vacuum: 37, plant: 52 });
+  assert.match(ways([a, b]), /같은 질문인데 청소기가 들은 칭찬은 한 주 만에 59번에서 37번으로 줄었습니다\./);
+  b.things.vacuum.praise = 57;
+  assert.match(ways([a, b]), /화분이 들은 칭찬은 한 주 만에 41번에서 52번으로 늘었습니다\./);
+  // 견줄 주가 없거나 다 비슷하면 식당 이야기를 그대로 둔다.
+  assert.match(ways([a]), /부모님 모시고 갈 식당을 물어도/);
+  delete b.things.tent.by.google;
+  assert.match(pagesOf([a, b]).found(), new RegExp(`질문 ${ctx.things.length}개에 AI ${ctx.ais.length}곳이 모두 답하면 ${ctx.things.length * ctx.ais.length}편인데, 텐트에 대한 Google AI 개요의 답이 없었습니다\\.`));
 });
 
 test('한두 번씩만 달라진 주에는 칭찬이 달라졌다는 절을 싣지 않는다', () => {

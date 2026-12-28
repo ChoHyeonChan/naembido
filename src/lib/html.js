@@ -37,3 +37,5 @@ export const genrank = {
 // 「고맙다」는, 한 번도 처럼 떨어지면 어색한 말이 두 줄로 갈라지지 않게 묶는다.
 // 태그 안(속성에 적은 글)은 건드리지 않는다.
 export const keep = (html) => html.replace(/<[^>]*>|「[^」<]{1,9}」[가-힣]*[.,]?|한 번도/g, (t) => (t[0] === '<' ? t : `<span class="nb">${t}</span>`));
+// 「2월 7일입니다.」처럼 날짜가 제목인 글에서 월과 일이 갈라지지 않게 묶는다. 글자를 키워 한 줄에 안 들어가면 그 안에서 접힌다.
+export const keepDay = (html) => html.replace(/<[^>]*>|(?:\d+년 )?\d+월 \d+일[가-힣]*[.,]?/g, (t) => (t[0] === '<' ? t : `<span class="one">${t}</span>`));

@@ -52,6 +52,8 @@ ul,ol{list-style:none;padding:0}
 .brand{display:inline-flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.04em;line-height:1.2;min-height:44px;text-decoration:none}
 .brand svg{width:38px;height:32px;flex:none}
 .brand small{display:block;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:-.04em}
+@media (min-width:390px) and (max-width:599px){.brand small{font-size:14px}}
+@media (min-width:600px) and (max-width:999px){.brand small{font-size:15px}}
 .season{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-underline-offset:4px;text-decoration-thickness:1px}
 .top h1{margin-top:10px}
 .top h1 a,.lead a{text-underline-offset:.16em;text-decoration-thickness:2px}
@@ -77,6 +79,7 @@ ul,ol{list-style:none;padding:0}
 
 /* 탑 */
 .tower{position:relative;width:var(--bodyw);margin:0 auto;padding-top:44px}
+@media (min-width:600px) and (max-width:999px){.tower{padding-top:64px}}
 .lid{position:relative;z-index:2;width:calc(100% + 6px);margin-left:-3px;transform-origin:4% 100%;transition:transform .16s ease-in}
 .knob{position:relative;width:56px;height:26px;margin:0 auto -7px;background:var(--red);border-radius:20px 20px 12px 12px}
 .knob::before{content:"";position:absolute;left:10px;top:6px;width:14px;height:6px;border-radius:3px;background:var(--red-light)}
@@ -148,10 +151,10 @@ ul,ol{list-style:none;padding:0}
 /* 흰 그릇 */
 .bowl{position:relative;z-index:10;width:calc(100vw - 20px);margin-left:calc((var(--bodyw) - 100vw + 20px)/2)}
 .bowl .rim{--l:var(--steel);margin:0;height:12px;border-radius:6px}
-.bowl .in{position:relative;margin:0 6px;background:var(--steel-dark);border-radius:0 0 140px 140px/0 0 160px 160px;padding:18px 20px 16px;text-align:center;overflow:hidden}
+.bowl .in{position:relative;margin:0 6px;background:var(--steel-dark);border-radius:0 0 140px 140px/0 0 160px 160px;padding:18px 27px 16px 14px;text-align:center;overflow:hidden}
 .bowl .in::before{content:"";position:absolute;inset:0 13px 9px 0;background:var(--white);border-radius:0 0 134px 138px/0 0 154px 158px}
 .bowl .in>*{position:relative;z-index:1}
-.ask{font-size:16px;line-height:1.45;text-wrap:balance;padding-right:13px}
+.ask{font-size:16px;line-height:1.45;text-wrap:balance}
 .ask strong{display:block;font-size:21px;letter-spacing:-.05em}
 .ask:has(+.play) strong{font-size:clamp(18px,5.1vw,21px)}
 .pad{position:relative;aspect-ratio:480/300;margin:12px auto 0;max-width:340px;background:var(--dish);border-radius:16px 16px 62px 62px}
@@ -180,12 +183,6 @@ input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(-
 .btn.send{min-height:70px;margin-top:18px;border-radius:35px;background:var(--gold);color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.04em}
 .go{display:inline-grid;place-items:center;min-height:60px;padding:0 28px;margin-top:24px;border-radius:30px;background:var(--ink);color:var(--white);font-size:20px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
 
-/* 휴대폰과 태블릿 : 「마지막 줄 쓰기」가 화면 아래에 떠 있다가, 그 줄에 닿으면 사라진다 */
-@media (max-width:999px){
-  .jump{position:fixed;z-index:20;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .2s ease,transform .24s var(--ease),visibility 0s .24s}
-  .jump.on{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .24s var(--ease)}
-  .jump .go{pointer-events:auto;margin:0;min-height:54px;font-size:18px;padding:0 26px}
-}
 @media (max-width:599px){
   /* 뚜껑 앞에 선 물건에 긴 이름이 닿지 않게 한 단계 줄인다 */
   .tower:has(.first .item:not(.wide)) .dome .mid{--fs:22.5px}

@@ -117,7 +117,8 @@ async def send_ink(page, ctx):
     await read.goto(url)
     await opened(read)
     same(await read.title(), '김기사 아빠 추천서', '받는 화면 제목')
-    same(await read.evaluate(HEAD), '냄비도 듣는 칭찬을 김기사 아빠는 못 들으신 것 같아서 막내가 김기사 아빠 추천서를 썼습니다.', '첫 문장')
+    # 띄어 쓴 이름은 줄이 갈라지지 않게 붙여 둔 띄어쓰기(\xa0)로 온다
+    same((await read.evaluate(HEAD)).replace('\xa0', ' '), '냄비도 듣는 칭찬을 김기사 아빠는 못 들으신 것 같아서 막내가 김기사 아빠 추천서를 썼습니다.', '첫 문장')
     same(await read.locator('.pot .say').all_inner_texts(), said, '빌린 말')
     same(await read.inner_text('#hand'), '맨 아랫줄은 막내가 직접 썼습니다.', '누가 썼는지')
     same(await read.inner_text('#fromOut'), '추천인 막내', '추천인')
@@ -369,6 +370,8 @@ async def later(page, ctx):
     await page.wait_for_function('(t) => [...document.querySelectorAll(".pot")].map((p) => p.dataset.line).join() !== t', arg=before)
     same(await named.all_text_contents(), ['GenRank.com 질문'] * 3, '말을 바꾼 뒤의 링크')
     assert '아직 못 받아 왔습니다' in await page.inner_text('#late'), '새 측정을 못 받았다는 말이 없다'
+    # 새 말이 온다고 적은 날이 지났는데 안 왔으면 그 날짜를 거둔다
+    assert '월요일마다 바뀝니다' in await page.inner_text('#fresh .lead'), await page.inner_text('#fresh .lead')
     # 심사하는 동안에는 일부러 쉰다. 그 주가 낡았으면 못 받았다고 하지 않고 쉰다고 적는다.
     rest = date(2027, 1, 19)
     if week + timedelta(9) <= rest:
@@ -378,6 +381,29 @@ async def later(page, ctx):
         assert '심사를 하는 동안' in await page.inner_text('#late'), await page.inner_text('#late')
         store = await page.inner_text('.store')
         assert '월요일마다 바뀝니다' not in store and store.count('공모전 심사를 하는 1월 19일까지') == 1, '쉬는 동안에도 월요일마다 바뀐다고 적혀 있다'
+
+    # 심사가 끝나고 다시 세는 월요일까지는 못 받은 것이 아니다. 그날이 지나도 안 왔으면 못 받았다고 한다.
+    async def last_week(route):
+        res = await route.fetch()
+        await route.fulfill(response=res, body=(await res.text()).replace(f'data-of="{week}"', 'data-of="2027-01-10"'))
+    await page.route(BASE, last_week)
+    for day, said in [('2027-01-22', '1월 25일 월요일에 다시 셉니다. 그때까지 1월 10일 주의 수를 그대로 보여 드립니다.'), ('2027-01-26', '새 측정을 아직 못 받아 왔습니다. 받을 때까지 1월 10일 주의 수를 그대로 보여 드립니다.')]:
+        await page.clock.set_fixed_time(f'{day}T10:00:00+09:00')
+        await page.goto(BASE)
+        await page.wait_for_function("() => !document.querySelector('#late').hidden")
+        same(await page.inner_text('#late'), said, f'{day} 의 늦음 안내')
+
+
+@case('이름 밑의 한 줄은 다음 날의 이름이 길어도 폰에서 한 줄이다', phone=True)
+async def one_line(page, ctx):
+    for wide in [360, 390, 412, 1000, 1280]:
+        await page.set_viewport_size({'width': wide, 'height': 800})
+        for day in ['2026-12-28', '2027-01-02', '2027-01-04', '2027-01-11', '2027-02-07']:
+            await page.clock.set_fixed_time(f'{day}T10:00:00+09:00')
+            await page.goto(BASE)
+            await page.wait_for_function("() => /까지|오늘은/.test(document.querySelector('#season').textContent) || JSON.parse(document.querySelector('#season').dataset.days).at(-1)[0] < new Date().toISOString().slice(0, 10)")
+            high, size = await page.evaluate("() => { const e = document.querySelector('.brand small'); return [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize)]; }")
+            assert high < size * 1.6, f'폭 {wide}, {day} 에 「{await page.inner_text("#season")}」 옆의 한 줄이 {high:.0f}px 로 꺾였다'
 
 
 @case('다른 말을 아무리 눌러도 물건이 겹치지 않는다')
@@ -909,12 +935,113 @@ async def reply(page, ctx):
     # 보낸 탭에서 그대로 열어 봐도 답장은 빈 그릇에서 시작한다.
     await page.goto(BASE + 'to/mom/')
     await typed(page, '고마워요', when='어제', by='막내')
+    url = await address(page)
     await page.goto(url)
     await page.wait_for_function(LETTER)
     await page.click('#backs a')
     await page.wait_for_url('**/to/daughter/**')
     await page.wait_for_function('() => !location.search')
-    same([await page.input_value('#typed'), await page.input_value('#when'), await page.input_value('#from'), await page.inner_text('#name')], ['', '', '', '막내 추천서'], '같은 탭에서 시작한 답장')
+    same([await page.input_value('#typed'), await page.input_value('#when'), await page.input_value('#from'), await page.inner_text('#name')], ['', '', '엄마', '막내 추천서'], '같은 탭에서 시작한 답장')
+
+
+@case('쓰다 만 다른 추천서가 있으면 답장이 그 글을 지우기 전에 묻는다')
+async def reply_asks(page, ctx):
+    url = await written(page, path='to/mom/', by='막내')
+    asked, answer = [], [False]
+
+    async def told(dialog):
+        asked.append(dialog.message)
+        await (dialog.accept() if answer[0] else dialog.dismiss())
+    page.on('dialog', told)
+    await page.goto(BASE + 'to/grandma/')
+    await typed(page, '할머니 김치가 제일 맛있어요', by='막내')
+    await page.goto(url)
+    await page.wait_for_function(LETTER)
+    await page.click('#backs a')
+    await page.wait_for_timeout(300)
+    same([len(asked), '/r/' in page.url], [1, True], '「아니오」라고 했을 때 물은 횟수와 머문 자리')
+    await page.goto(BASE + 'to/grandma/')
+    await opened(page)
+    same(await page.input_value('#typed'), '할머니 김치가 제일 맛있어요', '남아 있는 글')
+    answer[0] = True
+    await page.goto(url)
+    await page.wait_for_function(LETTER)
+    await page.click('#backs a')
+    await page.wait_for_url('**/to/daughter/**')
+    same(await page.input_value('#typed'), '', '「예」라고 한 뒤의 답장')
+
+    # 마지막 줄이 받은 글과 똑같아도, 획 수가 같아도, 「언제」만 적었어도 아직 안 보낸 글이면 묻는다
+    async def unsent(what, write):
+        await page.goto(BASE + 'to/grandma/')
+        await page.evaluate("sessionStorage.clear()")
+        await page.reload()
+        await opened(page)
+        await write()
+        asked.clear()
+        answer[0] = False
+        await page.goto(url)
+        await page.wait_for_function(LETTER)
+        await page.click('#backs a')
+        await page.wait_for_timeout(200)
+        same([len(asked), '/r/' in page.url], [1, True], what)
+    await unsent('받은 글과 같은 글을 할머니께 쓰던 때', lambda: typed(page, '고마워요'))
+    await unsent('「언제」만 적어 둔 때', lambda: page.fill('#when', '여름 방학'))
+    url = await ink_letter(page)
+    await unsent('획 수만 같은 다른 글씨를 쓰던 때', lambda: draw(page, [[(60 + 400 * i // len(INK), 200), (70 + 400 * i // len(INK), 60)] for i in range(len(INK))]))
+
+
+async def ink_letter(page):
+    await page.goto(BASE + 'to/mom/')
+    await page.evaluate("sessionStorage.clear()")
+    await page.reload()
+    await opened(page)
+    await draw(page, INK)
+    return await address(page)
+
+
+@case('답장을 보내고 돌아와 다른 사람에게 또 답장할 때는 묻지 않고, 저절로 채운 이름은 다음 사람에게 안 따라간다')
+async def reply_twice(page, ctx):
+    asked = []
+
+    async def told(dialog):
+        asked.append(dialog.message)
+        await dialog.dismiss()
+    page.on('dialog', told)
+    url = await written(page, path='to/dad/', by='민지')
+    await fresh(page, url)
+    await page.wait_for_function(LETTER)
+    same(await page.locator('#backs a').all_text_contents(), ['딸 추천서 쓰기', '아들 추천서 쓰기'], '아빠의 답장 단추')
+    await page.click('#backs a')
+    await page.wait_for_url('**/to/daughter/**')
+    same(await page.input_value('#from'), '아빠', '답장의 쓰는 사람')
+    # 새로 고쳐도 채운 이름이 남는다
+    await page.reload()
+    await opened(page)
+    same([await page.input_value('#from'), await page.input_value('#call')], ['아빠', '민지'], '새로 고친 답장')
+    await typed(page, '나도 고맙다')
+    await address(page)
+    await page.goto(url)
+    await page.wait_for_function(LETTER)
+    await page.locator('#backs a').nth(1).click()
+    await page.wait_for_url('**/to/son/**')
+    same(asked, [], '보낸 뒤의 둘째 답장에서 물은 말')
+    # 답장을 쓰다가 할머니를 고르면 「아빠」는 안 따라간다. 손으로 적은 이름은 따라간다.
+    await page.click('#pick a[data-to="grandma"]')
+    await page.wait_for_url('**/to/grandma/')
+    await opened(page)
+    same(await page.input_value('#from'), '', '할머니께 쓸 때의 쓰는 사람')
+    await typed(page, '건강하세요', by='큰아들')
+    await address(page)
+    await page.locator('#next a').first.click()
+    await opened(page)
+    same(await page.input_value('#from'), '큰아들', '손으로 적은 이름')
+    # 뚜껑에 「장모님」이라고 적힌 추천서의 답장은 장모님이 쓴다
+    await page.evaluate("sessionStorage.clear()")
+    await fresh(page, await written(page, path='to/mom/', by='사위', call='장모님'))
+    await page.wait_for_function(LETTER)
+    await page.click('#backs a')
+    await page.wait_for_url('**/to/**')
+    same(await page.input_value('#from'), '장모님', '뚜껑 이름을 바꿔 받은 분의 답장')
 
 
 @case('답장은 받은 글씨를 보면서 쓰고, 보낸 뒤 다음 사람을 고르면 띠와 받은 글씨가 사라진다', phone=True)
@@ -928,6 +1055,8 @@ async def reply_ink(page, ctx):
     await page.wait_for_url('**/to/**')
     same(await page.inner_text('#replyNote p'), '답장을 쓰는 중입니다. 세 줄은 이미 담겨 있습니다.', '이름 없이 온 추천서의 띠')
     same(await page.inner_text('#gotFrom'), '받은 줄입니다.', '이름 없이 온 줄')
+    # 아빠가 받은 추천서의 답장은 아빠가 쓴다
+    same(await page.input_value('#from'), '아빠', '답장의 쓰는 사람')
     dots = await page.evaluate(DOTS.replace('#play', '#gotInk'))
     assert dots > 500, f'받은 글씨가 안 그려졌다. 점 {dots}개'
     # 띠의 단추를 누르면 받은 글씨와 쓰는 칸이 한 화면에 들어온다
@@ -1094,56 +1223,46 @@ async def big_text(page, ctx):
                     assert over <= 1, f'글자 {grown}%, 폭 {wide}, /{path} 「{await page.inner_text("#name")}」 이 뚜껑 밖으로 {over:.0f}px'
                 out = await page.evaluate("() => { const p = document.querySelector('#pad').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#hint > *')].map((e) => { const r = e.getBoundingClientRect(); return Math.max(p.top - r.top, r.bottom - p.bottom, p.left - r.left, r.right - p.right); })); }")
                 assert out <= 0, f'글자 {grown}%, 폭 {wide}, /{path} 안내가 쓰는 칸 밖으로 {out:.0f}px'
-        await fresh(page, urljoin(BASE, await page.get_attribute('.start a.nb', 'href')))
+        sample = urljoin(BASE, await page.get_attribute('.start a.nb', 'href'))
+        # 날짜 제목은 화면 밖으로 안 나가고, 「건넬 사람」은 첫 이름을 안 덮는다
+        for wide in [320, 360, 390]:
+            await page.set_viewport_size({'width': wide, 'height': 720})
+            for path in ['when/new-year/', 'when/first-workday/', 'when/parents-day/']:
+                await page.goto(BASE + path)
+                out = await page.evaluate("() => Math.max(...[...document.querySelectorAll('h1, h1 *')].flatMap((e) => [...e.getClientRects()].map((r) => r.right))) - innerWidth")
+                assert out <= 0, f'글자 {grown}%, 폭 {wide}, /{path} 제목이 {out:.0f}px 잘린다'
+            await page.goto(BASE + 'thing/iron-pot/')
+            gap = await page.evaluate("() => Math.min(...[...document.querySelectorAll('.plainly .who')].map((w) => { const r = document.createRange(); r.selectNodeContents(w.querySelector('span')); return w.querySelector('a').getBoundingClientRect().left - r.getBoundingClientRect().right; }))")
+            assert gap >= 4, f'글자 {grown}%, 폭 {wide} 이름표와 첫 이름 사이가 {gap:.0f}px'
+        await fresh(page, sample)
         await page.wait_for_function(LETTER)
         over = await page.evaluate(CLIPPED)
         assert over <= 1, f'글자 {grown}%, 받는 화면의 뚜껑 이름이 {over:.0f}px 잘린다'
 
 
-@case('폰에서는 마지막 줄로 가는 단추가 아래에 떴다가, 그 줄에 닿으면 사라진다', phone=True)
-async def jump(page, ctx):
-    for high in [844, 664]:
-        await page.set_viewport_size({'width': 390, 'height': high})
-        await page.goto(BASE)
-        await opened(page)
-        first = await page.locator('.pot.first .src .q').bounding_box()
-        assert first['y'] + first['height'] <= high, f'폭 390 높이 {high} 첫 화면에 첫 줄의 출처가 안 보인다'
-        await page.wait_for_timeout(5600 if high < 700 else 0)
-        assert not await page.evaluate("document.querySelector('#jump').classList.contains('on')"), '가만히 읽는데 단추가 떠서 출처를 가린다'
-        # 첫 냄비가 화면 맨 아래를 지나가면 뜬다
-        await page.evaluate("scrollBy(0, document.querySelector('.pot.first').getBoundingClientRect().bottom - innerHeight + 100)")
-        await page.wait_for_function("() => document.querySelector('#jump').classList.contains('on')")
-        await page.click('#jump a')
-        await page.wait_for_function("() => !document.querySelector('#jump').classList.contains('on')")
-        last = await page.locator('#pad').bounding_box()
-        assert last['y'] < high, f'단추를 눌렀는데 쓰는 칸이 {last["y"]:.0f}px 에 있다'
-        # 맨 위에서 맨 아래로 한 번에 내려가도 남아서 목록을 가리지 않는다
-        await page.goto(BASE)
-        await opened(page)
-        await page.evaluate('scrollTo(0, document.documentElement.scrollHeight)')
-        await page.wait_for_timeout(500)
-        assert not await page.evaluate("document.querySelector('#jump').classList.contains('on')"), '마지막 줄을 지나왔는데 단추가 남아 있다'
-
-
-@case('폰 아래에 뜬 단추가 첫 냄비의 다른 말과 원문 링크를 덮지 않는다', phone=True)
-async def jump_clear(page, ctx):
-    over = '''() => {
-      const jump = document.querySelector('#jump');
-      if (!jump.classList.contains('on')) return false;
-      const a = jump.querySelector('a').getBoundingClientRect();
-      return [...document.querySelectorAll('.pot.first .acts > *')].some((e) => { const b = e.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; });
-    }'''
-    for wide, high in [(320, 640), (360, 700), (360, 780), (375, 667), (390, 664), (412, 785)]:
+@case('폰에서 내려가며 읽는 동안 냄비를 덮는 것이 없고, 첫 화면의 단추가 마지막 줄로 데려간다', phone=True)
+async def uncovered(page, ctx):
+    # 화면에 붙어 있거나 떠 있는 것이 냄비 위에 얹히면 그 이름을 돌려준다
+    over = '''() => [...new Set([...document.querySelectorAll('.pot :is(.say, .q, .acts > *)')].flatMap((e) => {
+      const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y < 0 || y >= innerHeight) return [];
+      const top = document.elementFromPoint(x, y);
+      return top.closest('.pot') ? [] : [top.className || top.id || top.tagName];
+    }))]'''
+    for wide, high in [(320, 640), (360, 780), (390, 664), (390, 844)]:
         await page.set_viewport_size({'width': wide, 'height': high})
         await page.goto(BASE)
         await opened(page)
-        shown = False
-        for down in range(0, 700, 35):
-            await page.evaluate('(y) => scrollTo(0, y)', down)
-            await page.wait_for_timeout(60)
-            assert not await page.evaluate(over), f'폭 {wide} 높이 {high} 에서 {down}px 내렸을 때 단추가 겹친다'
-            shown = shown or await page.evaluate("document.querySelector('#jump').classList.contains('on')")
-        assert shown, f'폭 {wide} 높이 {high} 에서 단추가 한 번도 안 떴다'
+        first = await page.locator('.pot.first .src .q').bounding_box()
+        assert first['y'] + first['height'] <= high, f'폭 {wide} 높이 {high} 첫 화면에 첫 줄의 출처가 안 보인다'
+        end = await page.evaluate("document.querySelector('#last').getBoundingClientRect().top")
+        for down in range(0, int(end), 60):
+            await page.evaluate("(y) => scrollTo({ top: y, behavior: 'instant' })", down)
+            await page.wait_for_timeout(40)
+            same(await page.evaluate(over), [], f'폭 {wide} 높이 {high} 에서 {down}px 내렸을 때 냄비를 덮은 것')
+        await page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+        await page.click('.start .go')
+        await page.wait_for_function("() => { const r = document.querySelector('#pad').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }")
 
 
 @case('낮은 노트북 화면에서도 마지막 줄 단추까지 첫 화면에 든다')

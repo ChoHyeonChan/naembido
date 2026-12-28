@@ -24,11 +24,10 @@ export function roomList(ctx) {
   const { ranked, most: top } = ends(ctx.rooms);
   const { most, least } = ends(inside(ctx));
   const high = andOf(most.map((r) => r.name)), low = andOf(least.map((r) => r.name));
-  const h1 = `우리 집에서 칭찬을 가장 자주 듣는 곳은 ${high}입니다.`;
   const was = `${high}${hasFinal(high) ? '이었습니다' : '였습니다'}`;
   const lead = `${josa(names(ctx, most[0], 4), '을를')} 추천한 답은 100문장에 ${most[0].rate}문장이 칭찬이었습니다. ${josa(low, '은는')} ${least[0].rate}문장으로 가장 드물었습니다.${top[0].rate > most[0].rate ? ` 집 밖까지 넣으면 ${josa(andOf(top.map((r) => r.name)), '이가')} ${top[0].rate}문장으로 가장 잦습니다.` : ''}`;
   const body = `${sheet(ctx, {
-    head: `<h1>${h1}</h1>
+    head: `<h1>우리 집에서 칭찬을 가장 자주 <span class="nb">듣는 곳은</span> ${high}입니다.</h1>
 <p class="lead">${lead}</p>
 <p><small><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 ${dayName(ctx.week)} 주에 모은 AI의 답에서 우리가 셌습니다.${older(ctx, ranked.flatMap((r) => thingsOf(ctx, r)))} 어느 물건을 어디에 둘지도 우리가 정했습니다. 좋은 물건이 많다는 뜻은 아닙니다.</small></p>
 <p>${share(`우리 집에서 AI에게 칭찬을 가장 자주 듣는 곳은 ${most.some((r) => r.id === 'kitchen') ? '' : '부엌이 아니라 '}${was}. ${counted(ctx)}`, 'room/', '이 사실 보내기')}</p>`,
@@ -58,7 +57,7 @@ export function roomPage(ctx, room) {
   })}
 <section class="store"><div>${shelf(ctx, things)}
 <h2>${room.name}에서 센 질문 ${things.length}개</h2>
-<p class="lead">질문을 누르면 GenRank.com의 「AI별 답변」이 열립니다. 같은 분야의 다른 질문도 볼 수 있습니다 : ${areas.map((a) => `<a href="${genrank.category(a)}" target="_blank" rel="noopener">${esc(ctx.areas[a])}</a>`).join(', ')}</p>
+<p class="lead">질문을 누르면 GenRank.com의 <span class="nb">「AI별 답변」이</span> 열립니다. 같은 분야의 다른 질문도 볼 수 있습니다 : ${areas.map((a) => `<a href="${genrank.category(a)}" target="_blank" rel="noopener">${esc(ctx.areas[a])}</a>`).join(', ')}</p>
 ${asks(ctx, things)}
 <p><a class="go" href="${ctx.base}room/">다른 곳 보기</a></p></div></section>`;
   return shell(ctx, {

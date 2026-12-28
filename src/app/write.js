@@ -12,7 +12,7 @@ import { setupSend } from './send.js';
 import { createStage } from './stage.js';
 
 const pots = $$('.pot');
-// PC 에서는 냄비 셋이 한눈에 들어온다. 셋 다 물건을 감췄다가 차례로 연다.
+// PC 에서는 냄비 셋이 한 화면에 들어온다. 셋 다 물건을 감췄다가 차례로 연다.
 const stage = createStage($('#tower'), $('#lid'), pots, matchMedia('(min-width:1000px)').matches ? 3 : 1);
 const letter = { to: document.body.dataset.to, lines: pots.map((p) => p.dataset.line), call: '', from: '', when: '', text: null, strokes: [] };
 const heard = new Set(letter.lines);
@@ -305,28 +305,13 @@ function showGot({ from, strokes, text }) {
 function wipe() {
   erase();
   for (const key of ['when', 'call']) $(`#${key}`).value = letter[key] = '';
+  // 딸에게 「아빠」로 답장한 사람이 할머니에게도 「아빠」는 아니다. 저절로 채운 이름은 그 답장에서 끝난다.
+  if (letter.by === letter.from) $('#from').value = letter.from = '';
+  delete letter.by;
   $$('#replyNote, #got').forEach((e) => { e.hidden = true; });
   keep();
 }
 const sender = setupSend({ letter, title, whom, ready, written, wipe, draftKey: DRAFT });
-
-/* 휴대폰 아래에 떠 있는 「마지막 줄 쓰기」. 내려가기 시작하면 나오고, 그 줄에 닿으면 사라진다. */
-function setupJump() {
-  const jump = $('#jump');
-  let away = true, moved = false, clear = false;
-  const show = () => jump.classList.toggle('on', away && moved && clear);
-  // 첫 냄비가 화면 맨 아래 80px 에 걸려 있는 동안에는 「다른 말」과 원문 링크를 덮으니 띄우지 않는다.
-  new IntersectionObserver(([row]) => {
-    clear = !row.isIntersecting;
-    show();
-  }, { rootMargin: `${80 - innerHeight}px 0px 0px 0px` }).observe(pots[0]);
-  // 위쪽을 끝없이 넓혀 둔다. 한 번에 그 줄을 건너뛰어 내려가도 지나온 것으로 친다.
-  new IntersectionObserver(([row]) => {
-    away = !row.isIntersecting;
-    show();
-  }, { rootMargin: '999999px 0px 0px 0px' }).observe($('#last'));
-  addEventListener('scroll', () => { moved = true; show(); }, { once: true, passive: true });
-}
 
 /* 처음 */
 let art;
@@ -338,7 +323,6 @@ async function open() {
   for (const key of ['when', 'from', 'call']) letter[key] = $(`#${key}`).value;
   if (letter.call) showTitle();
   centerPick('auto');
-  setupJump();
   stage.start(1200);
   loadSite().then((site) => {
     // 인터넷이 끊겨도 「다른 말」의 그림이 뜨게 물건 그림을 미리 받아 붙들어 둔다. 첫 냄비의 넓은 화분까지 다 합쳐 20KB 다.
@@ -359,8 +343,12 @@ async function open() {
   }).catch(() => {});
   if (draft) {
     letter.strokes.push(...(draft.strokes ?? []));
-    // 뚜껑 이름은 그 사람 것이라, 받는 사람이 바뀌었으면 비운다.
-    if (draft.to !== letter.to) draft.call = '';
+    // 뚜껑 이름은 그 사람 것이라, 받는 사람이 바뀌었으면 비운다. 답장에 저절로 채운 쓰는 사람도 그렇다.
+    if (draft.to === letter.to) letter.by = draft.by;
+    else {
+      draft.call = '';
+      if (draft.by === draft.from) draft.from = '';
+    }
     for (const key of ['when', 'from', 'call']) $(`#${key}`).value = letter[key] ||= draft[key] ?? '';
     if (draft.text !== null && draft.text !== undefined) {
       $('#typed').value = draft.text;
@@ -377,7 +365,10 @@ async function open() {
     letter.call = $('#call').value = [...got.from].slice(0, $('#call').maxLength).join('');
     showTitle();
   }
+  if (got.by && !letter.from) letter.from = letter.by = $('#from').value = [...got.by].slice(0, $('#from').maxLength).join('');
   showGot(got);
+  // 새로 고쳐도 채운 이름이 남게 적어 둔다.
+  keep();
 }
 let width = innerWidth;
 addEventListener('resize', () => {

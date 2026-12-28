@@ -1,6 +1,6 @@
 // 모든 쪽에서 돈다. 지어 둔 화면에 적힌 날짜 말을 오늘에 맞추고, 아래쪽 그림을 마저 받는다.
-import { dayName } from '../lib/html.js';
-import { resting } from '../lib/rest.js';
+import { dayName, weekday } from '../lib/html.js';
+import { nextCount, resting } from '../lib/rest.js';
 import { since } from '../lib/week.js';
 
 const DAY = 86_400_000;
@@ -11,11 +11,15 @@ for (const el of document.querySelectorAll('[data-week]')) {
 }
 // 새 주는 월요일에 받아 온다. 화요일이 되어도 그대로면 까닭을 적는다. 심사 동안에는 일부러 쉬고, 그 밖에는 못 받은 것이다.
 const late = document.querySelector('#late');
-const rest = resting(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10));
+const kst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10), rest = resting(kst);
 // 「월요일마다」라고 적은 자리에도 쉰다고 적는다.
 if (rest) for (const el of document.querySelectorAll('[data-rest]')) el.textContent = el.dataset.rest;
+// 새 말이 온다고 적은 날이 지났는데도 그 화면이면 날짜를 거둔다.
+else for (const el of document.querySelectorAll('[data-next]')) if (kst > el.dataset.next) el.textContent = el.dataset.past;
 if (late && since(late.dataset.of) >= 9) {
-  const why = rest ? '공모전 심사를 하는 동안에는 새로 세지 않습니다. 끝날 때까지' : '새 측정을 아직 못 받아 왔습니다. 받을 때까지';
+  const next = nextCount(late.dataset.of);
+  const why = rest ? '공모전 심사를 하는 동안에는 새로 세지 않습니다. 끝날 때까지'
+    : kst <= next ? `${dayName(next)} ${weekday(next)}에 다시 셉니다. 그때까지` : '새 측정을 아직 못 받아 왔습니다. 받을 때까지';
   late.textContent = `${why} ${dayName(late.dataset.of)} 주의 수를 그대로 보여 드립니다.`;
   late.hidden = false;
 }

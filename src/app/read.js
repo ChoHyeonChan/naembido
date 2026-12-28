@@ -5,7 +5,7 @@ import { cautionOf, decodeLetter } from '../lib/letter.js';
 import { titleOf, toOf, whyOf } from '../lib/people.js';
 import { replyLine } from '../lib/reply.js';
 import { lidSize, potInner } from '../lib/tower.js';
-import { $, $$, DRAFT, PEEK, REPLY, base, busy, fitBig, given, loadSite, still, toast } from './env.js';
+import { $, $$, DRAFT, PEEK, REPLY, base, busy, fitBig, given, loadSite, sound, still, toast } from './env.js';
 import { keepsake } from './keepsake.js';
 import { drawInk, inkHeight, replay } from './pen.js';
 import { createStage } from './stage.js';
@@ -157,7 +157,7 @@ async function open() {
   $('#backs').replaceChildren(...person.reply.map((id) => Object.assign(document.createElement('a'), {
     className: 'btn', href: replyAddress(site, letter, id), textContent: `${titleOf(site.people.get(id))} 쓰기`,
   })));
-  now = { letter: { title, whom: toOf(person, letter.call), from: letter.from, when: letter.when, text: letter.text, strokes: letter.strokes }, rows };
+  now = { by: CALLED.includes(letter.to) ? letter.call || person.name : '', letter: { title, whom: toOf(person, letter.call), from: letter.from, when: letter.when, text: letter.text, strokes: letter.strokes }, rows };
   show('letter');
   fitBig();
   if (sample) {
@@ -180,16 +180,32 @@ $('#goBack').addEventListener('click', () => {
   close();
   setTimeout(() => history.back(), 200);
 });
+// 이 탭에 아직 안 보낸 글이 있는지. 보낸 뒤로 안 고쳤으면 보냈다는 표시가 있다.
+function unsent() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT));
+    return sound(draft) && draft.sent !== true && Boolean(draft.text?.trim() || draft.strokes?.length || draft.when?.trim());
+  } catch {
+    return false;
+  }
+}
 // 받은 줄을 보면서 답장을 쓰게, 보낸 사람 이름과 마지막 줄을 이 탭에만 적어 넘긴다.
+// 아빠, 엄마, 할머니, 할아버지는 답장에도 불린 대로 적으니 쓰는 사람까지 넘긴다. 다른 사이에서는 이름을 모른다.
+const CALLED = ['dad', 'mom', 'grandma', 'grandpa'];
 $('#backs').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   // 새 탭으로 열면 그 탭은 이 글을 못 읽는다. 여기 남아서 다른 사람에게 쓸 때 나오지 않게 적지 않는다.
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const { from, strokes, text } = now.letter;
+  // 이 탭에 쓰다 만 다른 추천서가 있으면 답장이 그 자리를 쓴다. 지우기 전에 묻는다.
+  if (unsent() && !confirm('이 탭에 쓰다 만 추천서가 있습니다. 답장을 시작하면 지워집니다. 답장을 쓸까요?')) {
+    e.preventDefault();
+    return;
+  }
   try {
     // 보낸 탭에서 그대로 열어 봤으면 보낸 글이 남아 있다. 답장은 빈 그릇에서 시작한다.
     sessionStorage.removeItem(DRAFT);
-    sessionStorage.setItem(REPLY, JSON.stringify({ to: new URL(a.href).pathname.match(/\/to\/([a-z]+)\//)?.[1], from, strokes, text }));
+    sessionStorage.setItem(REPLY, JSON.stringify({ to: new URL(a.href).pathname.match(/\/to\/([a-z]+)\//)?.[1], from, strokes, text, by: now.by }));
   } catch {
     // 저장을 막아 둔 브라우저에서는 받은 줄 없이 빈 뚜껑으로 시작한다.
   }

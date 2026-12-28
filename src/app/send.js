@@ -41,6 +41,11 @@ export function setupSend({ letter, title, whom, ready, written, wipe, draftKey 
 
   function finish(copied) {
     done = true;
+    // 남아 있는 글에 보냈다고 표시만 한다. 고치면 글을 새로 적으면서 표시가 떨어진다.
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey));
+      if (draft) sessionStorage.setItem(draftKey, JSON.stringify({ ...draft, sent: true }));
+    } catch { /* 표시가 없으면 답장할 때 한 번 더 물을 뿐이다 */ }
     sent.add(letter.to, new Date(now()).toISOString().slice(0, 10));
     showLog();
     const left = $$('#pick a').filter((a) => !a.hasAttribute('data-sent')).slice(0, 3);
