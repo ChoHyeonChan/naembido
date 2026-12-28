@@ -288,15 +288,16 @@ test('올라가는 파일 어디에도 API 열쇠가 없다', (t) => {
 test('화면의 글자가 글꼴 조각에 다 들어 있다', () => {
   const fonts = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8'));
   const text = new Set([...pages.values()].join('').replace(/<script.*?<\/script>/gs, '') + fs.readFileSync(path.join(out, 'data/site.json'), 'utf8'));
-  for (const weight of [500, 700, 800]) {
+  // Naembi Serif 에는 낫표가 없다. 그 글자만 Naembi Sans 가 대신 그린다.
+  for (const [weight, borrowed] of [[500, ''], [700, ''], [800, '「」']]) {
     const have = fonts.filter((f) => f.weight === weight).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
-    const missing = [...text].filter((c) => c >= ' ' && !have.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
+    const missing = [...text].filter((c) => c >= ' ' && !borrowed.includes(c) && !have.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
     assert.deepEqual(missing, [], `두께 ${weight}. 글을 고쳤으면 scripts/fonts.py 를 다시 돌려야 한다`);
   }
 });
 
 test('대야의 첫 칸은 어떤 일이었는지 묻고, 보기는 모두 칸에 담긴다', () => {
-  // rest 는 손님이 칠 때만 받는 큰 글꼴 조각(두께마다 120KB 남짓)이다. 이름표나 보기에 그 글자가 있으면 열자마자 받게 된다.
+  // rest 는 손님이 칠 때만 받는 큰 글꼴 조각(하나에 80KB에서 140KB)이다. 이름표나 보기에 그 글자가 있으면 열자마자 받게 된다.
   const { range } = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8')).find((f) => f.file.includes('-rest-'));
   const rest = range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16)));
   for (const p of ctx.people) {

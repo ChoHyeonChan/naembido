@@ -172,7 +172,7 @@ export function howPage(ctx) {
 
 <h2>출처와 만든 도구</h2>
 <p>모든 추천 답은 ${out(genrank.home, 'GenRank.com')}이 모은 것입니다. 빌린 말은 그 답을 쓴 AI 서비스의 약관도 따릅니다. GenRank.com 개발·영상 공모전 2027의 개발 트랙에 내려고 만든 사이트이며, GenRank.com이 추천하거나 보증하는 곳이 아닙니다. ChatGPT, Gemini, Claude, 네이버, Google의 이름은 그 말을 쓴 AI를 밝히려고 적었습니다. 이 회사들은 이 사이트를 만들거나 추천하거나 보증하지 않습니다.</p>
-<p>글꼴은 ${out('https://github.com/orioncactus/pretendard', 'Pretendard')}(SIL OFL 1.1)에서 필요한 글자만 남겨 썼습니다. 냄비와 물건 ${ctx.things.length}개의 그림은 이 사이트에 쓰려고 새로 그렸습니다. 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼습니다. OpenAI Codex는 주제 후보 내기와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼습니다.${ctx.repo ? ` 코드는 ${out(ctx.repo, 'GitHub')}에 있습니다. 틀린 곳이나 뺐으면 하는 말은 ${out(`${ctx.repo}/issues`, '문의 게시판')}에 적어 주세요. 누구나 볼 수 있는 곳이니 추천서 주소와 이름, 연락처는 적지 말아 주세요.` : ''}</p>
+<p>글꼴은 ${out('https://github.com/hyper-type/hahmlet', 'Hahmlet')}과 ${out('https://github.com/IBM/plex', 'IBM Plex Sans KR')}(둘 다 SIL OFL 1.1)에서 필요한 글자만 남겨 썼습니다. 냄비와 물건 ${ctx.things.length}개의 그림은 이 사이트에 쓰려고 새로 그렸습니다. 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼습니다. OpenAI Codex는 주제 후보 내기와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼습니다.${ctx.repo ? ` 코드는 ${out(ctx.repo, 'GitHub')}에 있습니다. 틀린 곳이나 뺐으면 하는 말은 ${out(`${ctx.repo}/issues`, '문의 게시판')}에 적어 주세요. 누구나 볼 수 있는 곳이니 추천서 주소와 이름, 연락처는 적지 말아 주세요.` : ''}</p>
 <p><small>${dayName(w.week)} 주에 읽은 답 ${w.answers}편, ${num(w.sentences)}문장. <span class="nb">만든 사람 : 미래ai개발자</span></small></p>`,
   }));
   return shell(ctx, {

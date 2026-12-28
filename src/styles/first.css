@@ -22,6 +22,8 @@
   --ink:#32121A;
   --ink-soft:#5C3A44;
   --white:#FFFFFF;
+  --sans:"Naembi Sans",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --serif:"Naembi Serif",var(--sans);
   --ease:cubic-bezier(.22,1,.36,1);
   --pop:cubic-bezier(.34,1.5,.5,1);
   --ear:36px;
@@ -30,7 +32,7 @@
 }
 *{box-sizing:border-box;margin:0}
 html{background:var(--red);overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:16px}
-body{background:var(--glove);color:var(--ink);font-family:"Naembi Sans",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-weight:500;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;letter-spacing:-.01em}
+body{background:var(--glove);color:var(--ink);font-family:var(--sans);font-weight:500;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
@@ -40,26 +42,30 @@ ul,ol{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 .basin :focus-visible{outline-color:var(--white)}
 
+/* 제목과 빌린 말은 부리가 있는 글꼴로, 우리가 덧붙인 설명은 수수한 글꼴로 적는다 */
+.brand,h1,h2,h3,.dome p,.say,.ask strong,.pad textarea{font-family:var(--serif);font-weight:800}
+.brand small,.dome .from{font-family:var(--sans)}
+
 /* 머리 */
 .top{padding:max(14px,env(safe-area-inset-top)) 16px 0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0}
-.brand{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;line-height:1.2;min-height:44px;text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.04em;line-height:1.2;min-height:44px;text-decoration:none}
 .brand svg{width:38px;height:32px;flex:none}
 .brand small{display:block;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:-.04em}
 .season{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-underline-offset:4px;text-decoration-thickness:1px}
-h1{font-weight:700;letter-spacing:-.03em}
 .top h1{margin-top:10px}
 .top h1 a,.lead a{text-underline-offset:.16em;text-decoration-thickness:2px}
 .lead a{text-underline-offset:4px;text-decoration-thickness:1px}
-.lead .do{font-weight:700;text-decoration-thickness:2px;padding-block:12px}
+.lead .do{white-space:nowrap;font-weight:700;text-decoration-thickness:2px;padding-block:12px}
 /* 처음부터 큰 글. 휴대폰에서 글자를 크게 해 두면 --fit 이 붙어 한 단계만 커지고, 뚜껑 이름은 제 크기에 머문다(app/env.js 의 fitBig) */
 .setup,.punch,.say,.pad .hint,.pad .hint b{font-size:calc(var(--fs)*var(--fit,1))}
 .dome :is(p,h2){font-size:calc(var(--fs)*var(--fit-lid,1))}
-.setup{display:block;--fs:clamp(20px,6.05vw,25px);line-height:1.36}
-.setup .many{font-size:1.35em;font-weight:800;line-height:1}
-.punch{display:block;--fs:clamp(50px,16.4vw,68px);line-height:1.12;letter-spacing:-.02em;font-weight:800}
-.punch.long{--fs:clamp(42px,13.2vw,58px);line-height:1.392}
-.punch.longer{--fs:clamp(38px,12vw,54px);line-height:1.53}
+.setup{display:block;--fs:clamp(18px,5.6vw,24px);line-height:1.5;letter-spacing:-.05em}
+/* 횟수에는 노란 이름표를 붙인다. 원문으로 가는 링크라서 밑줄은 남긴다 */
+.setup .many{display:inline-block;font-size:1.3em;line-height:1.1;margin:.02em .03em;padding:0 .16em .05em;border-radius:.2em;background:var(--gold-light);text-decoration-thickness:2px;text-underline-offset:.13em}
+.punch{display:block;--fs:clamp(56px,18vw,76px);line-height:1.04;letter-spacing:-.025em;margin-left:-3px;color:var(--red-dark)}
+.punch.long{--fs:clamp(42px,13.2vw,58px);line-height:1.418;letter-spacing:-.045em}
+.punch.longer{--fs:clamp(37px,11.6vw,52px);line-height:1.614;letter-spacing:-.045em}
 .lead{line-height:1.5;margin-top:8px;text-wrap:balance}
 .who-pick{display:flex;gap:6px;margin:14px -16px 0;padding:4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .who-pick::-webkit-scrollbar{display:none}
@@ -75,10 +81,10 @@ h1{font-weight:700;letter-spacing:-.03em}
 .dome{position:relative;min-height:88px;background:var(--gold-dark);border-radius:50% 50% 0 0/100% 100% 0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 8% 9px;text-align:center}
 .dome::before{content:"";position:absolute;inset:0 5% 0 -3%;background:var(--gold);border-radius:inherit}
 .dome::after{content:"";position:absolute;left:10%;top:46px;width:30px;height:9px;border-radius:5px;background:var(--gold-light);transform:rotate(-44deg)}
-.dome p,.dome h2{position:relative;z-index:1;font-weight:800;--fs:36px;line-height:1.15;letter-spacing:-.045em;text-wrap:balance}
-.dome .mid{--fs:28px}
-.dome .small{--fs:21px;line-height:1.3}
-.dome .tiny{--fs:17px;line-height:1.4;letter-spacing:-.05em}
+.dome p,.dome h2{position:relative;z-index:1;--fs:34px;line-height:1.15;letter-spacing:-.05em;text-wrap:balance}
+.dome .mid{--fs:26px}
+.dome .small{--fs:20px;line-height:1.3}
+.dome .tiny{--fs:16px;line-height:1.4}
 /* 긴 이름은 두 줄이 된다. 윗줄이 반달에 안 잘리게 뚜껑을 조금 높인다. */
 .dome:has(.tiny){min-height:104px}
 .dome .from{--fs:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
@@ -102,11 +108,11 @@ h1{font-weight:700;letter-spacing:-.03em}
 .ear.r{left:calc(100% - 6px)}
 .ear svg{width:100%;height:100%;overflow:visible;transform-origin:0 70%}
 
-.say{font-weight:700;letter-spacing:-.035em;text-wrap:balance;line-height:1.36;--fs:22px;margin-block:auto;transition:opacity .14s ease}
-.say.s{--fs:38px;line-height:1.22;letter-spacing:-.045em}
-.say.m{--fs:27px;line-height:1.3}
-.say.xl{--fs:19px;line-height:1.42;letter-spacing:-.03em}
-.first .say.s{--fs:clamp(34px,11.4vw,46px);line-height:1.18}
+.say{letter-spacing:-.05em;text-wrap:balance;line-height:1.38;--fs:20px;margin-block:auto;transition:opacity .14s ease}
+.say.s{--fs:36px;line-height:1.24}
+.say.m{--fs:24.5px;line-height:1.32}
+.say.xl{--fs:17.5px;line-height:1.45}
+.first .say.s{--fs:clamp(32px,10.8vw,44px);line-height:1.2}
 .src{margin-top:8px;text-wrap:balance}
 .src b{display:block;font-size:17px;font-weight:700;line-height:1.4}
 .src .q{font-size:15px;line-height:1.45;margin-top:1px}
@@ -142,18 +148,19 @@ h1{font-weight:700;letter-spacing:-.03em}
 .bowl .in{position:relative;margin:0 6px;background:var(--steel-dark);border-radius:0 0 140px 140px/0 0 160px 160px;padding:18px 20px 16px;text-align:center;overflow:hidden}
 .bowl .in::before{content:"";position:absolute;inset:0 13px 9px 0;background:var(--white);border-radius:0 0 134px 138px/0 0 154px 158px}
 .bowl .in>*{position:relative;z-index:1}
-.ask{font-size:16px;line-height:1.45;text-wrap:balance}
-.ask strong{display:block;font-size:22px;font-weight:700;letter-spacing:-.035em}
+.ask{font-size:16px;line-height:1.45;text-wrap:balance;padding-right:13px}
+.ask strong{display:block;font-size:21px;letter-spacing:-.05em}
+.ask:has(+.play) strong{font-size:clamp(18px,5.1vw,21px)}
 .pad{position:relative;aspect-ratio:480/300;margin:12px auto 0;max-width:340px;background:var(--dish);border-radius:16px 16px 62px 62px}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:inherit}
 /* 고대비 화면에서도 글씨와 칸은 제 색을 지킨다 */
 .pad{forced-color-adjust:none}
 /* 쓰는 줄 */
 .pad.line{background:linear-gradient(var(--steel-dark),var(--steel-dark)) 50% 76%/76% 2px no-repeat,var(--dish)}
-.pad .hint{position:absolute;inset:0 0 24% 0;display:grid;align-content:center;gap:4px;padding:0 14px;--fs:15px;line-height:1.45;color:#53474B;pointer-events:none;text-wrap:balance}
+.pad .hint{position:absolute;inset:0 0 24% 0;display:grid;align-content:center;gap:4px;padding:0 14px;--fs:15px;line-height:1.45;letter-spacing:-.04em;color:#53474B;pointer-events:none;text-wrap:balance}
 .pad .hint b{--fs:18px;letter-spacing:-.02em;color:var(--ink)}
 .pad-to{font-size:17px;font-weight:700;line-height:1.4;padding:2px 60px 4px;text-wrap:balance}
-.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:none;resize:none;text-align:center;font-size:22px;font-weight:700;line-height:1.4;padding:30px 24px 16px}
+.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:none;resize:none;text-align:center;font-size:22px;line-height:1.4;padding:30px 24px 16px}
 .pad-ctl{display:flex;justify-content:center;gap:0 2px;flex-wrap:wrap;margin-top:2px}
 .pad-ctl button{background:none;min-height:44px;padding:0 9px;font-size:16px;font-weight:700;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .foot{height:26px;width:128px;margin:-3px auto 0;background:var(--steel-dark);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);position:relative;z-index:-1}
@@ -167,8 +174,8 @@ h1{font-weight:700;letter-spacing:-.03em}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(--white);color:var(--ink);padding:0 16px;font-size:18px;font-weight:700;margin-top:6px;appearance:none}
 .btn{display:grid;place-items:center;width:100%;min-height:52px;padding:0 18px;border-radius:26px;background:var(--red-dark);color:var(--white);font-size:17px;font-weight:700;text-align:center;text-decoration:none;line-height:1.3;transition:transform .14s var(--ease)}
-.btn.send{min-height:70px;margin-top:18px;border-radius:35px;background:var(--gold);color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.04em}
-.go{display:inline-grid;place-items:center;min-height:60px;padding:0 28px;margin-top:24px;border-radius:30px;background:var(--ink);color:var(--white);font-size:20px;font-weight:800;letter-spacing:-.03em;text-decoration:none}
+.btn.send{min-height:70px;margin-top:18px;border-radius:35px;background:var(--gold);color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.04em}
+.go{display:inline-grid;place-items:center;min-height:60px;padding:0 28px;margin-top:24px;border-radius:30px;background:var(--ink);color:var(--white);font-size:20px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
 
 /* 휴대폰과 태블릿 : 「마지막 줄 쓰기」가 화면 아래에 떠 있다가, 그 줄에 닿으면 사라진다 */
 @media (max-width:999px){
@@ -178,20 +185,24 @@ input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(-
 }
 @media (max-width:599px){
   /* 뚜껑 앞에 선 물건에 긴 이름이 닿지 않게 한 단계 줄인다 */
-  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:25px}
+  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:22.5px}
+  .tower:has(.first .item:not(.wide)) .dome :is(.small,.tiny){margin-right:27%}
   .write .top .lead a{padding-block:13px}
   .write .top .lead a.nb{margin-left:8px}
 }
 /* 폭 375 에서 설명 글이 세 줄에 들어가게 한다. 네 줄이 되면 첫 말의 원문 링크가 첫 화면 밖으로 밀린다 */
 @media (max-width:389px){
+  .write .top .lead{letter-spacing:-.03em}
   .write .top .lead a.nb{margin-left:3px}
 }
 @media (max-width:379px){
   .dome{padding-inline:4%}
-  .dome p,.dome h2{--fs:31px}.dome .mid{--fs:25px}
-  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:23px}
-  .tower:has(.first .item:not(.wide)) .dome .tiny{margin-right:16%}
-  .acts a,.acts button{font-size:14px;padding:0 3px}
+  .dome p,.dome h2{--fs:29px}.dome .mid{--fs:23px}.dome .tiny{--fs:15px}
+  .tower:has(.first .item:not(.wide)) .dome .mid{--fs:21px}
+  .tower:has(.first .item:not(.wide)) .dome .tiny{--fs:14.5px;margin-right:24%}
+  .season{font-size:14px}
+  .brand small{letter-spacing:-.06em}
+  .acts a,.acts button{font-size:14px;letter-spacing:-.03em;padding:0 2px}
   .pot .acts button{padding:0 12px}
   /* 단추 셋이 그릇의 둥근 테에 닿지 않게 한다 */
   .pad-ctl button{padding:0 5px;font-size:15px}
@@ -201,6 +212,7 @@ input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(-
   .pad-ctl{padding-inline:20px}
   .first .item:not(.wide){width:68px}
   .tower:has(.first .item:not(.wide)) .dome :is(h2,.from){margin-right:22%}
+  .tower:has(.first .item:not(.wide)) .dome .small{margin-right:22%}
   .tower:has(.first .item:not(.wide)) .dome .tiny{margin-right:4%}
 }
 /* 글자를 두 배로 키워 폭이 반으로 준 화면 */
@@ -208,15 +220,16 @@ input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(-
   .bar{flex-wrap:wrap}
 }
 /* 낮은 휴대폰에서도 첫 화면에 첫 냄비의 말이 보인다 */
-@media (max-width:599px) and (max-height:700px){
+@media (max-width:599px) and (max-height:760px){
   .bar{margin-bottom:-4px}
   .write .top h1{margin-top:6px}
   .write .top .lead{margin-top:4px;line-height:1.45}
   .dome{min-height:78px}
   .first .src{margin-top:4px}
-  .punch{--fs:clamp(42px,13vw,52px)}
-  .who-pick{margin-top:8px}
+  .setup{line-height:1.38}
+  .punch{--fs:clamp(44px,13.6vw,54px)}
+  .who-pick{margin-top:6px}
   .tower{padding-top:34px}
-  .first .say.s{--fs:clamp(30px,9.6vw,38px)}
-  .first .body{padding-top:14px}
+  .first .say.s{--fs:clamp(28px,9vw,36px)}
+  .first .body{padding-top:11px}
 }

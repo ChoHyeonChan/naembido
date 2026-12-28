@@ -1,5 +1,6 @@
-# Pretendard 를 웹에서 쓸 만큼만 잘라 public/fonts/ 에 woff2 로 둔다(이름은 Naembi Sans). 화면 글이 크게 바뀔 때만 다시 돌린다.
-#   node scripts/build.mjs && python scripts/fonts.py <Pretendard ttf 폴더>
+# 글꼴 둘을 웹에서 쓸 만큼만 잘라 public/fonts/ 에 woff2 로 둔다. 화면 글이 크게 바뀔 때만 다시 돌린다.
+# Hahmlet 은 Naembi Serif(제목과 빌린 말), IBM Plex Sans KR 은 Naembi Sans(나머지 글)가 된다.
+#   node scripts/build.mjs && python scripts/fonts.py <ttf 폴더>      (둘 다 https://github.com/google/fonts 의 ofl/ 에 있다)
 # 조각 셋 : first(첫 화면), site(나머지 쪽), rest(손님이 칠 수 있는 나머지 한글. 그 글자를 칠 때만 받는다)
 import hashlib
 import io
@@ -11,11 +12,12 @@ from concurrent.futures import ProcessPoolExecutor
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = pathlib.Path(sys.argv[1])
 OUT = ROOT / 'public' / 'fonts'
-WEIGHTS = {500: 'Medium', 700: 'Bold', 800: 'ExtraBold'}
+CUTS = [('Naembi Serif', 800, 'Hahmlet[wght].ttf'), ('Naembi Sans', 500, 'IBMPlexSansKR-Medium.ttf'), ('Naembi Sans', 700, 'IBMPlexSansKR-Bold.ttf')]
 
 pages = sorted((ROOT / 'dist').rglob('*.html'))
 text = {p.relative_to(ROOT / 'dist').as_posix(): re.sub(r'<(script|style)[^>]*>.*?</\1>', '', p.read_text(encoding='utf-8'), flags=re.S) for p in pages}
@@ -51,9 +53,27 @@ def ranges(codes):
     return ','.join(out)
 
 
+def tidy(font):
+    """「 」는 한 칸 폭에 반쪽만 그려져 있다. 빈 반쪽을 덜어 낸다. 위아래 여백은 한글이 줄 가운데에 오게 맞춘다."""
+    cmap, glyf, hmtx = font.getBestCmap(), font.get('glyf'), font['hmtx']
+    for code, left, right in ((0x300C, 100, 24), (0x300D, 24, 100)):
+        if code in cmap:
+            shape = glyf[cmap[code]]
+            shape.coordinates.translate((left - shape.xMin, 0))
+            shape.recalcBounds(glyf)
+            hmtx[cmap[code]] = (shape.xMax + right, left)
+    for table, up, down in (('hhea', 'ascent', 'descent'), ('OS/2', 'sTypoAscender', 'sTypoDescender')):
+        setattr(font[table], up, 1130)
+        setattr(font[table], down, -370)
+    font['hhea'].lineGap = font['OS/2'].sTypoLineGap = 0
+
+
 def cut(job):
-    weight, part, codes = job
-    font = TTFont(FONTS / f'Pretendard-{WEIGHTS[weight]}.ttf')
+    family, weight, source, part, codes = job
+    font = TTFont(FONTS / source)
+    if 'fvar' in font:
+        font = instantiateVariableFont(font, {'wght': weight})
+    tidy(font)
     have = set(font.getBestCmap())
     opt = subset.Options()
     opt.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'mark', 'mkmk', 'locl']
@@ -62,27 +82,28 @@ def cut(job):
     cutter = subset.Subsetter(opt)
     cutter.populate(unicodes=codes)
     cutter.subset(font)
-    # 라이선스가 고친 글꼴에 원래 이름(Pretendard)을 못 쓰게 한다. 그래서 안쪽 이름도 바꾼다.
+    # 라이선스가 고친 글꼴에 원래 이름(Plex)을 못 쓰게 한다. 그래서 안쪽 이름도 바꾼다.
     for record in font['name'].names:
         if record.nameID in (1, 4, 6, 16):
-            record.string = 'NaembiSans' if record.nameID == 6 else 'Naembi Sans'
+            record.string = family.replace(' ', '') if record.nameID == 6 else family
     font.flavor = 'woff2'
     font.recalcTimestamp = False
     buf = io.BytesIO()
     font.save(buf)
     data = buf.getvalue()
-    file = f'naembi-{weight}-{part}-{hashlib.sha256(data).hexdigest()[:8]}.woff2'
+    file = f"{family.lower().replace(' ', '-')}-{weight}-{part}-{hashlib.sha256(data).hexdigest()[:8]}.woff2"
     (OUT / file).write_bytes(data)
     kept = sorted(set(codes) & have)
-    return {'weight': weight, 'file': file, 'first': part == 'first', 'range': ranges(kept)}, len(kept), len(data), set(codes) - have
+    return {'family': family, 'weight': weight, 'file': file, 'first': part == 'first', 'range': ranges(kept)}, len(kept), len(data), set(codes) - have
 
 
 if __name__ == '__main__':
-    jobs = [(w, part, sorted(map(ord, chars))) for w in WEIGHTS for part, chars in slices.items()]
+    jobs = [(*face, part, sorted(map(ord, chars))) for face in CUTS for part, chars in slices.items()]
     with ProcessPoolExecutor(max_workers=8) as pool:
         done = list(pool.map(cut, jobs))
     for row, letters, size, _ in done:
         print(f"{row['file']}  글자 {letters}  {size / 1024:.0f}KB")
-    missing = set().union(*(d[3] for d in done))
-    print('글꼴에 없는 글자 :', ' '.join(f'U+{c:04X}' for c in sorted(missing)) or '없음')
+    for family in dict.fromkeys(face[0] for face in CUTS):
+        missing = set().union(*(d[3] for d in done if d[0]['family'] == family))
+        print(f'{family} 에 없는 글자 :', ' '.join(f'U+{c:04X}' for c in sorted(missing)) or '없음')
     (OUT / 'fonts.json').write_text(json.dumps([d[0] for d in done], ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')

@@ -25,7 +25,7 @@ ${lid('<h2 id="name"></h2><p class="from" id="fromOut"></p>')}
 <section class="bowl" aria-label="직접 쓴 마지막 줄">
 <div class="rim"></div>
 <div class="in">
-<p class="ask"><strong>마지막 줄은 보낸 분이 직접 썼습니다.</strong></p>
+<p class="ask"><strong>마지막 줄은 <span class="nb">보낸 분이</span> 직접 썼습니다.</strong></p>
 <div class="pad play" id="playpad"><canvas id="play" role="img" aria-label="보낸 사람이 손으로 쓴 마지막 줄"></canvas></div>
 <p class="pause off" id="pause" hidden></p>
 <p class="typed-out" id="typedOut" hidden></p>

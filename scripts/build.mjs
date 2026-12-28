@@ -37,7 +37,7 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
 
   // 브라우저가 받는 코드. 내용이 바뀌면 폴더 이름이 바뀌어 옛 코드와 섞이지 않는다.
   const fonts = JSON.parse(textOf('public/fonts/fonts.json'));
-  const face = fonts.map((f) => `@font-face{font-family:"Naembi Sans";font-weight:${f.weight};font-display:swap;src:url(../../fonts/${f.file}) format("woff2");unicode-range:${f.range}}`).join('\n');
+  const face = fonts.map((f) => `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-display:swap;src:url(../../fonts/${f.file}) format("woff2");unicode-range:${f.range}}`).join('\n');
   const css = `${face}\n${textOf('src/styles/site.css')}`;
   // 휴대폰 첫 화면의 꾸밈은 첫 HTML 에 넣는다. 나머지와 넓은 화면은 site.css 가 잇는다.
   const first = textOf('src/styles/first.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');

@@ -18,5 +18,5 @@ Copyright (c) 2026 미래ai개발자
    출처: GenRank.com
 
 3. 글꼴 : SIL Open Font License 1.1 (public/fonts/OFL.txt)
-   public/fonts/ 의 woff2 는 Pretendard(https://github.com/orioncactus/pretendard)에서
-   필요한 글자만 남기고 이름을 Naembi Sans 로 바꾼 것이다.
+   public/fonts/ 의 woff2 는 Hahmlet(https://github.com/hyper-type/hahmlet)과
+   IBM Plex Sans KR(https://github.com/IBM/plex)에서 필요한 글자만 남기고 이름을 Naembi Serif, Naembi Sans 로 바꾼 것이다.

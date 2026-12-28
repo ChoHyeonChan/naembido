@@ -23,10 +23,10 @@ const FAMILY = [['claude-', 'claude'], ['gemini-', 'gemini'], ['gpt-', 'chatgpt'
 const exact = (model) => ais.find((a) => a.model === model)?.id;
 export const aiOf = (model) => exact(model) ?? FAMILY.find(([head]) => model.startsWith(head))?.[1];
 
-// 화면 글꼴은 쓰는 글자만 남긴 조각이다. 거기 없는 글자가 든 말은 새로 들은 말로 고르지 않는다.
+// 빌린 말을 적는 글꼴은 쓰는 글자만 남긴 조각이다. 거기 없는 글자가 든 말은 새로 들은 말로 고르지 않는다. 낫표는 설명 글꼴이 대신 그린다.
 const fonts = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8'));
-const drawn = fonts.filter((f) => f.weight === 700).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
-export const fits = (text) => [...text].every((c) => drawn.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
+const drawn = fonts.filter((f) => f.weight === 800).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
+export const fits = (text) => [...text].every((c) => '「」'.includes(c) || drawn.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
 
 export const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 

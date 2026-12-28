@@ -15,14 +15,17 @@ const picture = (id) => new Promise((done, fail) => {
   img.src = `${base}art/${id}.svg`;
 });
 
+const ready = (text) => Promise.all(['800 50px "Naembi Serif"', '700 50px "Naembi Sans"', '500 28px "Naembi Sans"'].map((font) => document.fonts.load(font, text)));
+
 const box = (x, l, t, w, h, r, c) => {
   x.fillStyle = c;
   x.beginPath();
   x.roundRect(l, t, w, h, r);
   x.fill();
 };
-const type = (x, weight, size, tight = 0.03) => {
-  x.font = `${weight} ${size}px "Naembi Sans", sans-serif`;
+// 800 은 제목과 빌린 말의 글꼴, 나머지는 설명 글의 글꼴
+const type = (x, weight, size, tight = weight > 700 ? 0.05 : 0.03) => {
+  x.font = `${weight} ${size}px ${weight > 700 ? '"Naembi Serif", ' : ''}"Naembi Sans", sans-serif`;
   x.letterSpacing = `${-size * tight}px`;
 };
 
@@ -133,13 +136,13 @@ const MIN = { top: 460, side: 170 };
 // letter : { title, from, when, strokes, text }, rows : [{ line, thing, ai }]
 export async function drawCard(letter, rows) {
   const W = 1080, L = MIN.side, BW = W - 2 * L;
-  await Promise.all([document.fonts.load('800 88px "Naembi Sans"', letter.title), document.fonts.load('700 50px "Naembi Sans"', rows.map((r) => r.line.text).join('') + letter.text)]);
+  await ready(letter.title + rows.map((r) => r.line.text).join('') + letter.text);
   const c = document.createElement('canvas');
   let x = c.getContext('2d');
   const laid = rows.map((r, i) => {
     const n = [...r.line.text].length;
     const size = n < 16 ? 88 : n < 27 ? 62 : 48;
-    type(x, 700, size);
+    type(x, 800, size);
     const text = wrap(x, r.line.text, BW - (size > 60 ? 150 : 110));
     // 둘째 냄비부터는 물건이 제 냄비 아래 구석에 선다. 글에 닿지 않게 냄비를 조금 더 깊게 만든다.
     return { ...r, size, text, h: 84 + text.length * size * 1.36 + 118 + (i ? 24 : 0) };
@@ -170,7 +173,7 @@ export async function drawCard(letter, rows) {
     potShape(x, l, y, BW, r.h, colors[i], rads[i]);
     x.textAlign = 'center';
     x.fillStyle = i === 2 ? C.white : C.ink;
-    type(x, 700, r.size);
+    type(x, 800, r.size);
     let ty = y + 74 + r.size * 0.92;
     for (const s of r.text) {
       x.fillText(s, l + BW / 2 - 6, ty);
@@ -217,7 +220,7 @@ export async function drawCard(letter, rows) {
   } else {
     const n = [...letter.text].length;
     const size = n > 44 ? 42 : n > 24 ? 52 : n > 9 ? 66 : 92;
-    type(x, 700, size);
+    type(x, 800, size);
     const text = wrap(x, letter.text, 660);
     text.forEach((s, i) => x.fillText(s, W / 2 - 8, y + 210 + (i - (text.length - 1) / 2) * size * 1.3));
   }
@@ -255,7 +258,7 @@ export async function drawCard(letter, rows) {
 const SIDE = 72;
 async function preview(text, tight = false, from = ['GenRank.com이 모은', 'AI의 답에서']) {
   const NAME = '냄비도 듣는 칭찬', FROM = tight ? [from.join(' ')] : from;
-  await Promise.all([800, 700].map((w) => document.fonts.load(`${w} 100px "Naembi Sans"`, text + NAME + FROM.join(''))));
+  await ready(text + NAME + FROM.join(''));
   const c = document.createElement('canvas');
   c.width = 1200;
   c.height = 630;

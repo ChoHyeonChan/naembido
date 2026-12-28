@@ -151,7 +151,7 @@ SIZES = '''() => {
   // 링크는 누르기 쉽게 위아래로 여백을 두었다. 글자가 끝나는 자리를 잰다.
   const link = document.createRange();
   link.selectNodeContents(at('.first .acts a span') ?? at('.first .acts a'));
-  const press = [...document.querySelectorAll('a, button, input, canvas')].filter((e) => e.offsetParent && !e.matches('.skip') && getComputedStyle(e).display !== 'inline').map((e) => e.getBoundingClientRect());
+  const press = [...document.querySelectorAll('a, button, input, canvas')].filter((e) => e.offsetParent && !e.matches('.skip, .many') && getComputedStyle(e).display !== 'inline').map((e) => e.getBoundingClientRect());
   return [px('.punch'), px('.lead'), px('.first .say'), px('.first .src .q'), Math.round(at('.setup').getBoundingClientRect().left),
     Math.floor(Math.min(...press.map((r) => r.height))), Math.round(at('.first .src .q').getBoundingClientRect().bottom), Math.round(link.getBoundingClientRect().bottom), over];
 }'''
