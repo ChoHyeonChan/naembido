@@ -256,7 +256,7 @@ test('모든 쪽에 출처와 측정 주가 있고 추천이나 보증이라고 
   const measured = ctx.weeks.map((w) => `출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a> · ${fullDay(w.week)} 주 측정`);
   each((html, p) => [
     measured.find((t) => html.includes(t)) ?? '출처와 측정 주',
-    '이 사이트가 그 답을 읽고 셌습니다. GenRank.com의 순위나 점수가 아니고, 물건이 더 좋다는 뜻도 아닙니다.',
+    '칭찬과 낱말은 이 사이트가 답을 읽고 셌습니다. GenRank.com의 순위나 점수가 아니고, 물건이 더 좋다는 뜻도 아닙니다.',
     p.startsWith('r/') ? '적힌 이름이 맞는지는 우리가 확인하지 않았습니다. GenRank.com은 빌린 말의 출처이고, 이 추천서를 쓰거나 보증한 곳이 아닙니다.' : 'GenRank.com은 빌린 말의 출처이고, 이 사이트를 만들거나 보증하는 곳이 아닙니다.',
   ].filter((t) => !html.includes(t)));
 });
@@ -344,9 +344,9 @@ test('이미 보낸 주소가 열리도록 사람의 차례가 그대로다', ()
 
 test('사람을 부르는 말이 답에 나오면 문장도 바뀐다', () => {
   const dad = ctx.person('dad'), wife = ctx.person('wife');
-  assert.equal(saidOf({ ...dad, said: 0 }), '「아빠」도 「아버지」도 없습니다.');
+  assert.equal(saidOf({ ...dad, said: 0 }), '「아빠」는 없습니다.');
   assert.equal(saidOf({ ...dad, said: 3 }), '「아빠」와 「아버지」는 3번 나옵니다.');
-  assert.equal(saidOf({ ...wife, said: 0 }), '「아내」는 한 번도 없습니다.');
+  assert.equal(saidOf({ ...wife, said: 0 }), '「아내」는 없습니다.');
   for (const p of ctx.people.filter((x) => x.words.length)) assert.equal(p.said, ctx.latest.folks[p.id], p.id);
 });
 

@@ -257,7 +257,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 }
 @media (max-width:260px){
   .pots{grid-template-columns:repeat(2,1fr)}
-  .nb,.lead .do,.season,.facts b,.store h2 small,ul.quotes small a{white-space:normal}
+  .nb,.season,.facts b,.store h2 small,ul.quotes small a{white-space:normal}
   .hero-thing .pot{width:54vw}
   .words li,ul.quotes li{grid-template-columns:44px minmax(0,1fr)}
   .words img,ul.quotes img{width:44px;height:44px}
@@ -283,7 +283,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .stage{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--bodyw) + 140px);max-width:1200px;margin:0 auto;padding:0 32px}
   .top{max-width:none;margin:0;padding:34px 0 0;position:sticky;top:0;align-self:start;height:100svh;min-height:600px;display:flex;flex-direction:column}
   .top>:last-child{margin-bottom:auto}
-  .jump .go{margin-top:28px}
+  .jump{display:none}
+  .start{margin-top:24px;gap:6px 22px}
+  .start .go{min-height:58px;padding:0 28px;font-size:20px}
   .bar{justify-content:flex-start;gap:26px}
   .brand{font-size:22px;gap:10px}
   .season{font-size:17px}
@@ -340,7 +342,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .split .rest .pots{grid-template-columns:repeat(5,1fr)}
   .store .lead{max-width:none}
   .store .words,.store .days{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+  /* 셋이면 세 칸. 두 칸에 놓으면 한 자리가 빈다 */
+  .store .days[data-show],.store .words:has(>li:nth-child(3):last-child),.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}
+  .store .days li{align-content:start}
   .store .words li{grid-template-columns:80px minmax(0,1fr);align-items:start;align-content:start}
+  .store .words:has(>li:nth-child(3):last-child) li{grid-template-columns:62px minmax(0,1fr)}
+  .store .words:has(>li:nth-child(3):last-child) img{width:54px;height:54px}
 }
 /* 추천서가 안 열린 화면과 낮은 노트북에서는 왼쪽을 붙들어 두지 않는다 */
 @media (min-width:1000px){
@@ -353,7 +360,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .write .punch.longer{--fs:clamp(52px,5vw,66px)}
   .write .lead{margin-top:10px}
   .write .who-pick{margin-top:16px}
-  .write .jump .go{margin-top:14px;min-height:54px}
+  .write .start{margin-top:14px}
+  .write .start .go{min-height:54px}
 }
 @media (min-width:1000px) and (max-height:639px){
   .top{position:static;height:auto;min-height:0;padding-bottom:40px}

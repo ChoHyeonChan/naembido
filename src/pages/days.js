@@ -44,7 +44,8 @@ const BIRTH_POT = '7C2b';
 const pictureOf = (ctx, pot) => `<img src="${ctx.base}art/${ctx.line(pot).thing}.svg" alt="" width="56" height="56" loading="lazy">`;
 // 날짜가 정해진 날들. 가까운 날부터 적고, 지나간 날은 화면이 감춘다(app/today.js).
 export const comingDays = (ctx) => ctx.days.filter((d) => d.kind === 'fixed').flatMap((d) => nextDates(ctx, d).map((x) => ({ ...x, id: d.id, pot: x.pot ?? d.pot }))).sort((a, b) => (a.date < b.date ? -1 : 1));
-export const dayRows = (ctx, days) => days.map((d) => `<li data-day="${d.date}">${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${dayIn(days[0].date.slice(0, 4), d.date)} ${d.name}</b></a><p>${weekday(d.date)}입니다. ${d.call}</p></li>`).join('');
+// show : 처음에 몇 날까지 보일지. 나머지는 지나간 날이 빠지면 그 자리에 나온다.
+export const dayRows = (ctx, days, show = days.length) => days.map((d, i) => `<li data-day="${d.date}"${i < show ? '' : ' hidden'}>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${dayIn(days[0].date.slice(0, 4), d.date)} ${d.name}</b></a><p>${weekday(d.date)}입니다. ${d.call}</p></li>`).join('');
 export const birthRow = (ctx) => `<li>${pictureOf(ctx, BIRTH_POT)}<a href="${ctx.base}when/birthday/"><b>생신과 생일</b></a><p>음력 생신이 양력으로 며칠인지 찾아 드립니다.</p></li>`;
 
 const calendarLinks = (ctx, day, { name, date }) => `<a class="btn main" href="${ctx.base}cal/day-${date}.ics">휴대폰 달력에 넣기</a><a class="btn" target="_blank" rel="noopener" href="${esc(googleCalendarUrl({ title: `${name}, 추천서 쓰는 날`, ...noteOf(ctx, day), date }))}">구글 캘린더에 넣기</a>`;

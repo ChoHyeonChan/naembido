@@ -21,26 +21,25 @@ function freshStore(ctx, person, lines) {
 ${wordsNew(ctx, lines.slice(0, 8), person)}</div>`;
 }
 
-// 첫 화면 아래. 다음에 쓸 날, 새로 들은 말, 다른 사람은 어떻게 시작하는지.
+// 첫 화면 아래. 다음에 쓸 날, 새로 들은 말, 다른 사람은 어떻게 시작하는지를 셋씩만 둔다.
 function homeStore(ctx, person) {
-  const others = ['husband', 'grandchild', 'boss', 'me', 'wife', 'son', 'sibling', 'teacher'].map(ctx.person);
+  const others = ['husband', 'grandchild', 'boss'].map(ctx.person);
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week);
   const { most, least } = ends(inside(ctx));
   const kitchen = ctx.rooms.find((r) => r.id === 'kitchen');
   const other = most.includes(kitchen) ? least[0] : kitchen;
   const w = ctx.latest, { week } = ctx.parents, dinner = ctx.weeks.find((x) => x.week === week).things['family-dinner'];
   return `<h2>다음에 쓸 날</h2>
-<p class="lead">날을 눌러 휴대폰 달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <span data-rest="공모전 심사를 하는 1월 19일까지는 새 말이 들어오지 않습니다.">그사이 월요일마다 새로 들은 말이 들어옵니다.</span></p>
-<ul class="days">${dayRows(ctx, comingDays(ctx).slice(0, 5))}${birthRow(ctx)}</ul>
+<p class="lead">달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <a class="nb" href="${ctx.base}when/">다른 날 보기</a></p>
+<ul class="days" data-show="2">${dayRows(ctx, comingDays(ctx).slice(0, 5), 2)}${birthRow(ctx)}</ul>
 ${freshStore(ctx, person, fresh)}
 <h2>받는 분마다 첫 줄이 다릅니다</h2>
-<p class="lead">구스 이불부터 강아지 장난감까지, 모두 AI가 물건을 추천하며 쓴 말입니다.</p>
 ${openings(ctx, others)}
 <h2>더 둘러보기</h2>
 <ul class="ways">
-<li><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${week === ctx.week ? '' : `${dayName(week)} 주에 `}부모님 모시고 갈 식당을 물은 답에서도 칭찬 ${dinner.praise}문장은 식당이 들었습니다.</span></li>
+<li><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${week === ctx.week ? '' : `${dayName(week)} 주에 `}부모님 모시고 갈 식당을 물어도 칭찬 ${dinner.praise}문장은 식당이 들었습니다.</span></li>
 <li><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
-<li><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>물건마다 몇 번 들었는지 적었습니다.</span></li>
+<li><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a></li>
 </ul>
 <p><a class="go" href="#last">마지막 줄 쓰러 가기</a></p>`;
 }
@@ -50,9 +49,9 @@ export function writePage(ctx, person, home) {
   const pot = ctx.count(POT), beside = besideOf(lines.map((l) => ctx.thing(l.thing)), ctx.things);
   const picks = ctx.shown.map((p) => `<a href="${p.id === 'dad' && home ? ctx.base : `${ctx.base}to/${p.id}/`}" data-to="${p.id}"${p.id === person.id ? ' aria-current="true"' : ''}>${p.name}</a>`).join('');
   const pool = [...ctx.lines, ...ctx.fresh].filter((l) => l.to.includes(person.id));
-  // 예순 줄이 이어지면 고르기 어렵다. 읽자마자 통하는 말부터, 물건이 안 겹치게 열 줄만 펴 두고 나머지는 접는다.
+  // 예순 줄이 이어지면 고르기 어렵다. 읽자마자 통하는 말부터, 물건이 안 겹치게 여섯 줄만 펴 두고 나머지는 접는다.
   const easy = pool.toSorted((a, b) => (b.top ?? 0) - (a.top ?? 0));
-  const front = pool.length > 20 ? easy.filter((l, i) => easy.findIndex((x) => x.thing === l.thing) === i).slice(0, 10) : pool;
+  const front = pool.length > 20 ? easy.filter((l, i) => easy.findIndex((x) => x.thing === l.thing) === i).slice(0, 6) : pool;
   const rest = pool.filter((l) => !front.includes(l));
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week && suits(l, person));
   const names = lines.map((l) => ctx.thing(l.thing).name);
@@ -72,9 +71,10 @@ export function writePage(ctx, person, home) {
 <header class="top">
 <div class="bar">${brand(ctx.base, SAY)}<a class="season" id="season" href="${ctx.base}when/${soon[0].id}/" data-days="${esc(JSON.stringify(soon.map((d) => [d.date, d.name, d.id])))}">${dayName(soon[0].date)} ${soon[0].name}</a></div>
 <h1><span class="setup">AI가 ${weekWord(pot.when, pot.week, '에')} ${praisedOf(ctx.thing(POT))},<br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
-<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> AI가 물건에게 한 말을 <span id="whom">${toOf(person)}</span> 옮겼으니, <a class="do" href="#last">마지막 줄만 써서 보내세요.</a> <a class="nb" href="${ctx.sample}">다 쓴 추천서 보기</a></p>
-<nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
+<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> <span class="lent">물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
+<p class="start"><a class="go" href="#last">마지막 줄 쓰기</a><a class="nb" href="${ctx.sample}">다 쓴 추천서 보기</a></p>
 <p class="jump" id="jump"><a class="go" href="#last">마지막 줄 쓰기</a></p>
+<nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
 </header>
 <main class="tower" id="tower"><span id="main"></span>
 ${lid(`<h2 id="name" class="${lidSize(titleOf(person)).trim()}">${titleOf(person)}</h2>`)}
@@ -125,7 +125,7 @@ ${home
     ? homeStore(ctx, person)
     : `${freshStore(ctx, person, fresh)}
 <h2>${toOf(person)} 건넬 수 있는 말 ${pool.length}줄</h2>
-<p class="lead">모두 AI가 물건을 추천하며 쓴 말입니다. 마음에 드는 줄을 첫 냄비에 담아 보세요.</p>
+<p class="lead">마음에 드는 줄을 첫 냄비에 담아 보세요.</p>
 ${wordsFor(ctx, front, person)}${rest.length ? `<details><summary class="btn"><span>말 ${rest.length}줄 더 보기</span><span>접기</span></summary>${wordsFor(ctx, rest, person)}</details>` : ''}`}
 </div></section>`;
   const title = home ? `${BRAND} : ${SAY}` : `${titleOf(person)} 쓰기, AI가 물건에게 한 말 ${pool.length}줄 : ${BRAND}`;

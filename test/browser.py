@@ -233,8 +233,9 @@ async def one_line(page, ctx):
 async def draft(page, ctx):
     await page.goto(BASE)
     await typed(page, '고마워요', when='2009년 겨울', call='김기사 아빠')
+    before = await page.evaluate(LINES)
     await page.locator('.pot.steel [data-swap]').click()
-    await page.wait_for_timeout(500)
+    await page.wait_for_function('(t) => [...document.querySelectorAll(".pot")].map((p) => p.dataset.line).join() !== t', arg=before)
     chosen = await page.evaluate(LINES)
     await page.reload()
     await page.wait_for_function('(t) => [...document.querySelectorAll(".pot")].map((p) => p.dataset.line).join() === t', arg=chosen)
@@ -355,6 +356,8 @@ async def later(page, ctx):
     rows = await page.evaluate("() => [...document.querySelectorAll('.days [data-day]')].filter((r) => r.offsetParent).map((r) => r.dataset.day)")
     same(rows[0], day.isoformat(), '맨 위에 보이는 날')
     assert rows == sorted(rows) and days[0][0].isoformat() not in rows, rows
+    # 하루가 지나가도 가까운 두 날이 보인다
+    same(len(rows), 2, '첫 화면에 보이는 날')
     setup, store = await page.inner_text('h1 .setup'), await page.locator('.store h2', has_text='새로 들은 말').inner_text()
     was = f'{week.month}월 {week.day}일 주에'
     assert setup.startswith(f'AI가 {was} 무쇠냄비를') and store.startswith(f'{was} 새로'), (setup, store)
@@ -374,7 +377,7 @@ async def later(page, ctx):
         await page.wait_for_function("() => !document.querySelector('#late').hidden")
         assert '심사를 하는 동안' in await page.inner_text('#late'), await page.inner_text('#late')
         store = await page.inner_text('.store')
-        assert '월요일마다 바뀝니다' not in store and store.count('공모전 심사를 하는 1월 19일까지') == 2, '쉬는 동안에도 월요일마다 바뀐다고 적혀 있다'
+        assert '월요일마다 바뀝니다' not in store and store.count('공모전 심사를 하는 1월 19일까지') == 1, '쉬는 동안에도 월요일마다 바뀐다고 적혀 있다'
 
 
 @case('다른 말을 아무리 눌러도 물건이 겹치지 않는다')
@@ -528,7 +531,9 @@ async def cut_off(page, ctx):
 async def lend(page, ctx):
     first = 't => document.querySelector(".pot.first .say").textContent === t'
     await page.goto(BASE + 'to/mom/')
-    row = page.locator('.words li').nth(9)
+    # 접힌 줄에서 고른다. 처음에는 여섯 줄만 펴 둔다.
+    await page.click('.store details summary')
+    row = page.locator('.store details .words li').nth(3)
     want = await row.locator('p').first.inner_text()
     link = await row.locator('.lend').get_attribute('href')
     await row.locator('.lend').click()
@@ -538,11 +543,13 @@ async def lend(page, ctx):
     await other.goto(urljoin(BASE, link))
     await other.wait_for_function(first, arg=want)
     await other.wait_for_function("() => !location.search")
+    before = await other.evaluate(LINES)
     await other.locator('.pot.green [data-swap]').click()
-    await other.wait_for_timeout(500)
+    await other.wait_for_function('(t) => [...document.querySelectorAll(".pot")].map((p) => p.dataset.line).join() !== t', arg=before)
     chosen = await other.evaluate(LINES)
     await other.reload()
-    await other.wait_for_timeout(700)
+    await other.wait_for_function('(t) => [...document.querySelectorAll(".pot")].map((p) => p.dataset.line).join() === t', arg=chosen)
+    await other.wait_for_timeout(300)
     same(await other.evaluate(LINES), chosen, '새로 고친 뒤 세 줄')
 
 
@@ -822,7 +829,7 @@ async def inject(page, ctx):
 @case('다 쓴 보기에만 지어냈다는 띠가 붙는다')
 async def sample(page, ctx):
     await page.goto(BASE)
-    link = urljoin(BASE, await page.locator('.lead a', has_text='다 쓴 추천서 보기').get_attribute('href'))
+    link = urljoin(BASE, await page.locator('.start a', has_text='다 쓴 추천서 보기').get_attribute('href'))
     await fresh(page, link)
     await page.wait_for_function(LETTER)
     assert await page.locator('#sampleNote').is_visible() and await page.locator('#playpad').is_visible()
@@ -1000,7 +1007,7 @@ async def no_script(page, ctx):
         assert await page.locator('.pot .say').nth(i).is_visible(), f'{i}번째 말이 안 보인다'
     await page.goto(BASE + 'to/mom/')
     want = int(re.search(r'\d+', await page.locator('.store h2', has_text='건넬 수 있는 말').inner_text()).group())
-    # 말이 많은 분은 열 줄만 펴고 나머지는 접어 둔다. 접힌 줄도 HTML 에는 다 있다.
+    # 말이 많은 분은 여섯 줄만 펴고 나머지는 접어 둔다. 접힌 줄도 HTML 에는 다 있다.
     rows = page.locator('.store h2:has-text("건넬 수 있는 말") ~ .words li, .store h2:has-text("건넬 수 있는 말") ~ details li')
     same(await rows.count(), want, '빌릴 수 있는 말')
     same(await rows.locator('a[href*="genrank.com/ko-kr/q/"]').count(), want, '원문 링크')
@@ -1087,7 +1094,7 @@ async def big_text(page, ctx):
                     assert over <= 1, f'글자 {grown}%, 폭 {wide}, /{path} 「{await page.inner_text("#name")}」 이 뚜껑 밖으로 {over:.0f}px'
                 out = await page.evaluate("() => { const p = document.querySelector('#pad').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#hint > *')].map((e) => { const r = e.getBoundingClientRect(); return Math.max(p.top - r.top, r.bottom - p.bottom, p.left - r.left, r.right - p.right); })); }")
                 assert out <= 0, f'글자 {grown}%, 폭 {wide}, /{path} 안내가 쓰는 칸 밖으로 {out:.0f}px'
-        await fresh(page, urljoin(BASE, await page.get_attribute('.lead a.nb', 'href')))
+        await fresh(page, urljoin(BASE, await page.get_attribute('.start a.nb', 'href')))
         await page.wait_for_function(LETTER)
         over = await page.evaluate(CLIPPED)
         assert over <= 1, f'글자 {grown}%, 받는 화면의 뚜껑 이름이 {over:.0f}px 잘린다'
@@ -1110,6 +1117,12 @@ async def jump(page, ctx):
         await page.wait_for_function("() => !document.querySelector('#jump').classList.contains('on')")
         last = await page.locator('#pad').bounding_box()
         assert last['y'] < high, f'단추를 눌렀는데 쓰는 칸이 {last["y"]:.0f}px 에 있다'
+        # 맨 위에서 맨 아래로 한 번에 내려가도 남아서 목록을 가리지 않는다
+        await page.goto(BASE)
+        await opened(page)
+        await page.evaluate('scrollTo(0, document.documentElement.scrollHeight)')
+        await page.wait_for_timeout(500)
+        assert not await page.evaluate("document.querySelector('#jump').classList.contains('on')"), '마지막 줄을 지나왔는데 단추가 남아 있다'
 
 
 @case('폰 아래에 뜬 단추가 첫 냄비의 다른 말과 원문 링크를 덮지 않는다', phone=True)
@@ -1139,7 +1152,7 @@ async def laptop(page, ctx):
         await page.set_viewport_size({'width': wide, 'height': high})
         for path in ['', 'to/grandpa/', 'to/me/']:
             await page.goto(BASE + path)
-            low = await page.evaluate("document.querySelector('.jump .go').getBoundingClientRect().bottom")
+            low = await page.evaluate("document.querySelector('.start .go').getBoundingClientRect().bottom")
             assert low < high, f'/{path} {wide}x{high} 에서 단추가 {low:.0f}px 에 있다'
 
 
@@ -1243,7 +1256,7 @@ async def unpause(page, ctx):
 @case('움직임을 줄인 기기의 보기 추천서는 멈췄다는 말을 처음부터 적어 둔다', reduced_motion='reduce')
 async def pause_still(page, ctx):
     await page.goto(BASE)
-    await fresh(page, urljoin(BASE, await page.locator('.lead a', has_text='다 쓴 추천서 보기').get_attribute('href')))
+    await fresh(page, urljoin(BASE, await page.locator('.start a', has_text='다 쓴 추천서 보기').get_attribute('href')))
     await page.wait_for_function(LETTER)
     same(await page.inner_text('#pause'), '막내가 쓰다가 잠깐 멈췄습니다.', '멈췄다는 말')
     await written(page, '고마워요')

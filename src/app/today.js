@@ -25,9 +25,12 @@ const pictures = () => { for (const img of document.querySelectorAll('img[loadin
 if (document.readyState === 'complete') pictures();
 else addEventListener('load', pictures);
 
-// 다음 날까지 며칠 남았는지. 지나간 날은 건너뛴다.
+// 다음 날까지 며칠 남았는지. 지나간 날은 건너뛰고, 첫 화면에서는 가까운 두 날만 보인다.
 const d = new Date(), today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-for (const row of document.querySelectorAll('[data-day]')) row.hidden = Date.parse(row.dataset.day) < today;
+for (const list of document.querySelectorAll('.days')) {
+  let seats = Number(list.dataset.show ?? Infinity);
+  for (const row of list.querySelectorAll('[data-day]')) row.hidden = Date.parse(row.dataset.day) < today || seats-- < 1;
+}
 const season = document.querySelector('#season');
 if (season) {
   const next = JSON.parse(season.dataset.days).map(([date, name, id]) => ({ date, name, id, left: Math.round((Date.parse(date) - today) / DAY) })).find((x) => x.left >= 0);

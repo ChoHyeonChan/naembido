@@ -10,7 +10,7 @@ export const brand = (base, say) => `<a class="brand" href="${base}">${LOGO}${sa
 // 쪽 안에 적은 꾸밈은 지문이 맞는 그 하나만 통한다.
 const csp = (seal) => `default-src 'none'; script-src 'self'; style-src 'self' '${seal}'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
 
-const FOOT = '추천서는 쓰는 분의 글입니다. GenRank.com은 빌린 말의 출처이고, 이 사이트를 만들거나 보증하는 곳이 아닙니다.';
+const FOOT = 'GenRank.com은 빌린 말의 출처이고, 이 사이트를 만들거나 보증하는 곳이 아닙니다.';
 
 // of : 그 쪽에 적힌 숫자를 잰 주. 거의 늘 이번 주와 같다.
 export function footer({ base, week, repo }, foot = FOOT, of = week) {
@@ -19,7 +19,7 @@ export function footer({ base, week, repo }, foot = FOOT, of = week) {
 <nav aria-label="둘러보기">${link('', '추천서 쓰기')}${link('when/', '날짜 고르기')}${link('found/', '세어 보니')}${link('room/', '방마다 들은 칭찬')}${link('thing/', 'AI가 칭찬한 물건')}${link('how/', '세는 법과 약속')}<a class="law" href="${base}privacy/">개인정보 처리방침</a></nav>
 <p>출처: <a href="${genrank.home}">GenRank.com</a> · ${fullDay(of)} 주 측정${repo ? `<span> · <a href="${repo}">코드(GitHub)</a> · <a href="${repo}/issues">문의</a></span>` : ''}</p>
 <p id="late" data-of="${week}" hidden></p>
-<p>칭찬과 낱말이 몇 번인지는 이 사이트가 그 답을 읽고 셌습니다. GenRank.com의 순위나 점수가 아니고, 물건이 더 좋다는 뜻도 아닙니다.</p>
+<p>칭찬과 낱말은 이 사이트가 답을 읽고 셌습니다. GenRank.com의 순위나 점수가 아니고, 물건이 더 좋다는 뜻도 아닙니다.</p>
 <p>${foot}</p>
 </div></footer>`;
 }

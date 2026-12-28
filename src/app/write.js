@@ -320,10 +320,11 @@ function setupJump() {
     clear = !row.isIntersecting;
     show();
   }, { rootMargin: `${80 - innerHeight}px 0px 0px 0px` }).observe(pots[0]);
+  // 위쪽을 끝없이 넓혀 둔다. 한 번에 그 줄을 건너뛰어 내려가도 지나온 것으로 친다.
   new IntersectionObserver(([row]) => {
-    away = !row.isIntersecting && row.boundingClientRect.top > 0;
+    away = !row.isIntersecting;
     show();
-  }).observe($('#last'));
+  }, { rootMargin: '999999px 0px 0px 0px' }).observe($('#last'));
   addEventListener('scroll', () => { moved = true; show(); }, { once: true, passive: true });
 }
 

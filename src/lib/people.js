@@ -28,7 +28,8 @@ export function saidOf(p) {
   if (!p.words.length) return '내 이야기는 없습니다.';
   const quoted = p.words.map((w) => `「${w}」`);
   if (p.said) return `${quoted.map((q, i) => (i < quoted.length - 1 ? josa(q, '과와') : josa(q, '은는'))).join(' ')} ${p.said}번 나옵니다.`;
-  return quoted.length > 1 ? `${quoted.map((q) => `${q}도`).join(' ')} 없습니다.` : `${josa(quoted[0], '은는')} 한 번도 없습니다.`;
+  // 낱말이 둘이어도 다 0번일 때만 여기로 온다. 첫 화면에서 한 줄에 들게 하나만 적는다.
+  return `${josa(quoted[0], '은는')} 없습니다.`;
 }
 
 // 달력에 적어 두는 말
