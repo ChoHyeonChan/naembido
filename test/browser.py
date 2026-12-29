@@ -600,6 +600,33 @@ async def share(page, ctx):
     assert not await page.locator('#log').is_visible(), '지운 목록이 남아 있다'
 
 
+@case('보낸 뒤에 그분께 다음에 쓸 날을 달력에 넣게 하고, 정해진 날이 없는 사람에게는 생일을 권한다', phone=True)
+async def later_day(page, ctx):
+    today = date.today()
+    for who, name, birth in [('dad', '아빠', '생신'), ('daughter', '딸', '생일'), ('friend', '친구', '생일'), ('boss', '팀장님', '생신')]:
+        await page.goto(f'{BASE}to/{who}/')
+        assert await page.locator('#day').is_visible(), '보내기 전의 생신 링크'
+        await typed(page, '고마워요')
+        await address(page)
+        days = json.loads(await page.get_attribute('#sent', 'data-days'))
+        day = next(((date.fromisoformat(d), what) for d, what, people in days if who in people and 7 < (date.fromisoformat(d) - today).days < 183), None)
+        links = await page.evaluate("() => [...document.querySelectorAll('#later a')].map((a) => [a.textContent, a.getAttribute('href')])")
+        same(links[-1], [f'{birth}을 달력에 넣기', f'/when/birthday/#{who}'], f'{who} 의 생일 단추')
+        same(len(links), 2 if day else 1, f'{who} 의 단추 수')
+        same(await page.inner_text('#laterSaid'), f'{day[0].month}월 {day[0].day}일 {day[1]}에 한 장 더 어떠세요?' if day else f'{name} {birth}에 한 장 더 어떠세요?', f'{who} 에게 권하는 날')
+        if day:
+            same(links[0][1], f'/cal/day-{day[0]}-{who}.ics', f'{who} 의 달력 파일')
+            file = await page.request.get(urljoin(BASE, links[0][1]))
+            assert file.status == 200 and f'/to/{who}/' in (await file.text()).replace('\r\n ', ''), f'{who} 의 달력 파일에 다른 사람이 적혀 있다'
+        # 위에서 권한 링크를 밑에 또 두지 않는다
+        assert not await page.locator('#day').is_visible(), '생신 링크가 두 번 나온다'
+        for box in [await page.locator('#later a').nth(i).bounding_box() for i in range(len(links))]:
+            assert box['height'] >= 44 and box['x'] >= 0 and box['x'] + box['width'] <= 390, box
+    # 고치면 새 글이니 권하던 것도 거둔다
+    await page.fill('#typed', '늘 고마워요')
+    same([await page.locator('#later').is_visible(), await page.locator('#day').is_visible()], [False, True], '고친 뒤')
+
+
 @case('공유 창을 닫으면 보낸 것으로 치지 않는다', phone=True)
 async def cancel(page, ctx):
     await page.add_init_script("navigator.share = async () => { window.asked = true; throw new DOMException('닫음', 'AbortError'); }")

@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { siteData, warehouse } from '../src/site.mjs';
 import { NOTE, calendarFile } from '../src/lib/ics.js';
 import { comingLunar, comingSolar, iso } from '../src/lib/lunar.js';
+import { titleOf } from '../src/lib/people.js';
 import { foundPage, howPage, missingPage } from '../src/pages/about.js';
 import { birthdayPage, dayList, dayPage, nextDates, noteOf } from '../src/pages/days.js';
 import { writePage } from '../src/pages/letter.js';
@@ -108,7 +109,11 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
     }
   }
   for (const d of ctx.days.filter((x) => x.kind === 'fixed')) {
-    for (const x of nextDates(ctx, d)) calendar(`day-${x.date}`, `${x.name}, 추천서 쓰는 날`, [x.date], noteOf(ctx, d));
+    for (const x of nextDates(ctx, d)) {
+      calendar(`day-${x.date}`, `${x.name}, 추천서 쓰는 날`, [x.date], noteOf(ctx, d));
+      // 보낸 뒤에 권하는 파일. 방금 보낸 분의 추천서가 적혀 있어야 해서 사람마다 하나씩 짓는다.
+      for (const id of d.people) calendar(`day-${x.date}-${id}`, `${x.name}, ${titleOf(ctx.person(id))} 쓰는 날`, [x.date], noteOf(ctx, d, id));
+    }
   }
 
   // 찾는 이를 위한 것

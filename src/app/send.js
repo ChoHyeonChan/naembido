@@ -1,4 +1,5 @@
 // 보내기, 받는 화면 먼저 보기, 그림으로 저장. 보내고 나면 다음 사람을 묻는다.
+import { nextFor } from '../lib/again.js';
 import { dayName } from '../lib/html.js';
 import { tidy } from '../lib/ink.js';
 import { josa } from '../lib/josa.js';
@@ -15,7 +16,7 @@ const now = () => {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 };
 
-export function setupSend({ letter, title, whom, ready, written, wipe, draftKey }) {
+export function setupSend({ letter, title, whom, birthday, ready, written, wipe, draftKey }) {
   let done = false;
 
   async function address() {
@@ -52,7 +53,20 @@ export function setupSend({ letter, title, whom, ready, written, wipe, draftKey 
     $('#sent').hidden = false;
     $('#sentSaid').textContent = `${title()}${copied ? ' 주소를 복사했습니다. 카톡이나 문자에 붙여 넣어 보내 주세요.' : '를 보냈습니다.'}`;
     $('#next').replaceChildren(...left.map((a) => Object.assign(document.createElement('a'), { className: 'btn', href: `${base}to/${a.dataset.to}/`, textContent: a.textContent })));
+    $('#nextSaid').hidden = !left.length;
+    showLater();
     $('#sent').scrollIntoView({ block: 'nearest' });
+  }
+  // 방금 보낸 분께 다음에 쓸 날. 정해진 날이 가까이 있으면 그날을, 없으면 생신을 달력에 넣게 한다.
+  function showLater() {
+    const day = nextFor(JSON.parse($('#sent').dataset.days), letter.to, new Date(now()).toISOString().slice(0, 10));
+    const birth = $('#day').cloneNode(true);
+    birth.removeAttribute('id');
+    birth.className = 'btn';
+    const links = [birth];
+    if (day) links.unshift(Object.assign(document.createElement('a'), { className: 'btn', href: `${base}cal/day-${day.date}-${letter.to}.ics`, textContent: `${josa(day.name, '을를')} 달력에 넣기` }));
+    $('#laterSaid').textContent = `${day ? `${dayName(day.date)} ${day.name}` : birthday()}에 한 장 더 어떠세요?`;
+    $('#later').replaceChildren(...links);
   }
   $('#next').addEventListener('click', (e) => { if (e.target.closest('a')) wipe(); });
 

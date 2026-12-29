@@ -7,11 +7,12 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { build } from '../scripts/build.mjs';
 import { fits } from '../scripts/store.mjs';
+import { nextFor } from '../src/lib/again.js';
 import { esc, fullDay } from '../src/lib/html.js';
 import { hasFinal } from '../src/lib/josa.js';
 import { LIMIT, decodeLetter } from '../src/lib/letter.js';
 import { comingLunar } from '../src/lib/lunar.js';
-import { saidOf, sinceOf } from '../src/lib/people.js';
+import { saidOf, sinceOf, titleOf } from '../src/lib/people.js';
 import { nextCount } from '../src/lib/rest.js';
 import { foundPage } from '../src/pages/about.js';
 import { askedLine, mostAsked } from '../src/pages/asked.js';
@@ -55,6 +56,33 @@ test('빌린 말마다 물건, AI, 측정 주, 그 AI의 답으로 가는 링크
 test('자바스크립트 없이 받은 첫 HTML 에 빌릴 수 있는 말이 다 들어 있다', () => {
   for (const p of ctx.people) for (const l of ctx.lines.filter((x) => x.to.includes(p.id))) assert.ok(pages.get(`to/${p.id}/`).includes(esc(l.text)), `${p.id} ${l.id}`);
   for (const l of ctx.lines) assert.ok(pages.get(`thing/${l.thing}/`).includes(esc(l.text)), l.id);
+});
+
+test('한 쪽 안에서 같은 id 를 두 번 쓰지 않는다', () => {
+  each((html) => {
+    const ids = inner(html, / id="([^"]+)"/g);
+    return ids.filter((id, i) => ids.indexOf(id) !== i);
+  });
+});
+
+test('보낸 분께 다음에 쓸 날은 이레가 지난 가까운 날이고, 없거나 반년 넘게 남았으면 생신을 권한다', () => {
+  const days = [['2027-01-01', '새해 첫날', ['dad']], ['2027-02-07', '설날', ['dad']], ['2027-05-21', '부부의 날', ['wife']]];
+  assert.deepEqual(nextFor(days, 'dad', '2026-12-29'), { date: '2027-02-07', name: '설날' });
+  assert.deepEqual(nextFor(days, 'dad', '2026-12-20'), { date: '2027-01-01', name: '새해 첫날' });
+  assert.equal(nextFor(days, 'dad', '2027-01-31'), null, '이레 뒤는 아직 이르다');
+  assert.equal(nextFor(days, 'wife', '2026-11-01'), null, '반년 넘게 남은 날');
+  assert.equal(nextFor(days, 'friend', '2026-12-29'), null, '정해진 날이 없는 사람');
+  // 화면이 고를 수 있는 날마다 달력 파일이 있다.
+  const said = JSON.parse(pages.get('').match(/id="sent" hidden data-days="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+  assert.ok(said.length >= 6);
+  for (const [date, name, people] of said) {
+    // 파일에는 방금 보낸 분의 추천서와 주소가 적혀 있어야 한다. 아빠에게 보냈는데 할머니 추천서가 적히던 적이 있다.
+    for (const id of people) {
+      const file = fs.readFileSync(path.join(out, `cal/day-${date}-${id}.ics`), 'utf8').replaceAll('\r\n ', '');
+      assert.match(file, new RegExp(`SUMMARY:${name}\\\\, ${titleOf(ctx.person(id))} 쓰는 날`));
+      assert.ok(file.includes(`DESCRIPTION:${titleOf(ctx.person(id))}는 이렇게`) && file.includes(`URL:${siteUrl}to/${id}/\r\n`), `${name} ${id}`);
+    }
+  }
 });
 
 test('쪽마다 제목과 설명이 다르고 큰 제목은 하나다', () => {
@@ -126,7 +154,9 @@ test('답장 띠와 받은 줄은 사람마다 따로 있는 쪽에만 숨겨 �
 
 test('이번 주에 새로 들은 말이 첫 화면에 있고, 다른 사람에게 어울리는 말이면 그 사람에게 담긴다', () => {
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week).slice(0, 8);
-  const rows = inner(pages.get('').match(/<ul class="heard">.*?<\/ul>/s)[0], /<li>(.*?)<\/li>/gs);
+  // 새 말이 한 줄도 없는 주에는 그 자리를 통째로 뺀다. 그런 주에도 월요일 갱신은 멈추지 않아야 한다.
+  assert.equal(pages.get('').includes('id="fresh"'), fresh.length > 0);
+  const rows = inner(pages.get('').match(/<ul class="heard">.*?<\/ul>/s)?.[0] ?? '', /<li>(.*?)<\/li>/gs);
   for (const l of fresh) {
     const li = rows.find((r) => r.includes(`?with=${l.id}"`));
     assert.ok(li?.includes(esc(l.text)), l.id);

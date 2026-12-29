@@ -100,11 +100,16 @@ input::placeholder{color:#6B5B60;opacity:1;font-weight:500}
 /* 단추로 두기에는 드물게 쓰는 길 */
 .quiet{display:inline-flex;align-items:center;min-height:44px}
 .sent{margin-top:18px}
-.sent p{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.45;white-space:pre-line}
-.sent .more{grid-template-columns:repeat(3,1fr)}
-.sent .btn{padding:0 8px}
-/* 다음 사람을 고르는 단추는 희게 갈라 둔다 */
-#next .btn{background:var(--white);color:var(--ink)}
+.sent p:not(.note){font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.45;text-wrap:pretty}
+.sent .label{margin-top:26px}
+.sent .btn{padding:0 8px;letter-spacing:-.03em}
+#next{grid-template-columns:repeat(3,1fr)}
+.write .sent #later:has(>:only-child){grid-template-columns:1fr}
+/* 다음 사람과 다음 날을 고르는 단추는 희게 갈라 둔다 */
+.sent .btn{background:var(--white);color:var(--ink)}
+.sent+.more{margin-top:26px}
+/* 보낸 뒤에는 위에서 이미 권했으니 같은 링크를 또 두지 않는다 */
+.sent:not([hidden])~.note:has(#day){display:none}
 .log{margin-top:20px;font-size:15px}
 .log p{font-weight:700}
 .log ul{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}
@@ -234,12 +239,14 @@ input::placeholder{color:#6B5B60;opacity:1;font-weight:500}
 /* 다음에 갈 곳 */
 /* 되물은 답을 센 것. 물음표 하나가 답 한 편이다 */
 .count .marks{max-width:440px;margin-bottom:18px}
-.count .marks path:first-child{stroke:var(--glove)}
+.count path:first-child{stroke:var(--glove)}
+.count .big{margin-top:24px}
 .ways{display:grid;gap:26px 40px;margin-top:22px}
 .ways .shelf{display:flex;height:58px;width:fit-content;border-bottom:7px solid var(--white)}
 .ways .shelf img{width:54px;height:54px}
 .ways a{display:inline-flex;align-items:center;min-height:44px;font-size:20px;letter-spacing:-.045em;line-height:1.35;text-underline-offset:6px;text-decoration-thickness:2px}
-.ways span{display:block}
+.ways li>span{display:block}
+.ways span a{display:inline;font:inherit;letter-spacing:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 .words{margin-top:22px}
 .words li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:16px 0 10px;border-top:2px solid var(--glove)}
 .words img{width:64px;height:64px;grid-row:1/3}

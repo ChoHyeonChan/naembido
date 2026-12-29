@@ -20,12 +20,18 @@ export const askedLine = (a) => `${toldLine(a)} ${backLine(a)}`;
 // 제목에서는 「42번 다 되물었습니다」가 두 줄로 갈라지지 않게 묶는다.
 export const askedHead = (a) => `${esc(toldLine(a))} <span class="ib">${backLine(a)}</span>`;
 
+// 앞 주의 문장 가운데 한 주 뒤에도 글자까지 그대로인 것. 점 하나가 한 문장이다.
+const keptArt = ({ pairs, asks, praise, kept }) => `<div class="kept"><figure>${specks(praise, kept)}<p>지난 칭찬 ${praise}문장 가운데 <b>그대로 ${kept}문장</b></p></figure><figure>${specks(pairs, asks)}<p>지난 질문 ${pairs}개 가운데 <b>그대로 ${asks}개</b></p></figure></div>`;
+
 // 첫 화면에서 보내기 바로 밑에 둔다. 두 주를 견줘야 보이는 것을 적는다. 쪽지에 매트리스 물음이 있어서 여기서는 카페를 보기로 든다.
 export function askedCard(ctx, a) {
   const { thing, text } = a.rows.find((r) => r.thing === 'seongbuk-cafe') ?? a.rows[0];
   return `<div class="count">${marks(a.answers, a.back, 14)}
 <div><h2>${askedHead(a)}</h2>
-<p class="lead">${esc(josa(ctx.thing(thing).name, '을를'))} 물었더니 「${esc(text)}」라고 되물었습니다.${a.stay ? ` GenRank.com이 모은 ${dayName(a.before)} 주와 ${dayName(a.week)} 주의 답을 견주면, 앞서 되물은 말 ${a.pairs}개 가운데 ${a.asks}개는 그대로인데 칭찬은 ${a.praise}문장 가운데 ${a.kept}문장만 그대로입니다.` : ''} <a class="nb" href="${ctx.base}found/">세어 본 결과 보기</a></p></div></div>
+<p class="lead">${esc(josa(ctx.thing(thing).name, '을를'))} 물었더니 「${esc(text)}」라고 되물었습니다.${a.stay ? `</p>
+<p class="big">한 주 뒤에 칭찬은 바뀌고 질문은 남았습니다.</p>
+${keptArt(a)}
+<p>GenRank.com이 모은 ${dayName(a.before)} 주와 ${dayName(a.week)} 주의 답을 견줬습니다.` : ''} <a class="nb" href="${ctx.base}found/">세어 본 결과 보기</a></p></div></div>
 `;
 }
 
@@ -39,14 +45,13 @@ ${marks(a.answers, a.back, 14)}
 }
 
 export function askedPart(ctx, a) {
-  const { pairs, asks, praise, kept } = a;
   const first = ctx.thing(ctx.asks[0].thing), one = ctx.asks.every((q) => q.ai === a.ai);
   const list = ctx.asks.map((q) => {
     const t = ctx.thing(q.thing), to = ctx.person(q.to[0]);
     return `<li><p>${esc(q.text)}</p><p class="by">${esc(josa(t.name, '을를'))} 물었을 때${one ? '' : ` ${esc(josa(ctx.ai(q.ai).name, '이가'))} 되물은 말`} <a href="${genrank.answer(t.question, ctx.ai(q.ai))}" target="_blank" rel="noopener" title="${esc(t.ask)}">${linkName(q.week, ctx.live)}</a></p><a class="lend" href="${ctx.base}to/${to.id}/?ask=${q.id}">${toOf(to)} 묻기</a></li>`;
   });
   return `${a.stay ? `<h2>한 주 뒤에 칭찬은 바뀌고 질문은 남았습니다</h2>
-<div class="kept"><figure>${specks(praise, kept)}<p>지난 칭찬 ${praise}문장 가운데 <b>그대로 ${kept}문장</b></p></figure><figure>${specks(pairs, asks)}<p>지난 질문 ${pairs}개 가운데 <b>그대로 ${asks}개</b></p></figure></div>
+${keptArt(a)}
 <p>${esc(a.name)}에 ${dayName(a.before)} 주와 ${dayName(a.week)} 주에 똑같이 물은 답을 글자까지 견줬습니다.</p>
 
 ` : ''}<h2>그 질문을 사람에게 해 보세요</h2>

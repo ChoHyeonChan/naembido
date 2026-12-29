@@ -1,7 +1,7 @@
 [
   {"id": "new-year", "name": "새해와 설날", "kind": "fixed", "solar": [1, 1], "solarName": "새해 첫날", "solarCall": "새해 복 많이 받으시라는 말 다음에 붙여 보내기 좋습니다.", "lunar": [1, 1], "lunarName": "설날", "people": ["grandma", "grandpa", "mom", "dad", "grandchild"], "call": "세배하고 나서 건네기 좋은 한 장입니다.", "pot": "IrF9", "lunarPot": "NqmG"},
   {"id": "first-workday", "name": "새해 첫 출근날", "kind": "fixed", "workday": [1, 1], "people": ["coworker", "junior", "boss"], "call": "새해 첫 출근날 아침, 옆자리에 먼저 보내는 추천서입니다.", "pot": "CbQD"},
-  {"id": "childrens-day", "name": "어린이날", "kind": "fixed", "solar": [5, 5], "people": ["daughter", "son", "grandchild"], "call": "선물과 같이 보내는 추천서입니다.", "pot": "XhfM"},
+  {"id": "childrens-day", "name": "어린이날", "kind": "fixed", "solar": [5, 5], "people": ["daughter", "son", "grandchild"], "later": ["grandchild"], "call": "선물과 같이 보내는 추천서입니다.", "pot": "XhfM"},
   {"id": "parents-day", "name": "어버이날", "kind": "fixed", "solar": [5, 8], "people": ["mom", "dad", "grandma", "grandpa"], "call": "카네이션 옆에 놓을 말이 떠오르지 않을 때 씁니다.", "pot": "vYrZ"},
   {"id": "teachers-day", "name": "스승의 날", "kind": "fixed", "solar": [5, 15], "people": ["teacher"], "call": "늘 추천서를 써 주시던 분께, 이번에는 우리가 씁니다.", "pot": "Zy9i"},
   {"id": "couples-day", "name": "부부의 날", "kind": "fixed", "solar": [5, 21], "people": ["wife", "husband"], "call": "「식기세척기 사용도 가능합니다」라고 해도 웃어 줄 사람에게 씁니다.", "pot": "q0ty"},

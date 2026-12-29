@@ -31,8 +31,8 @@ const noteFor = (ctx, p) => {
   const l = ctx.line(p.first[0]);
   return startNote(p, l, ctx.thing(l.thing), ctx.ai(l.ai));
 };
-export function noteOf(ctx, day) {
-  const p = ctx.person(day.people[0]);
+export function noteOf(ctx, day, id = day.people[0]) {
+  const p = ctx.person(id);
   return { note: noteFor(ctx, p), url: `${ctx.siteUrl}to/${p.id}/` };
 }
 // 해가 다르면 해까지 적는다.

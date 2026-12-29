@@ -19,6 +19,11 @@ export const lid = (inner, id = 'lid') => `<div class="lid" id="${id}"><div clas
 // 머리띠는 자리가 좁다. 「새해 첫 출근날까지 2일」은 휴대폰에서 이름 밑의 한 줄을 두 줄로 꺾는다.
 const brief = (name) => name.replace('새해 첫 출', '첫 출');
 
+// 보낸 뒤에 권할 날. 날마다 받을 사람을 같이 적어 두고, 방금 보낸 분께 맞는 날을 화면이 고른다(lib/again.js).
+// 딸과 아들은 다 컸을 수도 있어서 어린이날을 권하지 않는다(days.json 의 later).
+const laterFor = (day) => day.later ?? day.people;
+const laterDays = (ctx) => comingDays(ctx).map((d) => [d.date, d.name, laterFor(ctx.days.find((x) => x.id === d.id))]);
+
 // 이번 주 답에서 새로 골라 온 말. 월요일마다 바뀌고, 「다른 말」을 누를 때도 섞여 나온다.
 function freshStore(ctx, person, lines) {
   if (!lines.length) return '';
@@ -26,6 +31,13 @@ function freshStore(ctx, person, lines) {
 <p class="lead" data-rest="지금은 공모전 심사 중이라 1월 19일까지 그대로 둡니다.">월요일마다 새 말로 바뀝니다.</p>
 ${wordsNew(ctx, lines.slice(0, 8), person)}</div>`;
 }
+
+// 방과 물건은 저마다 주소가 있다. 이름을 누르면 그 쪽으로 바로 간다.
+const roomLink = (ctx, r, tail) => `<a href="${ctx.base}room/${r.id}/">${r.name}</a>${josa(r.name, tail).slice(r.name.length)}`;
+const thingLink = (ctx, id) => {
+  const { name } = ctx.thing(id);
+  return `<a href="${ctx.base}thing/${id}/">${name}</a>${josa(name, '이가').slice(name.length)}`;
+};
 
 // 첫 화면 아래. 세어서 알게 된 것 하나, 다음에 쓸 날, 새로 들은 말, 더 볼 곳.
 function homeStore(ctx, person) {
@@ -41,8 +53,8 @@ ${freshStore(ctx, person, fresh)}
 <h2>더 둘러보기</h2>
 <ul class="ways">
 ${a ? '' : `<li><span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span></li>
-`}<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
-<li><span class="shelf">${['iron-pot', 'plant', 'e-bike'].map(art).join('')}</span><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>무쇠냄비가 ${ctx.count('iron-pot').praise}번, 화분이 ${ctx.count('plant').praise}번입니다.</span></li>
+`}<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${most.map((r, i) => roomLink(ctx, r, i < most.length - 1 ? '과와' : '은는')).join(' ')} 100문장에 ${most[0].rate}번, ${roomLink(ctx, other, '은는')} ${other.rate}번입니다.</span></li>
+<li><span class="shelf">${['iron-pot', 'plant', 'e-bike'].map(art).join('')}</span><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>${thingLink(ctx, 'iron-pot')} ${ctx.count('iron-pot').praise}번, ${thingLink(ctx, 'plant')} ${ctx.count('plant').praise}번입니다.</span></li>
 </ul>
 <p><a class="go" href="#last">한 줄 쓰러 가기</a></p>`;
 }
@@ -119,7 +131,10 @@ ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="$
 <div>
 <button class="btn send" type="button" id="send">보내기</button>
 <div class="more" id="manual" hidden><input class="wide" type="text" readonly aria-label="추천서 주소"></div>
-<div class="sent" id="sent" hidden><p id="sentSaid" role="status"></p><div class="more" id="next"></div></div>
+<div class="sent" id="sent" hidden data-days="${esc(JSON.stringify(laterDays(ctx)))}"><p id="sentSaid" role="status"></p>
+<p class="label" id="nextSaid">이어서 누구에게 쓸까요?</p><div class="more" id="next"></div>
+<p class="label" id="laterSaid"></p><div class="more" id="later"></div>
+<p class="note">달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <span data-rest="">그때는 새로 들은 말로 쓸 수 있습니다.</span></p></div>
 <div class="more">
 <button class="btn" type="button" id="save">그림으로 저장</button>
 <a class="btn" id="peek" href="${ctx.sample}" target="_blank">받는 화면 먼저 보기</a>

@@ -4,7 +4,7 @@ import { besideOf, praisedOf } from '../lib/head.js';
 import { keep as unbroken } from '../lib/html.js';
 import { PAD, tidy } from '../lib/ink.js';
 import { josa } from '../lib/josa.js';
-import { askOf, birthOf, hintOf, punchSize, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
+import { askOf, birthOf, birthdayOf, hintOf, punchSize, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
 import { nextLine, suits } from '../lib/swap.js';
 import { SEATS, artOf, lidSize, potInner } from '../lib/tower.js';
 import { $, $$, DRAFT, REPLY, base, fitBig, given, loadSite, sound, still, takeOnce, toast } from './env.js';
@@ -20,7 +20,7 @@ const stage = createStage($('#tower'), $('#lid'), pots, matchMedia('(min-width:1
 const letter = { to: document.body.dataset.to, lines: pots.map((p) => p.dataset.line), call: '', from: '', when: '', ask: $('#askBox').dataset.ask, text: null, strokes: [] };
 const heard = new Set(letter.lines);
 
-let person = { id: letter.to, name: $(`#pick a[data-to="${letter.to}"]`).textContent, title: $('#name').textContent };
+let person = { id: letter.to, name: $(`#pick a[data-to="${letter.to}"]`).textContent, title: $('#name').textContent, elder: $('#day').textContent.startsWith('생신') };
 const title = () => (letter.call.trim() ? `${letter.call.trim()} 추천서` : titleOf(person));
 const whom = () => toOf(person, letter.call.trim());
 
@@ -336,7 +336,7 @@ function wipe() {
 // 세어 본 결과(/found/)에서 골라 온 질문이 어디 붙었는지 맨 위에 알린다. 질문을 바꾸거나 빼면 거둔다.
 const tellAsk = (on) => { if ($('#askNote')) $('#askNote').hidden = !on; };
 const asking = setupAsk(letter, () => person, () => { tellAsk(false); edited(); });
-const sender = setupSend({ letter, title, whom, ready, written, wipe, draftKey: DRAFT });
+const sender = setupSend({ letter, title, whom, birthday: () => birthdayOf(person), ready, written, wipe, draftKey: DRAFT });
 
 /* 처음 */
 let art;

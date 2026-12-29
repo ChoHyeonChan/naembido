@@ -73,17 +73,46 @@ async def letter(browser):
     return url
 
 
+async def turns(browser):
+    """「다른 말」을 두 번 눌러 이번 주에 새로 들은 말이 담긴 냄비, 그리고 휴대폰에서 보내고 난 뒤."""
+    ctx = await browser.new_context(**PHONE)
+    await ctx.add_init_script('navigator.share = async () => {}')
+    page = await ctx.new_page()
+    await quiet(page, at='2026-12-28')
+    await page.goto(BASE)
+    await opened(page)
+    # 무작위로 고르는 자리를 정해 두고 같은 말이 나오게 한다
+    await page.evaluate("() => { Math.random = () => .5; }")
+    for _ in range(2):
+        await page.locator('#tower .pot [data-swap]').first.click()
+        await page.wait_for_timeout(1200)
+    await page.evaluate("() => scrollTo({ top: document.querySelector('#lid').getBoundingClientRect().top + scrollY - 40, behavior: 'instant' })")
+    # 새로 받은 물건 그림이 냄비 위로 다 올라온 뒤에 찍는다
+    await page.wait_for_function("() => document.querySelector('#tower .pot .item img').naturalWidth > 0")
+    await page.wait_for_timeout(1600)
+    await shoot(page, 'swap')
+    await draw(page, INK)
+    await page.click('#send')
+    await page.wait_for_function("() => !document.querySelector('#sent').hidden")
+    await page.evaluate("() => scrollTo({ top: document.querySelector('#send').getBoundingClientRect().top + scrollY - 24, behavior: 'instant' })")
+    await page.wait_for_timeout(600)
+    await shoot(page, 'sent')
+    await ctx.close()
+
+
 async def trouble(browser, url):
     """느릴 때, 잘렸을 때, 끊겼을 때, 비었을 때."""
-    async def case(name, go, route=None, look=None):
+    async def case(name, go, said, route=None, look=None):
         ctx = await browser.new_context(**PHONE)
         page = await ctx.new_page()
         if route:
             await page.route('**/data/site.json*', route)
         await page.goto(go)
-        await page.wait_for_timeout(1500)
         if look:
             await look(page)
+        # 컴퓨터가 바쁘면 늦게 뜬다. 찍을 말이 화면에 나온 것을 보고 찍는다.
+        await page.wait_for_function('(t) => document.body.innerText.includes(t)', arg=said)
+        await page.wait_for_timeout(1000)
         await shoot(page, name)
         await ctx.close()
 
@@ -97,10 +126,10 @@ async def trouble(browser, url):
         await page.wait_for_timeout(1000)
 
     await asyncio.gather(
-        case('slow', url, slow),
-        case('broken', url[: len(url) * 2 // 3]),
-        case('offline', url, lambda route: route.abort()),
-        case('blank', BASE, look=blank),
+        case('slow', url, '여는 중', slow),
+        case('broken', url[: len(url) * 2 // 3], '잘려서'),
+        case('offline', url, '인터넷', lambda route: route.abort()),
+        case('blank', BASE, '비어 있습니다', look=blank),
     )
 
 
@@ -216,7 +245,7 @@ async def main():
         if '--sizes' in sys.argv:
             return await browser.close()
         url = await letter(browser)
-        await asyncio.gather(trouble(browser, url), asked(browser), pages(browser))
+        await asyncio.gather(turns(browser), trouble(browser, url), asked(browser), pages(browser))
         await browser.close()
 
 
