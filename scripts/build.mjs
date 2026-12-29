@@ -66,6 +66,7 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
   copy('public/fonts/OFL.txt', 'fonts/OFL.txt');
   for (const f of list('public/og', '.png')) copy(`public/og/${f}`, `og/${f}`);
   for (const f of list('public/icons', '.png')) copy(`public/icons/${f}`, f);
+  copy('public/qr.svg', 'qr.svg');
   put('favicon.svg', LOGO.replace('<svg viewBox="0 0 48 40" aria-hidden="true">', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 48 48">'));
   put('site.webmanifest', JSON.stringify({
     name: BRAND, short_name: '냄비 칭찬', lang: 'ko', start_url: ctx.base, scope: ctx.base, display: 'minimal-ui', background_color: '#F79DB2', theme_color: '#F79DB2',

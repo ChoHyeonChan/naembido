@@ -4,6 +4,7 @@ import { POT } from './lib/head.js';
 import { dayName } from './lib/html.js';
 import { encodeLetter } from './lib/letter.js';
 import { lunarMonths, ms } from './lib/lunar.js';
+import { compareAsks } from './weekly/ask.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`data/${p}`, root), 'utf8'));
@@ -18,7 +19,7 @@ const byId = (rows, what) => {
 
 // weeks 는 시험에서 지어낸 주를 넣어 볼 때만 준다.
 export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('weeks') }) {
-  const ais = read('ais.json'), lines = read('lines.json');
+  const ais = read('ais.json'), lines = read('lines.json'), asks = read('asks.json');
   // 기계가 골라 온 새 말. 사람이 읽고 받는 사람(to)을 적어 두면 그 사람에게만, 안 적은 말은 모두에게 내놓는다.
   const fresh = all('fresh').flat().map((l) => ({ ...l, to: l.to ?? [] }));
   // 큰 숫자는 답이 제대로 모인 최근 주에서 읽는다. 물건 하나만 다시 잰 주나 답이 덜 온 주가 껴도 흔들리지 않는다.
@@ -47,6 +48,8 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
     const praise = all.reduce((n, c) => n + c.praise, 0), sentences = all.reduce((n, c) => n + c.sentences, 0);
     return { ...r, counted: all.length, praise, sentences, rate: Math.round((100 * praise) / sentences) };
   });
+  // AI 가 되물은 말. 큰 숫자와 같은 주의 것을 쓰고, 이레 앞 주가 있으면 견준다.
+  const books = all('asks'), book = books.find((b) => b.week === latest.week), last = book && books.find((b) => ms(book.week) - ms(b.week) === 7 * 86_400_000);
   const year = Number(today.slice(0, 4));
   const base = new URL(siteUrl).pathname;
   // 다 쓴 보기 한 장. 이름과 사연은 지어냈고, 받는 화면에 그렇게 적는다. 날짜까지 묶어 두어 주소가 늘 같다.
@@ -55,10 +58,10 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
   const sampleHash = encodeLetter(sample, people.map((p) => p.id));
   return {
     siteUrl, base, sample: `${base}r/${sample.to}/#${sampleHash}`, sampleTo: sample.to, sampleHash, today, v, repo, preload: '',
-    things, ais, lines, fresh, people, rooms, days: read('days.json'), praise: read('praise.json'), judged: read('judged.json'), care: read('care.json'), areas: read('areas.json'), parents: read('parents.json'), seen: read('seen.json'), keeper: read('keeper.json'),
+    things, ais, lines, asks, asked: book && { ...book, before: last?.week, ...(last && compareAsks(last, book)) }, fresh, people, rooms, days: read('days.json'), praise: read('praise.json'), judged: read('judged.json'), care: read('care.json'), areas: read('areas.json'), parents: read('parents.json'), seen: read('seen.json'), keeper: read('keeper.json'),
     weeks, full, latest, before, week: latest.week, live, now: when(latest.week), months: lunarMonths(year - 1, year + 7),
     shown: [...people].sort((a, b) => a.place - b.place),
-    thing: byId(things, 'things.json'), ai: byId(ais, 'ais.json'), line: byId([...lines, ...fresh], 'lines.json'), person: byId(people, 'people.json'),
+    ask: byId(asks, 'asks.json'), thing: byId(things, 'things.json'), ai: byId(ais, 'ais.json'), line: byId([...lines, ...fresh], 'lines.json'), person: byId(people, 'people.json'),
     count, isFresh: (l) => fresh.includes(l),
   };
 }
@@ -70,4 +73,5 @@ export const warehouse = (d) => ({
   things: d.things.map(({ id, name, question, ask, praise }) => ({ id, name, question, ask, praise })),
   ais: d.ais.map(({ id, name, card }) => ({ id, name, card })),
   lines: [...d.lines, ...d.fresh.map((l) => ({ ...l, fresh: 1 }))],
+  asks: d.asks,
 });

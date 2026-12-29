@@ -29,8 +29,8 @@ export function roomList(ctx) {
   const body = `${sheet(ctx, {
     head: `<h1>우리 집에서 칭찬을 가장 자주 <span class="nb">듣는 곳은</span> ${high}입니다.</h1>
 <p class="lead">${lead}</p>
-<p><small><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 ${dayName(ctx.week)} 주에 모은 AI의 답에서 우리가 셌습니다.${older(ctx, ranked.flatMap((r) => thingsOf(ctx, r)))} 어느 물건을 어디에 둘지도 우리가 정했습니다. 좋은 물건이 많다는 뜻은 아닙니다.</small></p>
-<p>${share(`우리 집에서 AI에게 칭찬을 가장 자주 듣는 곳은 ${most.some((r) => r.id === 'kitchen') ? '' : '부엌이 아니라 '}${was}. ${counted(ctx)}`, 'room/', '이 사실 보내기')}</p>`,
+<p><small><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 ${dayName(ctx.week)} 주에 모은 AI의 답에서 우리가 셌습니다.${older(ctx, ranked.flatMap((r) => thingsOf(ctx, r)))}</small></p>
+<p>${share(`우리 집에서 AI에게 칭찬을 가장 자주 듣는 곳은 ${most.some((r) => r.id === 'kitchen') ? '' : '부엌이 아니라 '}${was}. ${counted(ctx)}`, 'room/', '친구에게 보내기')}</p>`,
   })}
 <section class="store"><div>${ranked.map((r) => `<h2 class="room"><a href="${ctx.base}room/${r.id}/">${r.name}</a> <small>100문장에 ${r.rate}번</small></h2>
 ${shelf(ctx, thingsOf(ctx, r))}`).join('')}</div></section>`;
@@ -51,7 +51,7 @@ export function roomPage(ctx, room) {
   const body = `${sheet(ctx, {
     head: `<h1>${josa(room.name, '은는')} 100문장에 ${room.rate}번 칭찬을 들었습니다.</h1>
 <p class="lead">${names(ctx, room, 9)}. ${room.counted < things.length ? `이 가운데 ${weekWord(ctx.now, ctx.week, '에')} 잰 ${room.counted}가지` : `이 ${things.length}가지`}를 추천한 답 ${num(room.sentences)}문장 가운데 ${num(room.praise)}문장이 칭찬이었습니다. ${most.some((r) => r.id === room.id) ? `우리가 나눈 ${ctx.rooms.length}곳 가운데 가장 잦습니다.` : `가장 자주 들은 곳은 100문장에 ${most[0].rate}번인 <a href="${ctx.base}room/${most[0].id}/">${most[0].name}</a>입니다.`}</p>
-<p><small>${dayName(ctx.week)} 주 측정이고 우리가 센 수입니다.${older(ctx, things)} 어느 물건을 어디에 둘지도 우리가 정했습니다.</small></p>`,
+<p><small>${dayName(ctx.week)} 주 측정이고 우리가 센 수입니다.${older(ctx, things)}</small></p>`,
     hero: heroPot(ctx, best, 'steel'),
     rest: who.length ? `<h2>이곳의 말로 시작하는 추천서</h2>${who.map((p) => trio(ctx, p)).join('')}` : '',
   })}

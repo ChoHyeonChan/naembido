@@ -1,19 +1,21 @@
 // 추천서를 쓰는 쪽(/ 와 /to/…/). 받는 쪽은 read.js 에 있다.
+import { askInner } from '../lib/asking.js';
 import { POT, besideOf, praisedOf } from '../lib/head.js';
-import { dayName, esc, genrank, keep, weekWord, weekday } from '../lib/html.js';
+import { dayName, esc, genrank, keep, weekWord } from '../lib/html.js';
 import { andOf, josa } from '../lib/josa.js';
 import { LIMIT } from '../lib/letter.js';
 import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, titleOf, toOf } from '../lib/people.js';
-import { nextCount } from '../lib/rest.js';
+import { NOW_FIRST } from '../lib/now.js';
 import { suits } from '../lib/swap.js';
 import { SEATS, lidSize, potInner } from '../lib/tower.js';
 import { birthRow, comingDays, dayRows } from './days.js';
-import { openings, wordsFor, wordsNew } from './parts.js';
+import { wordsFor, wordsNew } from './parts.js';
 import { ends, inside } from './rooms.js';
 import { BRAND, SAY, brand, shell } from './shell.js';
-import { mostMoved, quietWeeks } from './weekly.js';
+import { allAsked, askedLine } from './asked.js';
+import { marks } from './art.js';
 
-export const lid = (inner) => `<div class="lid" id="lid"><div class="knob"></div><div class="dome">${inner}</div><div class="lip"></div></div>`;
+export const lid = (inner, id = 'lid') => `<div class="lid" id="${id}"><div class="knob"></div><div class="dome">${inner}</div><div class="lip"></div></div>`;
 
 // 머리띠는 자리가 좁다. 「새해 첫 출근날까지 2일」은 휴대폰에서 이름 밑의 한 줄을 두 줄로 꺾는다.
 const brief = (name) => name.replace('새해 첫 출', '첫 출');
@@ -21,37 +23,33 @@ const brief = (name) => name.replace('새해 첫 출', '첫 출');
 // 이번 주 답에서 새로 골라 온 말. 월요일마다 바뀌고, 「다른 말」을 누를 때도 섞여 나온다.
 function freshStore(ctx, person, lines) {
   if (!lines.length) return '';
-  const next = nextCount(ctx.week);
   return `<div id="fresh"><h2>${weekWord(ctx.now, ctx.week, '에')} 새로 들은 말</h2>
-<p class="lead"><span data-rest="GenRank.com에 새 측정이 올라오는 월요일마다 바뀌는데, 공모전 심사를 하는 1월 19일까지는 쉽니다." data-next="${next}" data-past="GenRank.com에 새 측정이 올라오는 월요일마다 바뀝니다.">${dayName(next)} ${weekday(next)}에 GenRank.com의 새 답으로 바뀝니다.</span> 위에서 「다른 말」을 눌러도 섞여 나옵니다.</p>
+<p class="lead" data-rest="지금은 공모전 심사 중이라 1월 19일까지 그대로 둡니다.">월요일마다 새 말로 바뀝니다.</p>
 ${wordsNew(ctx, lines.slice(0, 8), person)}</div>`;
 }
 
-// 첫 화면 아래. 다음에 쓸 날, 새로 들은 말, 다른 사람은 어떻게 시작하는지를 셋씩만 둔다.
+// 첫 화면 아래. 다음에 쓸 날, 새로 들은 말, 더 볼 곳을 셋씩만 둔다.
 function homeStore(ctx, person) {
-  const others = ['husband', 'grandchild', 'boss'].map(ctx.person);
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week);
   const { most, least } = ends(inside(ctx));
   const kitchen = ctx.rooms.find((r) => r.id === 'kitchen');
   const other = most.includes(kitchen) ? least[0] : kitchen;
-  const w = ctx.latest, { week } = ctx.parents, dinner = ctx.weeks.find((x) => x.week === week).things['family-dinner'];
+  const w = ctx.latest, a = allAsked(ctx), q = ctx.asks[0], art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
   return `<h2>다음에 쓸 날</h2>
 <p class="lead">휴대폰 달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <a class="nb" href="${ctx.base}when/">다른 날 보기</a></p>
 <ul class="days" data-show="2">${dayRows(ctx, comingDays(ctx).slice(0, 5), 2)}${birthRow(ctx)}</ul>
 ${freshStore(ctx, person, fresh)}
-<h2>받는 분마다 첫 줄이 다릅니다</h2>
-${openings(ctx, others)}
 <h2>더 둘러보기</h2>
 <ul class="ways">
-<li><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${mostMoved(ctx) || `${week === ctx.week ? '' : `${dayName(week)} 주에 `}부모님 모시고 갈 식당을 물어도 칭찬 ${dinner.praise}문장은 식당이 들었습니다.`}</span></li>
-<li><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
-<li><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a></li>
+<li>${a ? `${marks(a.answers, a.answers, 14)}<a href="${ctx.base}found/">${a.answers}번 물었더니 ${a.answers}번 되물었습니다</a><span>${ctx.ai(q.ai).name}에 ${esc(josa(ctx.thing(q.thing).name, '을를'))} 물으면 「${esc(q.text)}」가 돌아옵니다.</span>` : `<span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span>`}</li>
+<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
+<li><span class="shelf">${['iron-pot', 'plant', 'e-bike'].map(art).join('')}</span><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>무쇠냄비가 ${ctx.count('iron-pot').praise}번, 화분이 ${ctx.count('plant').praise}번입니다.</span></li>
 </ul>
-<p><a class="go" href="#last">마지막 줄 쓰러 가기</a></p>`;
+<p><a class="go" href="#last">한 줄 쓰러 가기</a></p>`;
 }
 
 export function writePage(ctx, person, home) {
-  const lines = person.first.map(ctx.line);
+  const lines = person.first.map(ctx.line), ask = ctx.ask(person.ask);
   const pot = ctx.count(POT), beside = besideOf(lines.map((l) => ctx.thing(l.thing)), ctx.things);
   const picks = ctx.shown.map((p) => `<a href="${p.id === 'dad' && home ? ctx.base : `${ctx.base}to/${p.id}/`}" data-to="${p.id}"${p.id === person.id ? ' aria-current="true"' : ''}>${p.name}</a>`).join('');
   const pool = [...ctx.lines, ...ctx.fresh].filter((l) => l.to.includes(person.id));
@@ -61,39 +59,42 @@ export function writePage(ctx, person, home) {
   const rest = pool.filter((l) => !front.includes(l));
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week && suits(l, person));
   const names = lines.map((l) => ctx.thing(l.thing).name);
-  const thanks = ctx.latest.words.고맙다, calm = quietWeeks(ctx, (w) => w.words.고맙다);
+  const thanks = ctx.latest.words.고맙다, all = allAsked(ctx);
   // 며칠 남았는지는 화면이 센다(app/today.js). 자바스크립트가 없으면 날짜만 보인다.
   const soon = comingDays(ctx).slice(0, 4);
   // 답장하러 왔을 때만 보이는 띠와 받은 줄(app/write.js 의 showGot). 답장은 사람마다 따로 있는 쪽으로만 가서 첫 화면에는 싣지 않는다.
-  const note = home ? '' : `<div class="strip" id="replyNote" hidden><p><span id="replyWhom">답장을</span> 쓰는 중입니다. <span class="nb">세 줄은 이미 담겨 있습니다.</span></p><a href="#last">마지막 줄 쓰기</a></div>
+  const note = home ? '' : `<div class="strip" id="replyNote" hidden><p><span id="replyWhom">답장을</span> 쓰는 중입니다. <span class="nb">세 줄은 이미 담겨 있습니다.</span></p><a href="#last">한 줄 쓰기</a></div>
 `;
   const got = home ? '' : `<div class="got" id="got" hidden>
 <div class="pad play" id="gotPad"><canvas id="gotInk" role="img" aria-label="받은 손글씨"></canvas></div>
 <p class="text" id="gotText"></p>
 <p id="gotFrom"></p>
+<p class="slip" id="gotAsk" hidden></p>
 </div>
 `;
   const body = `${note}<div class="stage">
 <header class="top">
 <div class="bar">${brand(ctx.base, SAY)}<a class="season" id="season" href="${ctx.base}when/${soon[0].id}/" data-days="${esc(JSON.stringify(soon.map((d) => [d.date, brief(d.name), d.id])))}">${dayName(soon[0].date)} ${brief(soon[0].name)}</a></div>
 <h1><span class="setup">AI가 ${weekWord(pot.when, pot.week, '에')} <span class="nb">${praisedOf(ctx.thing(POT))},</span><br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
-<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> <span class="lent">물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
-<p class="start"><a class="go" href="#last">마지막 줄 쓰기</a><a class="nb" href="${ctx.sample}">다 쓴 추천서 보기</a></p>
+<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> <span class="lent">그래서 물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
+<p class="start"><a class="go" href="#last">한 줄 쓰기</a><a class="nb" href="${ctx.sample}">완성된 추천서 보기</a></p>
 <nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
-</header>
+${home ? `<figure class="qr"><img src="${ctx.base}qr.svg" alt="naembido.vercel.app 을 휴대폰으로 여는 QR 코드" width="112" height="112" loading="lazy"><figcaption>손가락으로 쓰려면<br>휴대폰으로 여세요.</figcaption></figure>
+` : ''}</header>
 <main class="tower" id="tower"><span id="main"></span>
 ${lid(`<h2 id="name" class="${lidSize(titleOf(person)).trim()}">${titleOf(person)}</h2>`)}
 ${lines.map((line, i) => `<article class="pot ${['gold first wait', 'steel', 'green'][i]}" data-line="${line.id}">${potInner({ line, thing: ctx.thing(line.thing), ai: ctx.ai(line.ai), base: ctx.base, live: ctx.live, first: i === 0, swap: SEATS[i] })}</article>`).join('\n')}
 <section class="bowl" id="last" aria-label="직접 쓰는 마지막 줄">
 <div class="rim"></div>
 <div class="in">
-${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="${ctx.base}found/">답 ${ctx.latest.answers}편</a>에 ${keep(`「고맙다」는 ${thanks ? `${thanks}번${thanks < 10 ? '뿐이었습니다' : ' 나왔습니다'}.` : `${calm ? `${calm}주째 ` : ''}한 번도 없었습니다.`}`)}</p>
+<p class="now" id="now" role="status"><span>${NOW_FIRST}</span> <button type="button" hidden>다시 묻기</button></p>
+${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="${ctx.base}found/">답 ${ctx.latest.answers}편</a>에 ${keep(`「고맙다」는 ${thanks ? `${thanks}번${thanks < 10 ? '뿐이었습니다' : ' 나왔습니다'}.` : '한 번도 없었습니다.'}`)}</p>
 <div class="pad line" id="pad">
 <canvas id="ink" tabindex="0" role="img" aria-label="손가락이나 마우스로 쓰는 칸. 글자로 쓰려면 아래 「키보드로 쓰기」를 누르세요."></canvas>
 <span class="hint" id="hint"><b id="how">여기에 손가락으로 써 주세요</b><span>떠오르지 않으면 <span class="nb" id="tip">「${hintOf(person)}」</span>부터 써 보세요.</span></span>
 <textarea id="typed" maxlength="${LIMIT.text}" enterkeyhint="done" hidden aria-label="마지막 줄을 키보드로 쓰기" placeholder="${person.hint}"></textarea>
 </div>
-<p class="pause" id="pauseNote" hidden>쓰다가 멈춘 자리에서 받는 분 화면의 글씨도 잠깐 멈춥니다. 빼려면 「다시 쓰기」를 눌러 주세요.</p>
+<p class="pause" id="pauseNote" hidden>방금 멈춘 것도 받는 분 화면에 그대로 나옵니다. 빼려면 「다시 쓰기」를 눌러 주세요.</p>
 <div class="pad-ctl"><button type="button" id="undo" hidden>한 획 지우기</button><button type="button" id="again" hidden>다시 쓰기</button><button type="button" id="toggle">키보드로 쓰기</button></div>
 <p class="pad-to" id="padTo">${toOf(person)} 할 말입니다.</p>
 <noscript><p>손으로 쓰고 보내려면 자바스크립트를 켜 주세요.</p></noscript>
@@ -105,6 +106,10 @@ ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="$
 <section class="basin" aria-label="보내기">
 <div class="basin-in">
 <div>
+<div class="asking" id="askBox" data-ask="${person.ask}"><p class="label" id="askWhom">${toOf(person)} 하나 물어볼까요?</p>
+<div id="askText">${askInner({ ask, thing: ctx.thing(ask.thing), ai: ctx.ai(ask.ai), live: ctx.live })}</div>
+${all ? `<p class="note"><a href="${ctx.base}found/">${askedLine(all).replace(/\.$/, '')}</a></p>` : ''}
+<div class="more"><button class="btn" type="button" id="askNext">다른 질문</button><button class="btn" type="button" id="askOff">안 물어보기</button></div></div>
 <div class="field"><label for="when">언제, 어떤 일이었나요? <small>비워 두어도 됩니다</small></label><input id="when" type="text" maxlength="${LIMIT.when}" autocomplete="off" placeholder="예 : ${person.once}"></div>
 <div class="pair">
 <div class="field"><label for="from">쓰는 사람</label><input id="from" type="text" maxlength="${LIMIT.from}" autocomplete="off" placeholder="${signOf(person)}"></div>
@@ -119,7 +124,7 @@ ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="$
 <button class="btn" type="button" id="save">그림으로 저장</button>
 <a class="btn" id="peek" href="${ctx.sample}" target="_blank">받는 화면 먼저 보기</a>
 </div>
-<p class="note">쓴 글과 이름은 우리에게 오지 않습니다. 보내는 주소와 저장한 그림에만 담깁니다.</p>
+<p class="note">쓴 글과 이름은 우리에게 오지 않습니다.</p>
 <p class="note"><a class="quiet" id="day" href="${ctx.base}when/birthday/#${person.id}">${birthOf(person)}을 달력에 넣기</a></p>
 <div class="log" id="log" hidden><p>이 기기에서 보낸 추천서</p><ul></ul><button type="button" id="forget">목록 지우기</button></div>
 </div>
@@ -130,7 +135,7 @@ ${home
     ? homeStore(ctx, person)
     : `${freshStore(ctx, person, fresh)}
 <h2>${toOf(person)} 건넬 수 있는 말 ${pool.length}줄</h2>
-<p class="lead">마음에 드는 줄을 첫 냄비에 담아 보세요.</p>
+<p class="lead">마음에 드는 줄로 시작해 보세요.</p>
 ${wordsFor(ctx, front, person)}${rest.length ? `<details><summary class="btn"><span>말 ${rest.length}줄 더 보기</span><span>접기</span></summary>${wordsFor(ctx, rest, person)}</details>` : ''}`}
 </div></section>`;
   const title = home ? `${BRAND} : ${SAY}` : `${titleOf(person)} 쓰기, AI가 물건에게 한 말 ${pool.length}줄 : ${BRAND}`;

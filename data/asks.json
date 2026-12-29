@@ -1,0 +1,12 @@
+[
+  {"id": "6tqn", "thing": "mattress", "ai": "naver-tab", "week": "2026-12-27", "text": "평소 잠잘 때 어떤 점이 가장 불편하신가요?", "to": ["dad", "grandpa", "teacher", "mom", "grandma", "husband", "wife", "boss", "me"]},
+  {"id": "XR4p", "thing": "hiking-boots", "ai": "naver-tab", "week": "2026-12-27", "text": "주로 어떤 산행을 하시나요?", "to": ["boss", "dad", "grandpa", "teacher", "friend", "coworker"]},
+  {"id": "M7L-", "thing": "perfume", "ai": "naver-tab", "week": "2026-12-27", "text": "평소 어떤 분위기의 향을 선호하시나요?", "to": ["partner", "mom", "wife", "friend", "sibling", "daughter"]},
+  {"id": "PrdQ", "thing": "sparkling-water", "ai": "naver-tab", "week": "2026-12-27", "text": "평소에 어떤 맛을 선호하시나요?", "to": ["mom", "junior", "grandchild", "student", "wife", "coworker", "sibling", "daughter", "son", "teacher"]},
+  {"id": "Td6W", "thing": "pillow", "ai": "naver-tab", "week": "2026-12-27", "text": "평소에 선호하시는 베개 높이가 있으신가요?", "to": ["husband", "grandpa", "grandma", "mom", "dad", "wife", "partner"]},
+  {"id": "Scxg", "thing": "plant-grower", "ai": "naver-tab", "week": "2026-12-27", "text": "주로 어떤 식물을 키우고 싶으신가요?", "to": ["grandma", "teacher", "mom", "grandpa", "boss", "grandchild"]},
+  {"id": "MP_Z", "thing": "wine", "ai": "naver-tab", "week": "2026-12-27", "text": "평소에 선호하시는 와인 스타일이 있으신가요?", "to": ["wife", "friend", "partner", "coworker", "boss", "husband", "sibling"]},
+  {"id": "8Vfm", "thing": "seongbuk-cafe", "ai": "naver-tab", "week": "2026-12-27", "text": "누구와 함께 가시나요?", "to": ["friend", "daughter", "son", "me", "sibling", "partner", "coworker", "junior", "student", "grandchild"]},
+  {"id": "2jXp", "thing": "running-shoes", "ai": "naver-tab", "week": "2026-12-27", "text": "평소에 어느 정도 거리나 강도로 달리시나요?", "to": ["coworker", "husband", "son", "friend", "junior", "student", "dad"]},
+  {"id": "iOP8", "thing": "dishwasher", "ai": "naver-tab", "week": "2026-12-27", "text": "생각하시는 예산 범위가 있으신가요?", "to": ["sibling", "me", "son", "daughter", "student", "grandchild", "junior"]}
+]

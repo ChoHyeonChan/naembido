@@ -16,7 +16,7 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'test'))
-from browser import INK, address, draw, opened  # noqa: E402  시험과 같은 손놀림을 쓴다
+from browser import INK, NOW, address, draw, marked, opened  # noqa: E402  시험과 같은 손놀림을 쓴다
 
 BASE = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:4173/')
 PHONE = dict(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, device_scale_factor=2)
@@ -39,10 +39,17 @@ async def middle(page, selector):
     await page.wait_for_timeout(1600)
 
 
+async def quiet(page, **answer):
+    """GenRank.com 에 묻는 자리는 정해 둔 답으로 채운다. 그림을 찍느라 하루 한도를 쓰지 않는다."""
+    await page.route('**/api/still/*', marked('same', **answer))
+
+
 async def letter(browser):
     """쓰고, 보내고, 받는다."""
     ctx = await browser.new_context(**PHONE, permissions=['clipboard-read', 'clipboard-write'])
     page = await ctx.new_page()
+    # 받아 둔 12월 27일 주의 답과 대조했을 때 모두 그대로였다(data/seen.json).
+    await quiet(page, at='2026-12-28')
     await page.goto(BASE)
     await opened(page)
     await page.wait_for_timeout(2600)
@@ -53,7 +60,9 @@ async def letter(browser):
     await page.fill('#when', '2011년 여름, 이사하던 날')
     await page.fill('#from', '막내')
     await page.evaluate("() => document.activeElement.blur()")
-    await middle(page, '#send')
+    # 물어볼 쪽지부터 보내기 단추까지 한 화면에
+    await page.evaluate("() => scrollTo({ top: document.querySelector('#askBox').getBoundingClientRect().top + scrollY - 20, behavior: 'instant' })")
+    await page.wait_for_timeout(1600)
     await shoot(page, 'send')
     url = await address(page)
     read = await ctx.new_page()
@@ -95,9 +104,35 @@ async def trouble(browser, url):
     )
 
 
+async def asked(browser):
+    """세 줄이 지금도 GenRank.com 에 있는지 물었을 때. 늦을 때, 답이 없을 때, 비어 있을 때, 새 답에서 사라졌을 때."""
+    async def case(name, answer, said):
+        ctx = await browser.new_context(**{**PHONE, 'viewport': {'width': 390, 'height': 560}})
+        page = await ctx.new_page()
+        await page.route('**/api/still/*', answer)
+        await page.goto(BASE)
+        await opened(page)
+        await page.wait_for_function(NOW, arg=said)
+        await middle(page, '#now')
+        await shoot(page, name)
+        await ctx.close()
+
+    async def late(route):
+        await asyncio.sleep(9)
+        await route.abort()
+
+    await asyncio.gather(
+        case('now-slow', late, '늦습니다'),
+        case('now-down', lambda route: route.fulfill(status=502, json={'error': 'down'}), '답하지 않아'),
+        case('now-empty', marked('silent'), '아직 없어서'),
+        case('now-gone', marked('gone'), '그새 말을 바꿨습니다'),
+    )
+
+
 async def pages(browser):
     async def phone(name, path, look=None):
         page = await browser.new_page(**PHONE)
+        await quiet(page)
         await page.goto(BASE + path)
         if look:
             await look(page)
@@ -122,6 +157,7 @@ async def pages(browser):
     # 폭 네 가지에서 같은 첫 화면
     async def wide(width, height):
         page = await browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1.25)
+        await quiet(page)
         await page.goto(BASE)
         await opened(page)
         await page.wait_for_timeout(2600)
@@ -180,7 +216,7 @@ async def main():
         if '--sizes' in sys.argv:
             return await browser.close()
         url = await letter(browser)
-        await asyncio.gather(trouble(browser, url), pages(browser))
+        await asyncio.gather(trouble(browser, url), asked(browser), pages(browser))
         await browser.close()
 
 

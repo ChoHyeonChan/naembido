@@ -46,6 +46,10 @@ export class BitReader {
     this.#bytes = bytes;
   }
 
+  get left() {
+    return this.#bytes.length * 8 - this.#pos;
+  }
+
   get(width) {
     if (this.#pos + width > this.#bytes.length * 8) throw new RangeError('주소가 중간에 끊겼다');
     let value = 0;

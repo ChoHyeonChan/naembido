@@ -41,6 +41,7 @@ ul,ol{list-style:none;padding:0}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 .basin :focus-visible{outline-color:var(--white)}
+input:focus-visible,select:focus-visible{border-radius:14px}
 
 /* 제목과 빌린 말은 부리가 있는 글꼴로, 우리가 덧붙인 설명은 수수한 글꼴로 적는다 */
 .brand,h1,h2,h3,.dome p,.say,.ask strong,.pad textarea{font-family:var(--serif);font-weight:800}
@@ -67,12 +68,12 @@ ul,ol{list-style:none;padding:0}
 .dome :is(p,h2){font-size:calc(var(--fs)*var(--fit-lid,1))}
 .setup{display:block;--fs:clamp(18px,5.6vw,24px);line-height:1.5;letter-spacing:-.05em}
 /* 횟수에는 노란 이름표를 붙인다. 원문으로 가는 링크라서 밑줄은 남긴다 */
-.setup .many{display:inline-block;font-size:1.3em;line-height:1.1;margin:.02em .03em;padding:0 .16em .05em;border-radius:.2em;background:var(--gold-light);text-decoration-thickness:2px;text-underline-offset:.13em}
+.setup .many{display:inline-block;font-size:1.3em;line-height:1.1;margin:.02em .03em;padding:0 .16em .16em;border-radius:.2em;background:var(--gold-light);text-decoration-thickness:2px;text-underline-offset:.07em}
 .punch{display:block;--fs:clamp(56px,18vw,76px);line-height:1.04;letter-spacing:-.025em;margin-left:-3px;color:var(--red-dark)}
 .punch.long{--fs:clamp(42px,13.2vw,58px);line-height:1.418;letter-spacing:-.045em}
 .punch.longer{--fs:clamp(37px,11.6vw,52px);line-height:1.614;letter-spacing:-.045em}
 .lead{line-height:1.5;margin-top:8px;text-wrap:balance}
-.who-pick{display:flex;gap:6px;margin:14px -16px 0;padding:4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.who-pick{display:flex;gap:6px;margin:10px -16px -4px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .who-pick::-webkit-scrollbar{display:none}
 .who-pick a,.who-line a{flex:none;display:grid;place-items:center;height:44px;min-width:56px;padding:0 15px;border-radius:22px;background:var(--glove-light);font-size:17px;font-weight:700;text-decoration:none;transition:transform .14s var(--ease)}
 .who-pick a[aria-current]{background:var(--ink);color:var(--white)}
@@ -143,7 +144,7 @@ ul,ol{list-style:none;padding:0}
 .first .item:not(.wide) img{filter:drop-shadow(-2px 0 0 var(--gold-dark)) drop-shadow(0 -2px 0 var(--gold-dark))}
 /* 앞에 선 물건이 뚜껑 글을 가리지 않게 글을 조금 왼쪽으로 민다 */
 .tower:has(.first .item:not(.wide)) .dome :is(h2,.from){margin-right:13%}
-.first .item.wide{z-index:1;width:184px;aspect-ratio:184/128;right:-42px;bottom:calc(100% - 26px);clip-path:inset(-60px -60px 6px -60px)}
+.first .item.wide{z-index:1;width:184px;aspect-ratio:184/128;right:-41px;bottom:calc(100% - 26px);clip-path:inset(-60px -60px 6px -60px)}
 .first .item.wide img{left:0;bottom:0;width:100%;height:100%}
 /* 바꾸는 동안에도 「다른 말」 단추는 그 자리에 있다 */
 .src b,.src .q,.acts a{transition:opacity .14s ease}
@@ -154,6 +155,9 @@ ul,ol{list-style:none;padding:0}
 .bowl .in{position:relative;margin:0 6px;background:var(--steel-dark);border-radius:0 0 140px 140px/0 0 160px 160px;padding:18px 27px 16px 14px;text-align:center;overflow:hidden}
 .bowl .in::before{content:"";position:absolute;inset:0 13px 9px 0;background:var(--white);border-radius:0 0 134px 138px/0 0 154px 158px}
 .bowl .in>*{position:relative;z-index:1}
+.now{font-size:15px;line-height:1.4;min-height:1.4em;text-wrap:balance}
+.now button{font-size:15px;font-weight:700;padding:12px 6px;margin:-12px 0;min-height:44px;background:none;text-decoration:underline;text-underline-offset:4px}
+.now+*{margin-top:8px}
 .ask{font-size:16px;line-height:1.45;text-wrap:balance}
 .ask strong{display:block;font-size:21px;letter-spacing:-.05em}
 .ask:has(+.play) strong{font-size:clamp(18px,5.1vw,21px)}
@@ -242,4 +246,10 @@ input,select{width:100%;height:54px;border:0;border-radius:14px;background:var(-
 }
 @media (min-width:380px) and (max-width:599px) and (max-height:760px){
   .dome{min-height:62px}
+}
+/* 폭 320, 높이 640 에서도 첫 냄비의 단추와 원문 링크가 다 들어온다 */
+@media (max-width:349px) and (max-height:660px){
+  .dome{min-height:70px}
+  .tower{padding-top:24px}
+  .first .body{padding-top:9px}
 }

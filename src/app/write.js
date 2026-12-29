@@ -7,14 +7,16 @@ import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, titleOf, toOf } from
 import { nextLine, suits } from '../lib/swap.js';
 import { SEATS, artOf, lidSize, potInner } from '../lib/tower.js';
 import { $, $$, DRAFT, REPLY, base, fitBig, given, loadSite, sound, still, takeOnce, toast } from './env.js';
+import { setupAsk } from './asking.js';
+import { checkNow } from './now.js';
 import { createPad, drawInk, inkHeight } from './pen.js';
 import { setupSend } from './send.js';
 import { createStage } from './stage.js';
 
-const pots = $$('.pot');
+const pots = $$('#tower .pot');
 // PC 에서는 냄비 셋이 한 화면에 들어온다. 셋 다 물건을 감췄다가 차례로 연다.
 const stage = createStage($('#tower'), $('#lid'), pots, matchMedia('(min-width:1000px)').matches ? 3 : 1);
-const letter = { to: document.body.dataset.to, lines: pots.map((p) => p.dataset.line), call: '', from: '', when: '', text: null, strokes: [] };
+const letter = { to: document.body.dataset.to, lines: pots.map((p) => p.dataset.line), call: '', from: '', when: '', ask: $('#askBox').dataset.ask, text: null, strokes: [] };
 const heard = new Set(letter.lines);
 
 let person = { id: letter.to, name: $(`#pick a[data-to="${letter.to}"]`).textContent, title: $('#name').textContent };
@@ -45,8 +47,11 @@ function showTitle() {
   name.textContent = title();
   name.className = lidSize(title()).trim();
   $('#padTo').textContent = `${whom()} 할 말입니다.`;
+  $('#askWhom').textContent = `${whom()} 하나 물어볼까요?`;
 }
 
+// 냄비에 담긴 세 줄이 지금도 GenRank.com 에 있는지 서버에 물어 흰 그릇 맨 위에 적는다.
+const check = (site) => checkNow(letter.lines.map((id) => site.lines.get(id)));
 const potHtml = (site, i) => potInner(given(site, letter.lines[i], { first: i === 0, swap: SEATS[i] }));
 function fill(site, i) {
   pots[i].dataset.line = letter.lines[i];
@@ -74,12 +79,14 @@ function choose(site, id, lines) {
       wipe();
       left.clear();
       sender.renew();
-    } else left.set(letter.to, { lines: letter.lines, call: letter.call });
+    } else left.set(letter.to, { lines: letter.lines, call: letter.call, ask: letter.ask });
     lines ??= left.get(id)?.lines;
     $('#call').value = letter.call = left.get(id)?.call ?? '';
   }
+  const moved = id !== letter.to;
   person = site.people.get(id);
   letter.to = id;
+  if (moved) asking.set(site, left.get(id)?.ask ?? person.ask);
   letter.lines = lines ?? [...person.first];
   letter.lines.forEach((l) => heard.add(l));
   $('#punch').textContent = askOf(person);
@@ -104,6 +111,7 @@ function choose(site, id, lines) {
   $$('#pick a').forEach((a) => (a.dataset.to === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   showTitle();
   pots.forEach((_, i) => fill(site, i));
+  check(site);
   centerPick(still ? 'auto' : 'smooth');
 }
 
@@ -160,6 +168,7 @@ $('#tower').addEventListener('click', async (e) => {
   if (!button) return;
   const seat = pots.indexOf(button.closest('.pot'));
   const slow = setTimeout(() => { button.textContent = '찾는 중'; }, 250);
+  let label = '다른 말';
   try {
     const site = await loadSite();
     turn += 1;
@@ -167,6 +176,7 @@ $('#tower').addEventListener('click', async (e) => {
     if (again) toast(`${toOf(person)} 건넬 말을 다 보셨습니다. 처음부터 다시 보여 드립니다.`);
     heard.add(line.id);
     letter.lines[seat] = line.id;
+    check(site);
     stage.swap(seat, () => {
       // 말이 길어져 단추가 밀리면 그만큼 화면을 옮긴다. 같은 자리를 이어 두드려도 빗나가지 않는다.
       const was = button.getBoundingClientRect().top;
@@ -176,10 +186,12 @@ $('#tower').addEventListener('click', async (e) => {
     });
     keep();
   } catch {
-    toast('다른 말을 가져오지 못했습니다. 인터넷을 확인하고 한 번 더 눌러 주세요.');
+    // 지나가는 알림만으로는 놓친다. 그 냄비에 까닭을 적어 두고, 다시 눌러 말이 바뀌면 지워진다.
+    $('.q', pots[seat]).textContent = '다른 말을 가져오지 못했습니다. 인터넷을 확인해 주세요.';
+    label = '다시 찾기';
   } finally {
     clearTimeout(slow);
-    button.textContent = '다른 말';
+    button.textContent = label;
   }
 });
 
@@ -279,6 +291,12 @@ for (const [id, key] of [['typed', 'text'], ['when', 'when'], ['from', 'from'], 
   });
 }
 
+// 마지막 줄로 내려가는 동안 냄비 탑이 지나가는 게 보여야 어디로 왔는지 안다.
+$$('a[href="#last"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  $('#last').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+}));
+
 const written = () => (letter.text === null ? letter.strokes.length > 0 : letter.text.trim() !== '');
 function ready() {
   if (written()) return true;
@@ -289,12 +307,15 @@ function ready() {
 }
 
 /* 답장 : 누구에게 쓰는지 맨 위에 알리고, 받은 줄을 쓰는 칸 위에 놓는다 */
-function showGot({ from, strokes, text }) {
+function showGot({ from, strokes, text, ask }) {
   $('#replyWhom').textContent = from ? `${toOf(person, from)} 답장을` : '답장을';
   $('#gotFrom').textContent = from ? `${josa(from, '이가')} 보낸 줄입니다.` : '받은 줄입니다.';
   $('#gotText').textContent = text;
   $('#gotText').hidden = strokes.length > 0;
   $('#gotPad').hidden = !strokes.length;
+  // 물어본 것이 있으면 대답할 수 있게 같이 놓는다.
+  $('#gotAsk').textContent = ask ?? '';
+  $('#gotAsk').hidden = !ask;
   $$('#replyNote, #got').forEach((e) => { e.hidden = false; });
   if (!strokes.length) return;
   $('#gotPad').style.aspectRatio = `${PAD.w}/${inkHeight(strokes)}`;
@@ -311,6 +332,7 @@ function wipe() {
   $$('#replyNote, #got').forEach((e) => { e.hidden = true; });
   keep();
 }
+const asking = setupAsk(letter, () => person, () => edited());
 const sender = setupSend({ letter, title, whom, ready, written, wipe, draftKey: DRAFT });
 
 /* 처음 */
@@ -325,6 +347,9 @@ async function open() {
   centerPick('auto');
   stage.start(1200);
   loadSite().then((site) => {
+    // 쓰다 만 추천서에서 바꾸거나 뺀 질문을 되살린다. 주소에 적어 온 질문이 있으면 그것을 담는다.
+    const wish = [asked.get('ask'), draft?.to === letter.to ? draft.ask : undefined].find((id) => id === '' || site.asks.has(id));
+    if (wish !== undefined && wish !== null) asking.set(site, wish);
     // 인터넷이 끊겨도 「다른 말」의 그림이 뜨게 물건 그림을 미리 받아 붙들어 둔다. 첫 냄비의 넓은 화분까지 다 합쳐 20KB 다.
     art = [...site.things.keys(), 'plant-wide'].map((id) => Object.assign(new Image(), { src: `${base}art/${artOf(id)}.svg` }));
     const me = site.people.get(letter.to);
@@ -335,9 +360,12 @@ async function open() {
       useFirst(site, asked.get('with'));
     } else if (asked.has('back') && me.back) choose(site, letter.to, [...me.back]);
     else if (drafted && drafted.join() !== letter.lines.join()) choose(site, letter.to, drafted);
-    else return;
-    stage.start(900);
-    // 새로 고쳤을 때 고른 말이 처음으로 돌아가지 않게, 주소에 적힌 부탁은 한 번만 듣는다.
+    else {
+      check(site);
+      if (!asked.has('ask')) return;
+    }
+    if (!asked.has('ask')) stage.start(900);
+    // 새로 고쳤을 때 고른 말과 질문이 처음으로 돌아가지 않게, 주소에 적힌 부탁은 한 번만 듣는다.
     if (location.search) history.replaceState(null, '', location.pathname);
     keep();
   }).catch(() => {});

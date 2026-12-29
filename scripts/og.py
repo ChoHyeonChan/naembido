@@ -1,6 +1,6 @@
 """링크를 보냈을 때 붙는 그림(public/og/)과 아이콘(public/icons/)을 그린다.
 
-    node scripts/serve.mjs                    (다른 창에서. 그림 틀은 src/app/card.js 의 drawPreview 와 drawTally)
+    node scripts/serve.mjs                    (다른 창에서. 그림 틀은 src/app/card.js 의 drawPreview, drawAsked, drawTally)
     python scripts/og.py [주소] [이름 …]      (이름을 적으면 그것만)
 
     pip install playwright pillow && playwright install chromium
@@ -37,7 +37,7 @@ def plan():
     people, things, days, rooms = read('people.json'), read('things.json'), read('days.json'), read('rooms.json')
     out = {
         'home': ('아빠 추천서', 'AI가 화분에게 한 말로 씁니다', 'plant'),
-        'how': ('세는 법과 약속', '한 글자도 고치지 않습니다', 'multitool'),
+        'how': ('만든 방법', '한 글자도 고치지 않습니다', 'multitool'),
         'thing': ('AI가 칭찬한 물건', '몇 번씩 들었을까요?', 'camp-stove'),
         'room': ('우리 집에서', '칭찬을 가장 자주 듣는 곳은?', 'vacuum'),
         'when': ('추천서', '언제 건네면 좋을까요?', 'candle'),
@@ -58,8 +58,18 @@ def plan():
     return out
 
 
+def asked():
+    """한 AI 가 한 번도 안 빼놓고 되물은 주면 그 숫자. 하나라도 그냥 답했으면 None 이다(src/pages/asked.js 의 allAsked 와 같은 조건)."""
+    book = json.loads(max((ROOT / 'data/asks').glob('*.json')).read_text(encoding='utf-8'))
+    if book['answers'] < 30 or not all(r['text'] for r in book['rows']):
+        return None
+    _, month, day = map(int, book['week'].split('-'))
+    name = next(a['name'] for a in read('ais.json') if a['id'] == book['ai'])
+    return {'times': book['answers'], 'note': f"{month}월 {day}일 주 {name}의 답을 우리가 셌습니다"}
+
+
 def tally():
-    """세어 보니 쪽의 그림에 쓰는 숫자"""
+    """되묻지 않은 답이 있는 주에 세어 본 결과의 그림에 쓰는 숫자"""
     week = json.loads(max((ROOT / 'data/weeks').glob('*.json')).read_text(encoding='utf-8'))
     _, month, day = map(int, week['week'].split('-'))
     return {'asked': '「가성비」', 'times': week['words']['가성비'], 'never': '「아빠」', 'note': f"{month}월 {day}일 주 답 {week['answers']}편을 우리가 셌습니다"}
@@ -74,12 +84,12 @@ def small(png):
 
 
 CARD = "await import(document.querySelector('script[type=module]').src.replace(/[a-z]+\\.js$/, 'card.js'))"
-TALLY = f"async (facts) => (await ({CARD}).drawTally(facts)).toDataURL('image/png').split(',')[1]"
+FOUND = f"async ([kind, facts]) => (await ({CARD})[kind](facts)).toDataURL('image/png').split(',')[1]"
 DRAW = '''async ([lid, body, thingId, from]) => {
   const { drawPreview } = ''' + CARD + ''';
   const pot = async (path) => {
     const page = new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
-    return { said: page.querySelector('.pot .say')?.textContent, thing: page.querySelector('.pot .item img, .hero-thing img').getAttribute('src').match(/art\\/([a-z-]+?)(?:-wide)?\\.svg/)[1] };
+    return { said: page.querySelector('#tower .pot .say, .hero-thing .say')?.textContent, thing: page.querySelector('#tower .pot .item img, .hero-thing img').getAttribute('src').match(/art\\/([a-z-]+?)(?:-wide)?\\.svg/)[1] };
   };
   if (body.startsWith('/')) {
     const got = await pot(body);
@@ -113,7 +123,7 @@ async def main():
         await page.goto(BASE, wait_until='networkidle')
         total = 0
         for name in [*jobs, *(['found'] if not WANT or 'found' in WANT else [])]:
-            data = await page.evaluate(TALLY, tally()) if name == 'found' else await page.evaluate(DRAW, list(jobs[name]))
+            data = await page.evaluate(FOUND, ['drawAsked', asked()] if asked() else ['drawTally', tally()]) if name == 'found' else await page.evaluate(DRAW, list(jobs[name]))
             png = small(base64.b64decode(data))
             (ROOT / f'public/og/{name}.png').write_bytes(png)
             total += len(png)

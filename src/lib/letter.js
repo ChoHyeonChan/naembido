@@ -45,6 +45,12 @@ function encodeOnce(letter, order, gap) {
     w.put(0, 1);
     w.putText(cut(letter.text, LIMIT.text), 9);
   }
+  // 하나 물어보기로 했으면 그 물음의 이름을 끝에 덧붙인다. 없는 추천서는 여기서 끝난다.
+  // 손글씨 뒤에는 멈춘 자리가 있는지 적는 한 칸이 먼저 온다(ink.js). 멈춘 적이 없으면 비워 둔 그 칸을 채우고 붙인다.
+  if (letter.ask) {
+    if (letter.strokes?.length && !letter.strokes.some((s) => s[0][2])) w.put(0, 1);
+    for (const b of fromBase64Url(letter.ask)) w.put(b, 8);
+  }
   const out = toBase64Url(w.end());
   // 메신저는 주소 끝의 - 와 _ 를 링크에서 떼기도 한다. 뒤에 남는 글자는 읽을 때 안 보니 A 둘로 덮는다.
   return /[-_]$/.test(out) ? `${out}AA` : out;
@@ -89,7 +95,14 @@ export function cautionOf({ call, from, when, text }) {
   return OURS.test(tight(call + from)) || /(?:genrank|젠랭크|냄비도듣는칭찬|냄비칭찬).{0,4}(?:운영|이벤트|고객센터|담당|본사)/.test(tight(when + text)) ? 'ours' : '';
 }
 
-export function decodeLetter(hash, order) {
+function askAt(r, asks) {
+  if (r.left < 24) return '';
+  const id = toBase64Url(Uint8Array.of(r.get(8), r.get(8), r.get(8)));
+  return asks?.has(id) ? id : '';
+}
+
+// asks : 아는 물음의 이름들. 그 밖의 것은 주소 뒤에 붙어 온 글자로 보고 버린다.
+export function decodeLetter(hash, order, asks) {
   // 주소 뒤에 마침표나 「보고 웃어」, 영문이 붙어 와도 그 앞까지만 읽는다. 넷씩 끊고 하나가 남으면 붙어 온 글자다.
   const [all] = hash.replace(/^#/, '').match(/^[\w-]*/);
   const code = all.length % 4 === 1 ? all.slice(0, -1) : all;
@@ -109,6 +122,6 @@ export function decodeLetter(hash, order) {
   const call = cut(r.getText(6), LIMIT.call);
   const from = cut(r.getText(6), LIMIT.from);
   const when = cut(r.getText(7), LIMIT.when);
-  if (r.get(1)) return { to, day, lines, call, from, when, strokes: readInk(r), text: '' };
-  return { to, day, lines, call, from, when, strokes: [], text: cut(r.getText(9), LIMIT.text) };
+  const hand = r.get(1), strokes = hand ? readInk(r) : [], text = hand ? '' : cut(r.getText(9), LIMIT.text);
+  return { to, day, lines, call, from, when, strokes, text, ask: askAt(r, asks) };
 }

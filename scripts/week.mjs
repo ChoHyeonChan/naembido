@@ -1,9 +1,10 @@
 // 새 측정 주의 답을 받아 숫자를 다시 세고, 새로 들은 말을 골라 온다. 월요일마다 .github/workflows/week.yml 이 돌린다.
 //   npm run week                                    GenRank API 에서 받는다. 물건 질문 42개와 돌봄 질문 하나, 모두 43번의 한도를 쓴다
 //   node scripts/week.mjs --from 답.json             받아 둔 답으로 센다(지난 주를 채우거나 시험할 때)
-// 답 원문은 저장하지 않는다. 센 숫자(data/weeks), 새로 들은 말 많아야 열두 줄(data/fresh), 대조한 결과(data/seen.json)만 남긴다.
+// 답 원문은 저장하지 않는다. 센 숫자(data/weeks), AI 가 되물은 말(data/asks), 새로 들은 말 많아야 열두 줄(data/fresh), 대조한 결과(data/seen.json)만 남긴다.
 import { latestAnswers } from './api.mjs';
-import { ais, care, fits, freshLines, fromFile, known, picked, read, resting, things, today, write } from './store.mjs';
+import { ais, asks, care, fits, freshLines, fromFile, known, picked, read, resting, things, today, write } from './store.mjs';
+import { ASKER, askBook } from '../src/weekly/ask.js';
 import { pickFresh } from '../src/weekly/lend.js';
 import { match, merge } from '../src/weekly/match.js';
 import { measure } from '../src/weekly/measure.js';
@@ -38,6 +39,14 @@ for (const w of measure(answers, judge)) {
   console.log(`${w.week} : 답 ${w.answers}편, 문장 ${w.sentences}개, 칭찬 ${w.praise}개`);
 }
 
+// AI 가 되물은 말. 답이 덜 온 주로 이미 모은 주를 덮지 않는다.
+for (const w of new Set(answers.map((a) => a.week))) {
+  const book = askBook(w, answers.filter((a) => a.thing !== care.id), judge.isPraise);
+  if (book.answers < (read(`asks/${w}.json`)?.answers ?? 1)) continue;
+  write(`asks/${w}.json`, book);
+  console.log(`${w} : ${ais.find((a) => a.id === ASKER).name}의 답 ${book.answers}편 가운데 ${book.rows.filter((r) => r.text).length}편이 되물었습니다.`);
+}
+
 // 새로 들은 말. 한번 고른 주는 다시 고르지 않는다. 그 말로 쓴 추천서가 이미 나가 있을 수 있다.
 // 답이 덜 온 주에서 고르면 나머지 답을 볼 기회가 없어지므로, 여덟 할은 모인 뒤에 고른다.
 const now = answers.filter((a) => a.week === week && a.thing !== care.id);
@@ -49,7 +58,7 @@ if (!read(`fresh/${week}.json`) && now.length >= things.length * ais.length * 0.
 }
 
 // 빌린 말이 이번에 받은 답에 글자 그대로 있는지 대조한다. 지난 주 말은 scripts/check.mjs 가 그 주의 답을 다시 받아 대조한다.
-const lines = [...picked, ...freshLines()];
+const lines = [...picked, ...asks, ...freshLines()];
 const seen = match(lines, answers);
 const gone = seen.flatMap((r) => r.gone);
 write('seen.json', merge(read('seen.json', []), seen, today(), lines));

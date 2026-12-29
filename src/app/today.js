@@ -14,8 +14,6 @@ const late = document.querySelector('#late');
 const kst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10), rest = resting(kst);
 // 「월요일마다」라고 적은 자리에도 쉰다고 적는다.
 if (rest) for (const el of document.querySelectorAll('[data-rest]')) el.textContent = el.dataset.rest;
-// 새 말이 온다고 적은 날이 지났는데도 그 화면이면 날짜를 거둔다.
-else for (const el of document.querySelectorAll('[data-next]')) if (kst > el.dataset.next) el.textContent = el.dataset.past;
 if (late && since(late.dataset.of) >= 9) {
   const next = nextCount(late.dataset.of);
   const why = rest ? '공모전 심사를 하는 동안에는 새로 세지 않습니다. 끝날 때까지'

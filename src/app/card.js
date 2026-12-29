@@ -133,10 +133,10 @@ function thingShape(x, img, l, bottom, size, edge = '', dx = 0) {
 
 const MIN = { top: 460, side: 170 };
 
-// letter : { title, from, when, strokes, text }, rows : [{ line, thing, ai }]
+// letter : { title, from, when, strokes, text, ask }, rows : [{ line, thing, ai }]
 export async function drawCard(letter, rows) {
   const W = 1080, L = MIN.side, BW = W - 2 * L;
-  await ready(letter.title + rows.map((r) => r.line.text).join('') + letter.text);
+  await ready(letter.title + rows.map((r) => r.line.text).join('') + letter.text + (letter.ask ?? ''));
   const c = document.createElement('canvas');
   let x = c.getContext('2d');
   const laid = rows.map((r, i) => {
@@ -151,7 +151,7 @@ export async function drawCard(letter, rows) {
   // 글씨를 아래까지 썼으면 그릇도 그만큼 깊어진다.
   const K = 690 / PAD.w, tall = letter.strokes.length ? inkHeight(letter.strokes) : 212, more = Math.round((tall - 212) * K);
   const top = MIN.top, bowl = (letter.when ? 560 : 510) + more;
-  const H = Math.round(top + laid.reduce((a, r) => a + r.h, 0) + bowl + 26 + 262);
+  const H = Math.round(top + laid.reduce((a, r) => a + r.h, 0) + bowl + 26 + 262 + (letter.ask ? 176 : 0));
   c.width = W;
   c.height = H;
   x = c.getContext('2d');
@@ -240,6 +240,18 @@ export async function drawCard(letter, rows) {
   x.fillRect(0, y - 10, W, H - y + 10);
   x.fillStyle = C['red-light'];
   x.fillRect(0, y - 26, W, 34);
+  // 하나 물었으면 흰 쪽지에 적어 대야에 붙인다.
+  if (letter.ask) {
+    box(x, 90, y + 32, W - 180, 142, 28, C.white);
+    x.fillStyle = C.ink;
+    let size = 48;
+    do type(x, 800, size--);
+    while (x.measureText(letter.ask).width > W - 260);
+    x.fillText(letter.ask, W / 2, y + 96);
+    type(x, 500, 28);
+    x.fillText('AI가 물건을 권하면서 되물은 말을 빌려 여쭙니다.', W / 2, y + 146);
+    y += 176;
+  }
   x.fillStyle = C.white;
   type(x, 700, 38);
   x.fillText(`냄비도 듣는 칭찬 ${location.host}${base.slice(0, -1)}`, W / 2, y + 68);
@@ -273,7 +285,7 @@ async function preview(text, tight = false, from = ['GenRank.com이 모은', 'AI
   return [c, x];
 }
 
-// scripts/og.py 가 부르는 것 둘 : 냄비 하나, 그리고 「가성비」 냄비 더미와 「아빠」 빈 그릇.
+// scripts/og.py 가 부르는 것 셋 : 냄비 하나, 되물은 물음표, 그리고 「가성비」 냄비 더미와 「아빠」 빈 그릇.
 export async function drawPreview({ lid, body, thingId, from }) {
   const [c, x] = await preview(lid + body, false, from ?? undefined);
   const L = 270, T = 372, BW = 660;
@@ -296,6 +308,32 @@ export async function drawPreview({ lid, body, thingId, from }) {
   }
   const middle = (T + 34 + 616) / 2;
   rows.forEach((s, i) => x.fillText(s, L + BW / 2 - 10, middle + size * 0.35 + (i - (rows.length - 1) / 2) * size * 1.24));
+  return c;
+}
+
+// 물음표 하나가 되물은 답 한 편이다. 모양은 세어 본 결과(pages/art.js 의 marks)와 같다.
+export async function drawAsked({ times, note }) {
+  const said = `${times}번 물었더니 ${times}번 되물었습니다`;
+  const [c, x] = await preview(said + note, true);
+  const COLS = 14, W = (1200 - SIDE * 2) / COLS, DY = Math.min(104, 312 / Math.ceil(times / COLS));
+  const k = Math.min(W, DY) / 10.4;
+  x.strokeStyle = C['red-dark'];
+  x.lineWidth = 1.9;
+  x.lineCap = x.lineJoin = 'round';
+  for (let i = 0; i < times; i++) {
+    x.save();
+    x.translate(SIDE + W * ((i % COLS) + 0.5), 196 + Math.floor(i / COLS) * DY);
+    x.scale(k, k);
+    x.stroke(new Path2D('M-2.2-2.3a2.2 2.2 0 1 1 3.2 2q-1 .5-1 1.7M0 4h.01'));
+    x.restore();
+  }
+  x.fillStyle = C.ink;
+  let size = 84;
+  do type(x, 800, size -= 2, 0.045); while (x.measureText(said).width > 1200 - SIDE * 2);
+  x.fillText(said, SIDE - 4, 572);
+  x.textAlign = 'right';
+  type(x, 700, 32, 0.02);
+  x.fillText(note, 1200 - SIDE, 66);
   return c;
 }
 

@@ -4,13 +4,13 @@ Copyright (c) 2026 미래ai개발자
 이 저장소에는 라이선스가 다른 것이 셋 들어 있다.
 
 1. 코드와 그림 : MIT (LICENSE)
-   src/, scripts/, test/, docs/, public/icons/, public/og/ 와 설정 파일,
+   api/, src/, scripts/, test/, docs/, public/icons/, public/og/, public/qr.svg 와 설정 파일,
    data/ais.json, data/days.json, data/people.json, data/rooms.json, data/sample.json.
    그림과 코드, 문서에 옮겨 적은 빌린 말은 아래 2번을 따른다.
    data/keeper.json 은 운영하는 사람의 이름과 메일이라 넣지 않는다. 가져다 쓸 때는 자기 것으로 바꾼다.
 
 2. AI의 답에서 온 말과 숫자 : MIT 가 아니다
-   data/lines.json, data/fresh/, data/praise.json, data/lend.json, data/weeks/, data/judged.json, data/seen.json,
+   data/lines.json, data/fresh/, data/asks.json, data/asks/, data/praise.json, data/lend.json, data/weeks/, data/judged.json, data/seen.json,
    data/things.json, data/areas.json, data/care.json, data/parents.json.
    GenRank.com(https://www.genrank.com)의 질문과 분야 이름, 그리고 GenRank.com이 모은 AI의 답에서 빌리거나 센 것이다.
    다시 쓰려면 GenRank.com 약관의 데이터 조항(https://www.genrank.com/terms#data-license)과

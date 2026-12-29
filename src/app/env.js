@@ -14,7 +14,7 @@ export const PEEK = 'naembi-peek';
 export const REPLY = 'naembi-reply';
 // 탭에 적어 둔 것이 깨졌거나 옛 판의 것이면 안 쓴다. 글은 글자, 글씨는 [[x, y], …] 의 모음이어야 한다.
 const isInk = (all) => Array.isArray(all) && all.every((s) => Array.isArray(s) && s.length && s.every((p) => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite)));
-export const sound = (d) => d !== null && typeof d === 'object' && ['to', 'call', 'from', 'when', 'text', 'by'].every((k) => (d[k] ?? '') === String(d[k] ?? '')) && isInk(d.strokes ?? []);
+export const sound = (d) => d !== null && typeof d === 'object' && ['to', 'call', 'from', 'when', 'text', 'by', 'ask'].every((k) => (d[k] ?? '') === String(d[k] ?? '')) && isInk(d.strokes ?? []);
 export function takeOnce(key) {
   try {
     const value = sessionStorage.getItem(key);
@@ -67,7 +67,7 @@ export function loadSite(again = false) {
       if (!res.ok) throw new Error(`말 창고가 ${res.status} 를 돌려줬다`);
       return res.json();
     })
-    .then((d) => ({ order: d.people.map((p) => p.id), people: byId(d.people), things: byId(d.things), ais: byId(d.ais), lines: byId(d.lines), week: d.week, live: since(d.week) < 7 ? d.week : '' }))
+    .then((d) => ({ order: d.people.map((p) => p.id), people: byId(d.people), things: byId(d.things), ais: byId(d.ais), lines: byId(d.lines), asks: byId(d.asks), week: d.week, live: since(d.week) < 7 ? d.week : '' }))
     .catch((e) => {
       asked = undefined;
       throw e;

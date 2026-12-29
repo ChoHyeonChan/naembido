@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { still } from '../api/still.js';
 
 const port = Number(process.argv.find((a) => /^\d+$/.test(a))) || 4173;
 const siteUrl = `http://localhost:${port}/`;
@@ -23,13 +24,19 @@ if (process.argv.includes('--watch')) {
   for (const dir of ['src', 'data', 'public']) fs.watch(new URL(`../${dir}`, import.meta.url), { recursive: true }, again);
 }
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   for (const h of headers) res.setHeader(h.key, h.value);
   let p;
   try {
     p = decodeURIComponent(new URL(req.url, siteUrl).pathname);
   } catch {
     res.writeHead(400).end();
+    return;
+  }
+  // 올린 곳에서는 Vercel 함수가 받는다. 키가 없으면 「답하지 않습니다」가 뜬다.
+  if (p === '/api/still/') {
+    const answer = await still(new Request(new URL(req.url, siteUrl), { method: req.method }));
+    res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(await answer.text());
     return;
   }
   const file = path.join(OUT, p.endsWith('/') ? `${p}index.html` : p);

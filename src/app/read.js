@@ -1,5 +1,6 @@
 // 추천서를 받아 보는 화면. 내용은 주소의 # 뒤에만 있다.
 import { PAD } from '../lib/ink.js';
+import { askFrom } from '../lib/asking.js';
 import { josa } from '../lib/josa.js';
 import { cautionOf, decodeLetter } from '../lib/letter.js';
 import { titleOf, toOf, whyOf } from '../lib/people.js';
@@ -10,7 +11,7 @@ import { keepsake } from './keepsake.js';
 import { drawInk, inkHeight, replay } from './pen.js';
 import { createStage } from './stage.js';
 
-const pots = $$('.pot');
+const pots = $$('#tower .pot');
 const stage = createStage($('#tower'), $('#lid'), pots);
 let stopInk = () => {}, onprint = () => {};
 addEventListener('beforeprint', () => onprint());
@@ -19,9 +20,10 @@ let now;
 
 function show(part) {
   for (const id of ['opening', 'empty', 'broken', 'offline']) $(`#${id}`).hidden = id !== part;
+  $('#openHead').hidden = part !== 'opening';
   const open = part === 'letter';
-  for (const id of ['tower', 'read-head', 'hand', 'keepBox']) $(`#${id}`).hidden = !open;
-  if (!open) $('#back').hidden = true;
+  for (const id of ['tower', 'read-head', 'hand', 'keepBox', 'three']) $(`#${id}`).hidden = !open;
+  if (!open) $('#back').hidden = $('#asked').hidden = true;
   // 추천서가 안 열린 화면에서는 「나도 추천서 쓰기」가 가장 큰 단추다.
   $('#mine').classList.toggle('send', part === 'empty' || part === 'broken');
 }
@@ -114,7 +116,7 @@ async function open() {
   if (mine !== opening) return;
   let letter;
   try {
-    letter = decodeLetter(hash, site.order);
+    letter = decodeLetter(hash, site.order, site.asks);
     // 새 주에 들어온 말이 이 화면의 창고에 없으면 창고를 다시 받아 본다.
     if (letter.lines.some((id) => !site.lines.has(id))) site = await loadSite(true);
   } catch {
@@ -140,7 +142,7 @@ async function open() {
   $('#why').textContent = whyOf(person, letter.call);
   $('#who').textContent = letter.from ? josa(letter.from, '이가') : '';
   $('#what').textContent = `${title}${letter.from ? '를 썼습니다.' : '가 왔습니다.'}`;
-  $('#hand').textContent = `맨 아랫줄은 ${letter.from ? josa(letter.from, '이가') : '보낸 분이'} 직접 썼습니다.`;
+  $('#hand').textContent = `${letter.from ? josa(letter.from, '이가') : '보낸 분이'} 직접 썼습니다.`;
   $('#forOut').textContent = `${toOf(person, letter.call)} 한 말입니다.`;
   $('#fromOut').textContent = `추천인 ${letter.from}`;
   $('#fromOut').hidden = !letter.from;
@@ -150,6 +152,11 @@ async function open() {
     p.hidden = !rows[i];
     if (rows[i]) p.innerHTML = potInner({ ...rows[i], first: i === 0 });
   });
+  // 보낸 분이 하나 물었으면, 답장 단추 바로 위에 그 질문을 놓는다.
+  const ask = site.asks.get(letter.ask);
+  $('#asked').hidden = !ask;
+  $('#askedText').textContent = ask?.text ?? '';
+  $('#askedFrom').textContent = ask ? `${letter.from ? josa(letter.from, '이가') : '보낸 분이'} 궁금해합니다. ${askFrom(site.things.get(ask.thing), site.ais.get(ask.ai))}` : '';
   // 답장할 사람이 정해져 있으면 답장이, 아니면 간직하기가 가장 큰 단추다.
   $('#back').hidden = sample || !person.reply.length;
   $('#keep').classList.toggle('send', $('#back').hidden);
@@ -157,7 +164,7 @@ async function open() {
   $('#backs').replaceChildren(...person.reply.map((id) => Object.assign(document.createElement('a'), {
     className: 'btn', href: replyAddress(site, letter, id), textContent: `${titleOf(site.people.get(id))} 쓰기`,
   })));
-  now = { by: CALLED.includes(letter.to) ? letter.call || person.name : '', letter: { title, whom: toOf(person, letter.call), from: letter.from, when: letter.when, text: letter.text, strokes: letter.strokes }, rows };
+  now = { by: CALLED.includes(letter.to) ? letter.call || person.name : '', letter: { title, whom: toOf(person, letter.call), from: letter.from, when: letter.when, text: letter.text, strokes: letter.strokes, ask: ask?.text }, rows };
   show('letter');
   fitBig();
   if (sample) {
@@ -196,7 +203,7 @@ $('#backs').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   // 새 탭으로 열면 그 탭은 이 글을 못 읽는다. 여기 남아서 다른 사람에게 쓸 때 나오지 않게 적지 않는다.
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  const { from, strokes, text } = now.letter;
+  const { from, strokes, text, ask } = now.letter;
   // 이 탭에 쓰다 만 다른 추천서가 있으면 답장이 그 자리를 쓴다. 지우기 전에 묻는다.
   if (unsent() && !confirm('이 탭에 쓰다 만 추천서가 있습니다. 답장을 시작하면 지워집니다. 답장을 쓸까요?')) {
     e.preventDefault();
@@ -205,7 +212,7 @@ $('#backs').addEventListener('click', (e) => {
   try {
     // 보낸 탭에서 그대로 열어 봤으면 보낸 글이 남아 있다. 답장은 빈 그릇에서 시작한다.
     sessionStorage.removeItem(DRAFT);
-    sessionStorage.setItem(REPLY, JSON.stringify({ to: new URL(a.href).pathname.match(/\/to\/([a-z]+)\//)?.[1], from, strokes, text, by: now.by }));
+    sessionStorage.setItem(REPLY, JSON.stringify({ to: new URL(a.href).pathname.match(/\/to\/([a-z]+)\//)?.[1], from, strokes, text, ask, by: now.by }));
   } catch {
     // 저장을 막아 둔 브라우저에서는 받은 줄 없이 빈 뚜껑으로 시작한다.
   }
@@ -221,7 +228,7 @@ $('#retry').addEventListener('click', open);
 // 이 화면에서는 # 뒤가 추천서다. 「본문으로 바로 가기」가 # 뒤를 바꾸면 추천서가 사라지니 자리만 옮긴다.
 $('.skip').addEventListener('click', (e) => {
   e.preventDefault();
-  const to = $('#tower').hidden ? $('.sheet:not([hidden])') : $('#tower');
+  const to = $('#tower:not([hidden]),#opening:not([hidden]),.sheet:not([hidden])');
   to.tabIndex = -1;
   to.focus();
 });

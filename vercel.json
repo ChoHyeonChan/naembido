@@ -5,6 +5,7 @@
   "installCommand": "",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "functions": { "api/still.js": { "includeFiles": "data/{ais.json,things.json,lines.json,fresh/*.json}", "maxDuration": 10 } },
   "headers": [
     {
       "source": "/(.*)",

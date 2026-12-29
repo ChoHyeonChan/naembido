@@ -27,7 +27,7 @@ export const whyOf = (p, call = '') => `냄비도 듣는 칭찬을 ${josa((call 
 export function saidOf(p) {
   if (!p.words.length) return '내 이야기는 없습니다.';
   const quoted = p.words.map((w) => `「${w}」`);
-  if (p.said) return `${quoted.map((q, i) => (i < quoted.length - 1 ? josa(q, '과와') : josa(q, '은는'))).join(' ')} ${p.said}번 나옵니다.`;
+  if (p.said) return `${quoted.map((q, i) => (i < quoted.length - 1 ? josa(q, '과와') : josa(q, '은는'))).join(' ')} ${p.said}번${p.said < 10 ? '뿐입니다' : ' 나옵니다'}.`;
   // 낱말이 둘이어도 다 0번일 때만 여기로 온다. 첫 화면에서 한 줄에 들게 하나만 적는다.
   return `${josa(quoted[0], '은는')} 없습니다.`;
 }

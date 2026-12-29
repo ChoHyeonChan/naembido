@@ -55,7 +55,7 @@ function answer() {
     make('a', { className: 'btn main', ...file, textContent: '휴대폰 달력에 넣기' }),
     make('a', { className: 'btn', target: '_blank', rel: 'noopener', href: googleCalendarUrl({ title, note, url, date: first.date }), textContent: '구글 캘린더에 넣기' }),
     make('a', { className: 'btn', href: url, textContent: `${letterName} 쓰러 가기` }),
-    make('p', { className: 'note', textContent: `휴대폰 달력에는 앞으로 다섯 해 날짜가 한 번에 들어갑니다. 그날 아침 9시에 알려 줍니다.${shared ? ` 이 휴대폰에서는 달력 파일을 서버에서 받아서, 고른 월과 일이 접속 기록에 남습니다. 누구의 생신인지는 남지 않고, 달력에도 「생일 추천서 쓰는 날」이라고만 적힙니다. 「${title}」이라고 적으려면 구글 캘린더에 넣어 주세요.` : ''}` }),
+    make('p', { className: 'note', textContent: `휴대폰 달력에는 앞으로 다섯 해 날짜가 한 번에 들어갑니다. 그날 아침 9시에 알려 줍니다.${shared ? ` 이 휴대폰에서는 달력에 「생일 추천서 쓰는 날」이라고만 적히고, 고른 월과 일이 접속 기록에 남습니다. 「${title}」이라고 적으려면 구글 캘린더에 넣어 주세요.` : ''}` }),
   );
 }
 for (const id of ['who', 'kind', 'month', 'date']) $(`#${id}`).addEventListener('change', answer);

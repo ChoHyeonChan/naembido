@@ -8,8 +8,6 @@ const lid = (move) => `<g ${move}><rect x="84" y="6" width="32" height="16" rx="
 const frame = (inner) => `<svg class="state-pot" viewBox="0 0 220 150" aria-hidden="true">${inner}</svg>`;
 
 export const statePot = {
-  // 뚜껑을 여는 중
-  opening: frame(`${ear(148, 70, 1)}${ear(52, 70, -1)}${pan}${lid('class="rattle"')}`),
   // 텅 빈 냄비
   empty: frame(`${ear(148, 70, 1)}${ear(52, 70, -1)}${pan}${lid('transform="rotate(-24 44 54)"')}`),
   // 오른쪽 손잡이가 잘려서 바닥에 떨어졌다
@@ -32,6 +30,19 @@ export function piles(words) {
   return `<figure class="piles"><svg width="0" height="0" aria-hidden="true"><symbol id="little-pot" viewBox="0 0 48 40">${LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</symbol></svg>
 ${words.map(([word, n]) => `<div>${n ? pile(n) : `<svg class="bare" viewBox="0 0 220 112" role="img" aria-label="빈 그릇">${BOWL}</svg>`}<p>${word} <b>${n}번</b></p></div>`).join('\n')}
 </figure>`;
+}
+
+// 되물은 답은 물음표, 그냥 답한 것은 점. wide 는 한 줄에 몇 개를 놓을지. 획 하나로 이어 그려 HTML 이 길어지지 않는다.
+const at = (n, wide, draw) => Array.from({ length: n }, (_, i) => draw((i % wide) * 10 + 5, Math.floor(i / wide) * 12 + 6)).join('');
+export function marks(all, asked, wide) {
+  const ask = at(asked, wide, (x, y) => `M${x - 2.2} ${y - 2.3}a2.2 2.2 0 1 1 3.2 2q-1 .5-1 1.7M${x} ${y + 4}h.01`);
+  const dots = at(all, wide, (x, y) => `M${x} ${y}h.01`).split(/(?=M)/).slice(asked).join('');
+  return `<svg class="marks" viewBox="0 0 ${wide * 10} ${Math.ceil(all / wide) * 12}" role="img" aria-label="답 ${all}편 가운데 ${asked}편이 되물었습니다"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#FCCBD6" stroke-width="4" d="${dots}"/><path stroke="#8F1F10" stroke-width="1.9" d="${ask}"/></g></svg>`;
+}
+// 문장 하나에 점 하나. 그대로 남은 것만 짙다.
+export function specks(all, kept, wide = Math.ceil(Math.sqrt(all * 1.6))) {
+  const dots = at(all, wide, (x, y) => `M${x} ${y}h.01`).split(/(?=M)/);
+  return `<svg viewBox="0 0 ${wide * 10} ${Math.ceil(all / wide) * 12}" role="img" aria-label="${all}개 가운데 ${kept}개"><g fill="none" stroke-width="7.6" stroke-linecap="round"><path stroke="#FCCBD6" d="${dots.slice(kept).join('')}"/><path stroke="#8F1F10" d="${dots.slice(0, kept).join('')}"/></g></svg>`;
 }
 
 // 사람마다 빈 그릇 하나. 추천서를 보낸 사람의 그릇에는 app/bowls.js 가 밥을 담는다.

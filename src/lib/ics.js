@@ -1,7 +1,7 @@
 // 휴대폰 달력에 넣는 파일(.ics). RFC 5545 형식.
 
 // 누구의 생신인지 모르는 공용 파일에 적어 두는 말
-export const NOTE = '이번에는 냄비 말고 사람 차례입니다. AI가 물건에게 한 말을 빌려 추천서를 쓸 수 있습니다.';
+export const NOTE = '오늘 추천서를 써서 보내 주세요. 마지막 한 줄만 쓰면 됩니다.';
 
 const esc = (t) => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
 const utf8 = new TextEncoder();

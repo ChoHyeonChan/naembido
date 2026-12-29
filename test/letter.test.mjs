@@ -48,7 +48,23 @@ test('바이트를 주소 글자로 바꿨다가 되돌리면 같다', () => {
 test('글자로 쓴 마지막 줄이 그대로 돌아온다', () => {
   const text = '새벽마다 차 긁어 준 거, 사실 다 알고 있었어요 ☺';
   const back = decodeLetter(`#${encodeLetter({ ...base, text }, ORDER)}`, ORDER);
-  assert.deepEqual(back, { ...base, strokes: [], text });
+  assert.deepEqual(back, { ...base, strokes: [], text, ask: '' });
+});
+
+test('물어본 것은 주소를 오가도 그대로 남고, 모르는 물음과 뒤에 붙어 온 글자는 물음으로 읽지 않는다', () => {
+  const asks = new Map([['6tqn', {}], ['XR4p', {}]]), ink = scribble(3);
+  const halted = ink.map(([first, ...more], i) => [i === 4 ? [...first, 2] : first, ...more]);
+  for (const last of [{ text: '네, 아빠' }, { strokes: ink }, { strokes: halted }]) {
+    const none = encodeLetter({ ...base, ...last }, ORDER), code = encodeLetter({ ...base, ...last, ask: '6tqn' }, ORDER);
+    assert.equal(decodeLetter(code, ORDER, asks).ask, '6tqn');
+    assert.equal(decodeLetter(code, ORDER, new Map([['XR4p', {}]])).ask, '', '모르는 물음');
+    assert.deepEqual({ ...decodeLetter(code, ORDER, asks), ask: '' }, decodeLetter(none, ORDER, asks), '물음 말고는 같은 추천서');
+    assert.ok(code.length <= none.length + 6, `${code.length - none.length}자가 늘었다`);
+    for (const tail of ['.', '&fbclid=IwAR1', 'ㅋㅋ', 'a', 'love', 'hello', '__']) {
+      assert.equal(decodeLetter(none + tail, ORDER, asks).ask, '', tail);
+      assert.equal(decodeLetter(code + tail, ORDER, asks).ask, '6tqn', tail);
+    }
+  }
 });
 
 test('손글씨가 획 순서대로 돌아온다', () => {

@@ -36,10 +36,10 @@ function row(ctx, l, { does, pic = true, note = '' }) {
 const pick = (ctx, p, l, text, more = '') => `<a class="lend" href="${ctx.base}to/${p.id}/?with=${l.id}"${more}>${esc(text)}</a>`;
 
 // 한 사람에게 건넬 수 있는 말
-export const wordsFor = (ctx, lines, p) => `<ul class="words">${lines.map((l) => row(ctx, l, { does: pick(ctx, p, l, '첫 냄비에 담기') })).join('')}</ul>`;
+export const wordsFor = (ctx, lines, p) => `<ul class="words">${lines.map((l) => row(ctx, l, { does: pick(ctx, p, l, '이 말로 시작하기') })).join('')}</ul>`;
 
-// 새로 들은 말이라는 표시. 받는 사람을 아직 안 정한 말이면 그렇다고 적는다.
-const newNote = (ctx, l) => (ctx.isFresh(l) ? `<p class="by">${l.week === ctx.week ? weekWord(ctx.now, l.week) : `${dayName(l.week)} 주`}에 새로 들은 말입니다.${l.to.length ? '' : ' 기계가 골라 와서, 누구에게 어울릴지는 읽고 정해 주세요.'}</p>` : '');
+// 새로 들은 말이라는 표시. 받는 사람을 아직 안 정한 말이면 골라 달라고 한다.
+const newNote = (ctx, l) => (ctx.isFresh(l) ? `<p class="by">${l.week === ctx.week ? weekWord(ctx.now, l.week) : `${dayName(l.week)} 주`}에 새로 들은 말입니다.${l.to.length ? '' : ' 어울리는 분을 골라 보세요.'}</p>` : '');
 
 // 한 물건이 들은 말. 건넬 수 있는 사람을 다 적는다.
 export const wordsOf = (ctx, lines) => `<ul class="words plainly">${lines.map((l) => row(ctx, l, {
@@ -48,21 +48,11 @@ export const wordsOf = (ctx, lines) => `<ul class="words plainly">${lines.map((l
   does: `<span>건넬 사람</span><span class="folk">${(l.to.length ? ctx.shown.filter((p) => l.to.includes(p.id)) : ctx.shown.slice(0, 5)).map((p) => pick(ctx, p, l, p.name, ` aria-label="이 말로 ${esc(titleOf(p))} 쓰기"`)).join('')}</span>`,
 })).join('')}</ul>`;
 
-// 새로 들은 말. 지금 고른 사람의 첫 냄비에 담는다. 다른 사람에게 어울리는 말이면 그 사람 추천서에 담는다.
-export const wordsNew = (ctx, lines, p) => `<ul class="words">${lines.map((l) => {
+// 새로 들은 말은 작은 냄비에 하나씩. 지금 고른 사람의 첫 냄비에 담는다. 다른 사람에게 어울리는 말이면 그 사람 추천서에 담는다.
+export const wordsNew = (ctx, lines, p) => `<ul class="heard">${lines.map((l, i) => {
   const who = l.to.length && !l.to.includes(p.id) ? ctx.person(l.to[0]) : p;
-  return row(ctx, l, { does: who === p ? pick(ctx, p, l, '첫 냄비에 담기') : pick(ctx, who, l, `${titleOf(who)}에 담기`, ` data-for="${who.id}"`) });
+  return `<li><article class="pot ${['green', 'gold', 'steel'][i % 3]}">${potInner({ line: l, thing: ctx.thing(l.thing), ai: ctx.ai(l.ai), base: ctx.base, live: ctx.live })}</article>${who === p ? pick(ctx, p, l, '이 말로 시작하기') : pick(ctx, who, l, `${titleOf(who)} 쓰기`, ` data-for="${who.id}"`)}</li>`;
 }).join('')}</ul>`;
-
-// 사람마다 첫 줄 하나. 앞사람이 쓴 말은 다시 안 쓴다.
-export function openings(ctx, people) {
-  const used = new Set();
-  return `<ul class="words">${people.map((p) => {
-    const l = p.first.map(ctx.line).find((x) => !used.has(x.id)) ?? ctx.line(p.first[0]);
-    used.add(l.id);
-    return row(ctx, l, { does: `<a class="lend" href="${ctx.base}to/${p.id}/">${esc(titleOf(p))} 쓰기</a>` });
-  }).join('')}</ul>`;
-}
 
 // 날짜 쪽에 붙이는 한 사람의 첫 세 줄
 export const trio = (ctx, p) => `<h3>${esc(titleOf(p))}</h3><ul class="quotes">${p.first.map(ctx.line).map((l) => `<li><img src="${ctx.base}art/${l.thing}.svg" alt="" width="56" height="56" loading="lazy"><div>${esc(l.text)} <small>${from(ctx, l)}. ${original(ctx, l)}</small></div></li>`).join('')}</ul>

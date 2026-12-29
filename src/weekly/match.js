@@ -39,3 +39,11 @@ export function merge(old, rows, day, lines) {
   for (const r of rows) book.set(place(r), { ...r, day });
   return [...book.values()].sort((a, b) => (place(a) < place(b) ? -1 : 1));
 }
+
+// 빌린 말이 지금 답에도 그대로 있는지. 같은 AI 의 답에서만 찾는다.
+// → { 말 이름 : 'same' 그대로 있다 | 'gone' 이번에는 안 한 말이다 | 'silent' 그 AI 가 이번에는 답하지 않았다 }
+export function stillIn(lines, answers) {
+  const said = new Map();
+  for (const a of answers) said.set(a.ai, new Set([...(said.get(a.ai) ?? []), ...sentences(a.text).map(unstar)]));
+  return Object.fromEntries(lines.map((l) => [l.id, !said.has(l.ai) ? 'silent' : said.get(l.ai).has(l.text) ? 'same' : 'gone']));
+}

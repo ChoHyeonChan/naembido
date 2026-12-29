@@ -1,0 +1,423 @@
+{
+ "week": "2026-12-27",
+ "ai": "naver-tab",
+ "answers": 42,
+ "rows": [
+  {
+   "thing": "iron-pot",
+   "text": "주로 어떤 요리를 하실 때 사용하실 예정인가요?",
+   "seals": [
+    "098c46bd",
+    "74362d3b",
+    "88d747c1"
+   ]
+  },
+  {
+   "thing": "plant",
+   "text": "식물을 놓아두신 곳의 햇빛이 얼마나 들어오나요?",
+   "seals": [
+    "944fe5ac",
+    "ba8fc5d8",
+    "930eb135",
+    "ad13e588"
+   ]
+  },
+  {
+   "thing": "camp-stove",
+   "text": "생각하시는 가격대가 있으신가요?",
+   "seals": [
+    "b73e74c4",
+    "e13e2b45",
+    "bea7dee6",
+    "ebaed05e",
+    "c8c6cc9c"
+   ]
+  },
+  {
+   "thing": "multitool",
+   "text": "생각하시는 가격대가 있으신가요?",
+   "seals": [
+    "b333d70a",
+    "35fea834",
+    "5091a8f4",
+    "691b7318",
+    "40b5d257",
+    "6f40da18",
+    "1ad1f82a"
+   ]
+  },
+  {
+   "thing": "mattress",
+   "text": "평소 잠잘 때 어떤 점이 가장 불편하신가요?",
+   "seals": [
+    "a89bd43c",
+    "3bdae57b",
+    "4b328ef3"
+   ]
+  },
+  {
+   "thing": "suv",
+   "text": "주로 어떤 용도(출퇴근, 패밀리카, 레저)로 타실 예정인가요?",
+   "seals": [
+    "796b1b4a",
+    "0c9559b6",
+    "e0d8f222"
+   ]
+  },
+  {
+   "thing": "family-dinner",
+   "text": "어느 지역에서 찾으시나요?",
+   "seals": []
+  },
+  {
+   "thing": "dog-toy",
+   "text": "강아지의 견종이나 나이를 알려주시겠어요?",
+   "seals": [
+    "d8d0a535",
+    "62501ddb",
+    "6aee1bd8"
+   ]
+  },
+  {
+   "thing": "cat-food",
+   "text": "고양이가 특별히 좋아하는 맛이나 피해야 할 성분이 있나요?",
+   "seals": [
+    "aa2048f4",
+    "a9b50b5d"
+   ]
+  },
+  {
+   "thing": "duvet",
+   "text": "주로 어떤 용도로 사용하실 이불인가요?",
+   "seals": [
+    "d3709364"
+   ]
+  },
+  {
+   "thing": "kimchi-fridge",
+   "text": "생각하시는 예산 범위가 있으신가요?",
+   "seals": [
+    "f834983d",
+    "3ccf5807",
+    "d36c2f5b",
+    "fe22cc4a",
+    "591f5edc",
+    "b04302d1"
+   ]
+  },
+  {
+   "thing": "laptop",
+   "text": "주로 어떤 용도(필기, 영상 편집, 코딩)로 사용하실 예정인가요?",
+   "seals": [
+    "645edd65",
+    "64444f95",
+    "bbcaee52",
+    "4193a3aa",
+    "d5e24cd3",
+    "81a243d2",
+    "815c4bb5",
+    "bf95b6ff",
+    "6422579f",
+    "1eaef86e"
+   ]
+  },
+  {
+   "thing": "date-dinner",
+   "text": "어느 지역에서 찾으시나요?",
+   "seals": []
+  },
+  {
+   "thing": "jang",
+   "text": "선물용으로 찾으시나요, 아니면 직접 드실 용도인가요?",
+   "seals": [
+    "3bf44db7",
+    "ff0c4682"
+   ]
+  },
+  {
+   "thing": "hiking-boots",
+   "text": "주로 어떤 산행을 하시나요?",
+   "seals": [
+    "8e6bbc97",
+    "f1383e27",
+    "bb9e565d",
+    "1125ecf6"
+   ]
+  },
+  {
+   "thing": "running-shoes",
+   "text": "평소에 어느 정도 거리나 강도로 달리시나요?",
+   "seals": [
+    "7e39e0b2",
+    "4aea7218",
+    "4bf75f77",
+    "a8979480"
+   ]
+  },
+  {
+   "thing": "motion-bed",
+   "text": "주로 어떤 용도(휴식, 수면 질 개선, 마사지 기능 포함)로 사용하실 예정인가요?",
+   "seals": [
+    "22993d54",
+    "032bac26",
+    "8c110574",
+    "cfbfa7bb",
+    "cb660ca5"
+   ]
+  },
+  {
+   "thing": "tissue",
+   "text": "평소 피부가 민감하신 편인가요, 아니면 건성이나 지성 같은 특정 타입이신가요?",
+   "seals": [
+    "756c0281",
+    "728811e5",
+    "7bf36dfe",
+    "920eb488",
+    "1078c476",
+    "94d35d04",
+    "35645245",
+    "bd2b8c7e"
+   ]
+  },
+  {
+   "thing": "banchan",
+   "text": "어느 지역에서 배달 서비스를 찾으시나요?",
+   "seals": []
+  },
+  {
+   "thing": "thermal-wear",
+   "text": "주로 어떤 상황에서 입으실 예정인가요?",
+   "seals": [
+    "cfcedd8f"
+   ]
+  },
+  {
+   "thing": "pillow",
+   "text": "평소에 선호하시는 베개 높이가 있으신가요?",
+   "seals": [
+    "c8e00ab7",
+    "616b7cef",
+    "a66ae628",
+    "84d30345"
+   ]
+  },
+  {
+   "thing": "bakery-cafe",
+   "text": "어느 지역에서 찾으시나요?",
+   "seals": []
+  },
+  {
+   "thing": "board-game",
+   "text": "함께 플레이하시는 아이의 나이가 어떻게 되나요?",
+   "seals": [
+    "1faf1519",
+    "3da0cd9e",
+    "084a9796",
+    "ecb769a7",
+    "067093aa",
+    "dce6c1db",
+    "31f93e42",
+    "a590237c"
+   ]
+  },
+  {
+   "thing": "barley-tea",
+   "text": "선물용으로 찾으시나요, 아니면 직접 드실 제품인가요?",
+   "seals": []
+  },
+  {
+   "thing": "power-bank",
+   "text": "주로 어떤 기기를 충전하실 예정인가요?",
+   "seals": [
+    "ca3b2163",
+    "1a87ed06",
+    "b34c16e2",
+    "45e01a7e",
+    "2d4fdf0d",
+    "c7bce647",
+    "5a52f75a"
+   ]
+  },
+  {
+   "thing": "seongbuk-cafe",
+   "text": "누구와 함께 가시나요?",
+   "seals": [
+    "107ce008",
+    "df4001e0",
+    "0d4cae34",
+    "aa5a8c6b",
+    "2cb45b3e",
+    "8fadf73a"
+   ]
+  },
+  {
+   "thing": "dishwasher",
+   "text": "생각하시는 예산 범위가 있으신가요?",
+   "seals": [
+    "25e9c00b",
+    "33efea35",
+    "9f795ad6",
+    "44c7d597",
+    "c0e79956"
+   ]
+  },
+  {
+   "thing": "plant-grower",
+   "text": "주로 어떤 식물을 키우고 싶으신가요?",
+   "seals": [
+    "2d6fb28c",
+    "a9d9a39b",
+    "2097f82c",
+    "c3d2f884",
+    "760dee4f",
+    "7e00d592"
+   ]
+  },
+  {
+   "thing": "hard-drive",
+   "text": "주로 어떤 용도(단순 백업, 영상 편집, 게임 설치)로 사용하실 예정인가요?",
+   "seals": [
+    "0adac4d4",
+    "16ff5f36",
+    "dfe7e1ea",
+    "42b848ec",
+    "0b175964"
+   ]
+  },
+  {
+   "thing": "whisky",
+   "text": "선물 받으실 분이 어떤 분인지(관계, 연령대) 알려주시겠어요?",
+   "seals": [
+    "adb3979d",
+    "31ad55d3",
+    "dfa14126",
+    "fac0e5c1",
+    "7db4746e"
+   ]
+  },
+  {
+   "thing": "music-school",
+   "text": "어느 지역에서 찾으시나요?",
+   "seals": [
+    "ab3425c8",
+    "672f62ac",
+    "edd9e9af",
+    "b3c3dcef",
+    "00cbd988",
+    "01c8a113",
+    "4360bbd9",
+    "3f9aeb70"
+   ]
+  },
+  {
+   "thing": "e-bike",
+   "text": "주로 어떤 용도(출퇴근, 배달, 레저)로 타실 예정인가요?",
+   "seals": [
+    "8f8fba66",
+    "a99eec2b",
+    "6d734906",
+    "59d53903",
+    "cd1781ef",
+    "3a82e3ee",
+    "67aa1fba"
+   ]
+  },
+  {
+   "thing": "vacuum",
+   "text": "주로 어떤 환경(원룸, 아파트, 반려동물 가구)에서 사용하실 예정인가요?",
+   "seals": [
+    "027c12d2",
+    "47ef9f1c"
+   ]
+  },
+  {
+   "thing": "tire",
+   "text": "주로 어떤 용도(시내 출퇴근, 고속도로 장거리, 오프로드)로 타시나요?",
+   "seals": [
+    "52c9aa82",
+    "72f236da"
+   ]
+  },
+  {
+   "thing": "sparkling-water",
+   "text": "평소에 어떤 맛을 선호하시나요?",
+   "seals": [
+    "201fbce6",
+    "c7d1b617",
+    "bc5df94c",
+    "2c682de1",
+    "0a109a07"
+   ]
+  },
+  {
+   "thing": "soda",
+   "text": "추천해 드린 음료 제품들의 최근 구매 후기를 찾아드릴까요?",
+   "seals": [
+    "b487bad9",
+    "9f2e3d20",
+    "b34ccd30",
+    "75068725",
+    "e3a6ab80",
+    "0e80a524"
+   ]
+  },
+  {
+   "thing": "tent",
+   "text": "주로 몇 분이서 사용하실 예정인가요?",
+   "seals": [
+    "fe1ef26c",
+    "f142cc60",
+    "89deac2f",
+    "1dd464b0",
+    "1ec58185"
+   ]
+  },
+  {
+   "thing": "guitar",
+   "text": "기타를 처음 시작하시는 분의 성별과 연령대를 알려주시겠어요?",
+   "seals": []
+  },
+  {
+   "thing": "wine",
+   "text": "평소에 선호하시는 와인 스타일이 있으신가요?",
+   "seals": [
+    "0f8bebf5",
+    "927b632a",
+    "92e52bea",
+    "5cce3ee2",
+    "a3fa200a"
+   ]
+  },
+  {
+   "thing": "hybrid-sedan",
+   "text": "주로 어떤 용도(출퇴근, 장거리 여행, 패밀리카)로 타실 예정인가요?",
+   "seals": [
+    "bc3992f6",
+    "300df25e",
+    "5ac35b23"
+   ]
+  },
+  {
+   "thing": "perfume",
+   "text": "평소 어떤 분위기의 향을 선호하시나요?",
+   "seals": [
+    "7a2c291a",
+    "5f05b5b5",
+    "c4f7bd50",
+    "a9a0f836",
+    "d7d6edae",
+    "90ffadb8"
+   ]
+  },
+  {
+   "thing": "candle",
+   "text": "주로 어떤 공간에서 사용하실 예정인가요?",
+   "seals": [
+    "095955ae",
+    "dbfbf81a",
+    "aae34458",
+    "c7c0c995"
+   ]
+  }
+ ]
+}

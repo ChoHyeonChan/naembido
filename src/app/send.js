@@ -8,7 +8,7 @@ import { keepsake, sends } from './keepsake.js';
 import * as sent from './sent.js';
 
 const SAVE = `그림으로 ${sends ? '보내기' : '저장'}`;
-const TOO_LONG = `글씨가 길어서 주소에 다 담지 못했습니다. 조금 짧게 다시 쓰거나 ${josa(`「${SAVE}」`, '을를')} 눌러 주세요.`;
+const TOO_LONG = `글씨가 길어서 보낼 수 없습니다. 조금 짧게 쓰거나 ${josa(`「${SAVE}」`, '을를')} 눌러 주세요.`;
 const touch = matchMedia('(pointer: coarse)').matches;
 const now = () => {
   const d = new Date();
@@ -50,7 +50,7 @@ export function setupSend({ letter, title, whom, ready, written, wipe, draftKey 
     showLog();
     const left = $$('#pick a').filter((a) => !a.hasAttribute('data-sent')).slice(0, 3);
     $('#sent').hidden = false;
-    $('#sentSaid').textContent = `${title()}${copied ? ' 주소를 복사했습니다. 카톡이나 문자에 붙여 넣어 보내 주세요.' : '를 보냈습니다.'}${left.length ? '\n다음은 누구 차례인가요?' : ''}`;
+    $('#sentSaid').textContent = `${title()}${copied ? ' 주소를 복사했습니다. 카톡이나 문자에 붙여 넣어 보내 주세요.' : '를 보냈습니다.'}`;
     $('#next').replaceChildren(...left.map((a) => Object.assign(document.createElement('a'), { className: 'btn', href: `${base}to/${a.dataset.to}/`, textContent: a.textContent })));
     $('#sent').scrollIntoView({ block: 'nearest' });
   }
@@ -69,7 +69,7 @@ export function setupSend({ letter, title, whom, ready, written, wipe, draftKey 
       try {
         // 누가 보냈는지 모르는 주소는 누르기 겁난다. 이름을 적었으면 이름부터 말한다.
         const from = letter.from.trim();
-        await navigator.share({ title: title(), text: `${from ? `${josa(from, '이가')} ${title()}를 썼습니다.` : `${title()}입니다.`} 마지막 줄은 직접 썼습니다.`, url });
+        await navigator.share({ title: title(), text: from ? `${josa(from, '이가')} ${title()}를 썼습니다.` : `${title()}입니다.`, url });
         finish(false);
         return;
       } catch (err) {
@@ -115,7 +115,7 @@ export function setupSend({ letter, title, whom, ready, written, wipe, draftKey 
     try {
       const site = await loadSite();
       const how = await keepsake(
-        { title: title(), whom: whom(), from: letter.from.trim().slice(0, LIMIT.from), when: letter.when.trim(), text: (letter.text ?? '').trim(), strokes: letter.text === null ? tidy(letter.strokes) : [] },
+        { title: title(), whom: whom(), from: letter.from.trim().slice(0, LIMIT.from), when: letter.when.trim(), ask: site.asks.get(letter.ask)?.text, text: (letter.text ?? '').trim(), strokes: letter.text === null ? tidy(letter.strokes) : [] },
         letter.lines.map((id) => given(site, id)),
       );
       if (how === 'sent') finish(false);

@@ -3,10 +3,10 @@
 //   node scripts/check.mjs --from 답.json  받아 둔 답으로 대조한다
 // 결과는 data/seen.json 에 남는다. 답 원문은 남기지 않고, 어떤 답이었는지 알 수 있게 지문(sha256 앞 12자리)만 적는다.
 import { answersOf } from './api.mjs';
-import { freshLines, fromFile, known, picked, read, things, today, write } from './store.mjs';
+import { asks, freshLines, fromFile, known, picked, read, things, today, write } from './store.mjs';
 import { match, merge, verdict } from '../src/weekly/match.js';
 
-const lines = [...picked, ...freshLines()];
+const lines = [...picked, ...asks, ...freshLines()];
 const questionOf = new Map(things.map((t) => [t.id, t.question]));
 const from = process.argv.indexOf('--from');
 let raw = [];

@@ -45,8 +45,8 @@ const pictureOf = (ctx, pot) => `<img src="${ctx.base}art/${ctx.line(pot).thing}
 // 날짜가 정해진 날들. 가까운 날부터 적고, 지나간 날은 화면이 감춘다(app/today.js).
 export const comingDays = (ctx) => ctx.days.filter((d) => d.kind === 'fixed').flatMap((d) => nextDates(ctx, d).map((x) => ({ ...x, id: d.id, pot: x.pot ?? d.pot }))).sort((a, b) => (a.date < b.date ? -1 : 1));
 // show : 처음에 몇 날까지 보일지. 나머지는 지나간 날이 빠지면 그 자리에 나온다.
-export const dayRows = (ctx, days, show = days.length) => days.map((d, i) => `<li data-day="${d.date}"${i < show ? '' : ' hidden'}>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${dayIn(days[0].date.slice(0, 4), d.date)} ${d.name}</b></a><p>${weekday(d.date)}입니다. ${d.call}</p></li>`).join('');
-export const birthRow = (ctx) => `<li>${pictureOf(ctx, BIRTH_POT)}<a href="${ctx.base}when/birthday/"><b>생신과 생일</b></a><p>음력 생신이 양력으로 며칠인지 찾아 드립니다.</p></li>`;
+export const dayRows = (ctx, days, show = days.length) => days.map((d, i) => `<li data-day="${d.date}"${i < show ? '' : ' hidden'}>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${dayIn(days[0].date.slice(0, 4), d.date)} ${weekday(d.date)}<br>${d.name}</b></a></li>`).join('');
+export const birthRow = (ctx) => `<li>${pictureOf(ctx, BIRTH_POT)}<a href="${ctx.base}when/birthday/"><b>생신과 생일<br>음력도 찾아 드립니다</b></a></li>`;
 
 const calendarLinks = (ctx, day, { name, date }) => `<a class="btn main" href="${ctx.base}cal/day-${date}.ics">휴대폰 달력에 넣기</a><a class="btn" target="_blank" rel="noopener" href="${esc(googleCalendarUrl({ title: `${name}, 추천서 쓰는 날`, ...noteOf(ctx, day), date }))}">구글 캘린더에 넣기</a>`;
 
@@ -57,11 +57,11 @@ export function dayList(ctx) {
   const dated = comingDays(ctx), free = ctx.days.filter((d) => d.kind === 'any');
   const body = sheet(ctx, {
     head: `<h1>언제 건네면 좋을까요?</h1>
-<p class="lead">추천서는 아무 날에나 써도 됩니다. 날을 잡아 두고 싶으면 아래에서 고르세요. 가까운 날부터 적었습니다.</p>
+<p class="lead">추천서는 아무 날에나 써도 됩니다. 날을 잡아 두려면 아래에서 고르세요.</p>
 <p><a class="go" href="${ctx.base}when/birthday/">음력 생신이 며칠인지 보기</a></p>`,
     hero: heroPot(ctx, ctx.line('TfNz'), 'steel'),
     rest: `<ul class="days">${dayRows(ctx, dated)}
-${free.map((d) => `<li>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${d.name}</b></a><p>${d.call}</p></li>`).join('')}</ul>`,
+${free.map((d) => `<li>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${d.name}</b></a></li>`).join('')}</ul>`,
   });
   return shell(ctx, {
     path: 'when/', title: `언제 건넬까, 생신과 설날과 어버이날 : ${BRAND}`, og: 'when', body,
@@ -96,7 +96,7 @@ export function birthdayPage(ctx) {
   const options = (n, unit) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}${unit}</option>`).join('');
   const body = sheet(ctx, {
     head: `<h1>음력 생신, 양력으로 며칠일까요?</h1>
-<p class="lead">음력 생신은 해마다 양력 날짜가 바뀝니다. 월과 일을 고르면 앞으로 세 해의 날짜가 나오고, 그대로 달력에 넣을 수 있습니다. 계산은 이 화면 안에서 합니다.</p>
+<p class="lead">월과 일을 고르면 앞으로 세 해의 양력 날짜가 나옵니다. 바로 달력에 넣을 수 있습니다.</p>
 <div class="box" id="birthday">
 <div class="field"><label for="who">누구에게 건네나요?</label><select id="who">${ctx.shown.map((p) => `<option value="${p.id}"${p.id === 'mom' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></div>
 <div class="three">

@@ -9,6 +9,8 @@ export const list = (dir) => fs.readdirSync(at(`${dir}/`)).filter((f) => f.endsW
 export const things = read('things.json');
 export const ais = read('ais.json');
 export const picked = read('lines.json');
+// AI 가 되물은 말 가운데 사람에게 그대로 물어도 되는 것
+export const asks = read('asks.json');
 // 물건이 아니라 부모님을 두고 물은 질문 하나. 따로 센다.
 export const care = read('care.json');
 export const freshLines = () => list('fresh').flatMap((f) => read(`fresh/${f}`));

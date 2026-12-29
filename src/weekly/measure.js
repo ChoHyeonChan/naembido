@@ -1,4 +1,5 @@
 // GenRank 답 묶음에서 이 사이트가 쓰는 숫자만 센다. 답 원문은 세고 나서 버린다.
+import { asksOf } from './ask.js';
 import { sentences } from './praise.js';
 
 // 답 전체에서 몇 번 나왔는지 세는 말. 사람에게 흔히 하는 말이 물건에게도 쓰이는지 보려고 골랐다.
@@ -47,7 +48,7 @@ export function measure(answers, judge) {
     const names = (a.names ?? []).map(tight).filter((n) => [...n].length >= 2);
     const named = good.filter((s) => names.some((n) => tight(s).includes(n))).length;
     const thing = (w.things[a.thing] ??= { sentences: 0, praise: 0, by: {}, ...zero(OF_THING) });
-    const ai = (w.ais[a.ai] ??= { model: a.model, answers: 0, sentences: 0, praise: 0, ...zero(OF_AI), 사랑받: 0 });
+    const ai = (w.ais[a.ai] ??= { model: a.model, answers: 0, sentences: 0, praise: 0, ...zero(OF_AI), 사랑받: 0, asks: 0 });
     w.answers += 1;
     ai.answers += 1;
     w.named += named;
@@ -63,6 +64,8 @@ export function measure(answers, judge) {
     const loved = hits(a.text, LOVED);
     if (loved) w.loved[a.thing] = (w.loved[a.thing] ?? 0) + loved;
     ai.사랑받 += loved;
+    // 우리에게 되물은 답
+    ai.asks += asksOf(a.text).length > 0;
     // 「감사」가 어느 물건을 권한 답에 나왔는지만 적는다. 문장은 남기지 않는다.
     for (let n = hits(a.text, WORDS.감사); n > 0; n--) w.thanks.push({ thing: a.thing, ai: a.ai });
   }
