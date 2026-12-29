@@ -5,6 +5,9 @@ import { josa } from './josa.js';
 // 「매트리스를 물었더니 네이버 AI 탭이 되물은 말입니다.」
 export const askFrom = (thing, ai) => `${josa(thing.name, '을를')} 물었더니 ${josa(ai.name, '이가')} 되물은 말입니다.`;
 
+// 쪽지 위에 적는 말. AI 가 되묻는다는 말 다음에 온다. 「아빠에게도 하나 물어볼까요?」
+export const askTitle = (whom) => `${whom}도 하나 물어볼까요?`;
+
 export const askInner = ({ ask, thing, ai, live }) => `<p class="slip">${esc(ask.text)}</p>
 <p class="note">${esc(askFrom(thing, ai))} <a href="${genrank.answer(thing.question, ai)}" target="_blank" rel="noopener" title="${esc(thing.ask)}">${linkName(ask.week, live)}</a></p>`;
 

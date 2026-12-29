@@ -10,7 +10,7 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 
 ```sh
 npm run dev      # http://localhost:4173 (Node 22.9 이상, 설치할 패키지 없음, 키 없이도 열림)
-npm test         # 테스트 93개
+npm test         # 테스트 94개
 ```
 
 ## GenRank API를 부르는 곳
@@ -45,7 +45,7 @@ npm test         # 테스트 93개
 
 | 세어 본 결과 | 한 주 만에 달라진 칭찬 | 방마다 들은 칭찬 | 추천서 끝에 붙는 질문 |
 |---|---|---|---|
-| ![네이버 AI 탭에 42번 물었더니 42번 다 되물었다는 화면. 되물은 답마다 물음표를 하나씩 그렸다](docs/found.png) | ![같은 질문인데 한 주 만에 칭찬이 베이커리 카페는 26번에서 44번으로 늘고 청소기는 59번에서 37번으로 줄었다는 화면](docs/weekly.png) | ![우리 집에서 칭찬을 가장 자주 듣는 곳은 홈바라는 화면](docs/room.png) | ![보내기 전에 아빠에게 물어볼 말을 고르는 쪽지](docs/send.png) |
+| ![네이버 AI 탭에 물건 42가지를 물었더니 42번 다 되물었다는 화면. 되물은 답마다 물음표를 하나씩 그렸다](docs/found.png) | ![같은 질문인데 한 주 만에 칭찬이 베이커리 카페는 26번에서 44번으로 늘고 청소기는 59번에서 37번으로 줄었다는 화면](docs/weekly.png) | ![우리 집에서 칭찬을 가장 자주 듣는 곳은 홈바라는 화면](docs/room.png) | ![보내기 전에 아빠에게 물어볼 말을 고르는 쪽지](docs/send.png) |
 
 같은 답 251편에서 「아빠」와 「고맙다」는 한 번도 안 나왔다. 부모님을 모시고 갈 식당을 물은 답 6편에는 칭찬이 37문장 있는데, 부모님을 칭찬한 문장은 없었다.
 
@@ -60,7 +60,7 @@ npm test         # 테스트 93개
 | [`/room/kitchen/`](https://naembido.vercel.app/room/kitchen/) | 분야를 묶은 방 8 | 부엌이 AI에게 들은 칭찬, 100문장에 33번 |
 | [`/when/new-year/`](https://naembido.vercel.app/when/new-year/) | 건넬 날 8 | 새해와 설날 추천서, 할머니와 할아버지께 건넬 말 |
 | [`/when/birthday/`](https://naembido.vercel.app/when/birthday/) | 1 | 음력 생신 양력 변환, 2027년부터 세 해 |
-| [`/found/`](https://naembido.vercel.app/found/) | 1 | 네이버 AI 탭에 42번 물었더니 42번 다 되물었습니다 |
+| [`/found/`](https://naembido.vercel.app/found/) | 1 | 네이버 AI 탭에 물건 42가지를 물었더니 42번 다 되물었습니다 |
 
 공유할 때 뜨는 그림(`og:image`)도 주소마다 따로 그렸다. 83장이고 `/how/`와 `/privacy/`만 같은 그림을 쓴다. 태그는 [`shell.js`](src/pages/shell.js)가 넣고, [`site.test.mjs`](test/site.test.mjs)가 84개 모두 제목과 설명이 겹치지 않는지 본다. 받은 HTML에서 바로 확인할 수 있다.
 

@@ -2,7 +2,7 @@
 import { aiName, dayName, esc, fullDay, genrank, keep, linkName, num } from '../lib/html.js';
 import { andOf, josa } from '../lib/josa.js';
 import { bowls, piles, statePot } from './art.js';
-import { allAsked, askedArt, askedHead, askedLine, askedPart } from './asked.js';
+import { askedArt, askedHead, askedLine, askedPart, mostAsked } from './asked.js';
 import { asks, counted, heroPot, share, sheet, shelf } from './parts.js';
 import { BRAND, shell } from './shell.js';
 import { weeklyPart } from './weekly.js';
@@ -101,14 +101,15 @@ export function foundPage(ctx) {
   const w = ctx.latest, best = bestOf(ctx, w);
   const now = ctx.things.filter((t) => w.things[t.id]), old = ctx.things.filter((t) => ctx.count(t.id).week !== w.week);
   const loved = Object.keys(w.loved), lovers = ctx.ais.filter((a) => w.ais[a.id].사랑받);
-  // 맨 위에는 되물은 이야기를 둔다. 하나라도 그냥 답한 주에는 그 말이 거짓이라, 「최고」와 「가성비」가 다시 맨 위로 온다.
-  const a = allAsked(ctx), bestTitle = 'AI에게 가장 좋은 것을 물어도 「최고」보다 「가성비」가 많습니다';
+  // 맨 위에는 되물은 이야기를 둔다. 열에 하나 넘게 그냥 답한 주에는 「최고」와 「가성비」가 다시 맨 위로 온다.
+  const a = mostAsked(ctx), bestTitle = 'AI에게 가장 좋은 것을 물어도 「최고」보다 「가성비」가 많습니다';
+  const [bed, cafe] = ['mattress', 'seongbuk-cafe'].map((id) => a?.rows.find((r) => r.thing === id)?.text);
   const bestPiles = best && piles([['「최고」', best.최고], ['「가성비」', best.가성비]]);
   const body = keep(sheet(ctx, {
     head: `<h1>${a ? askedHead(a) : best ? `${bestTitle}.` : oneLine(w)}</h1>`,
     hero: a ? askedArt(ctx, a) : bestPiles
       || (w.folks.dad ? heroPot(ctx, ctx.line('Ix72')) : piles([['「가성비」', w.words.가성비], ['「아빠」', 0]])),
-    rest: `${a ? `<p class="lead">매트리스를 물어도 카페를 물어도, 답을 마치며 「누구와 함께 가시나요?」처럼 되물었습니다. ${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 AI ${ctx.ais.length}곳에 똑같이 물은 답을 ${mine(ctx)}. 「예산을 알려 주세요」처럼 물음표가 없는 부탁은 뺐습니다.</p>
+    rest: `${a ? `<p class="lead">${bed && cafe ? `매트리스를 물어도 카페를 물어도, 답을 마치며 「${esc(cafe)}」처럼 되물었습니다. ` : ''}${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 AI ${ctx.ais.length}곳에 똑같이 물은 답을 ${mine(ctx)}. 「예산을 알려 주세요」처럼 물음표가 없는 부탁은 뺐습니다.</p>
 <p>${share(`${askedLine(a)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>
 
 ${askedPart(ctx, a)}` : best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
@@ -137,7 +138,7 @@ ${fold('누구 말을 많이 빌렸나', ownersPart(ctx, w))}</div>`,
   }));
   return shell(ctx, {
     path: 'found/', title: `${a ? askedLine(a).slice(0, -1) : `「가성비」 ${w.words.가성비}번, 「아빠」 ${w.folks.dad}번. AI의 추천 답 ${w.answers}편을 세어 보니`} : ${BRAND}`, og: 'found', script: 'bowls', body,
-    description: `${a?.pairs ? `한 주 뒤에 똑같이 물었더니 질문 ${a.pairs}개 가운데 ${a.asks}개가 글자까지 같았고, 칭찬은 ${a.praise}문장 가운데 ${a.kept}문장만 남았습니다. ` : best ? `${bestLine(best)} ` : ''}GenRank.com이 모은 추천 답 ${w.answers}편에서 「아빠」와 「고맙다」도 세어 봤습니다.`,
+    description: `${a?.stay ? `한 주 전에 되물은 말 ${a.pairs}개 가운데 ${a.asks}개는 글자까지 그대로이고, 칭찬은 ${a.praise}문장 가운데 ${a.kept}문장만 남았습니다. ` : best ? `${bestLine(best)} ` : ''}GenRank.com이 모은 추천 답 ${w.answers}편에서 「아빠」와 「고맙다」도 세어 봤습니다.`,
   });
 }
 

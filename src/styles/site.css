@@ -21,10 +21,10 @@ input,textarea,canvas{caret-color:var(--red)}
 .strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;padding:10px 16px;background:var(--ink);color:var(--white);font-size:15px;font-weight:700;line-height:1.45;text-align:center;letter-spacing:-.02em}
 .strip :is(button,a){min-height:44px;padding:0 18px;border-radius:22px;background:var(--gold);color:var(--ink);font-weight:700}
 .strip a{display:grid;place-items:center;flex:none;text-decoration:none}
-#replyNote p{min-width:0}
+:is(#replyNote,#askNote) p{min-width:0}
 /* 휴대폰에서는 단추를 글 옆에 두어 제목이 덜 밀리게 한다. 더 좁으면 단추가 잘리니 아래 줄로 내린다 */
 @media (min-width:340px) and (max-width:599px){
-  #replyNote{flex-wrap:nowrap;text-align:left}
+  :is(#replyNote,#askNote){flex-wrap:nowrap;text-align:left}
 }
 .strip :focus-visible{outline-color:var(--white)}
 @media (max-width:379px){.strip{letter-spacing:-.04em;padding-inline:12px}}
@@ -81,6 +81,10 @@ input::placeholder{color:#6B5B60;opacity:1;font-weight:500}
 /* 하나 물어보기 : 대야에 붙인 쪽지 */
 .slip{background:var(--white);color:var(--ink);border-radius:3px;transform:rotate(-1.2deg);margin:4px 4px 0;padding:18px 16px;font-family:var(--serif);font-weight:800;font-size:23px;line-height:1.36;letter-spacing:-.05em;text-align:center;text-wrap:balance}
 .asking .label{font-size:19px;font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
+.asking .why{line-height:1.5;margin-bottom:4px;text-wrap:pretty}
+.asking .why a{text-underline-offset:4px;text-decoration-thickness:1px}
+/* 덩어리로 묶으면 링크의 밑줄이 끊긴다 */
+.asking .why .ib{display:inline;white-space:nowrap}
 .asking .note{margin-top:16px}
 .write .asking{margin-bottom:28px}
 .asking.none .label{margin-bottom:0}
@@ -228,8 +232,10 @@ input::placeholder{color:#6B5B60;opacity:1;font-weight:500}
 .store h2 a{text-decoration-thickness:2px;text-underline-offset:6px}
 .store h2 small{font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 /* 다음에 갈 곳 */
+/* 되물은 답을 센 것. 물음표 하나가 답 한 편이다 */
+.count .marks{max-width:440px;margin-bottom:18px}
+.count .marks path:first-child{stroke:var(--glove)}
 .ways{display:grid;gap:26px 40px;margin-top:22px}
-.ways .marks{height:58px;width:auto;max-width:100%}
 .ways .shelf{display:flex;height:58px;width:fit-content;border-bottom:7px solid var(--white)}
 .ways .shelf img{width:54px;height:54px}
 .ways a{display:inline-flex;align-items:center;min-height:44px;font-size:20px;letter-spacing:-.045em;line-height:1.35;text-underline-offset:6px;text-decoration-thickness:2px}
@@ -405,6 +411,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .store .words,.store .days{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
   /* 셋이면 세 칸. 두 칸에 놓으면 한 자리가 빈다 */
   .store .days[data-show],.store .words:has(>li:nth-child(3):last-child),.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}
+  .ways:has(>li:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+  .count{display:grid;grid-template-columns:440px minmax(0,1fr);gap:64px;align-items:center}
+  .count .marks{margin:0}
   .store .days li{align-content:start}
   .heard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-inline:0;padding-inline:0;overflow:visible}
   .heard li{width:auto;padding-inline:34px}

@@ -11,10 +11,10 @@ import { esc, fullDay } from '../src/lib/html.js';
 import { hasFinal } from '../src/lib/josa.js';
 import { LIMIT, decodeLetter } from '../src/lib/letter.js';
 import { comingLunar } from '../src/lib/lunar.js';
-import { saidOf } from '../src/lib/people.js';
+import { saidOf, sinceOf } from '../src/lib/people.js';
 import { nextCount } from '../src/lib/rest.js';
 import { foundPage } from '../src/pages/about.js';
-import { allAsked } from '../src/pages/asked.js';
+import { askedLine, mostAsked } from '../src/pages/asked.js';
 import { writePage } from '../src/pages/letter.js';
 import { original } from '../src/pages/parts.js';
 import { thingPage } from '../src/pages/things.js';
@@ -218,22 +218,42 @@ test('일요일에 잰 답은 다음 날인 월요일에 다시 세고, 심사 �
   assert.deepEqual(['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'].map(nextCount), ['2027-01-04', '2027-01-11', '2027-01-25', '2027-01-25']);
 });
 
-// 세어 본 결과의 첫 문장은 하나라도 빠지면 거짓이 된다.
-test('물을 때마다 되물었다는 말은 답마다 되물은 주에만 적고, 수와 그림은 모아 둔 답과 같다', () => {
-  const a = allAsked(ctx), html = pages.get('found/'), text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  assert.ok(a, '지금 실린 주는 답마다 되물었다');
-  assert.equal(a.answers, Object.values(ctx.latest.things).filter((t) => a.ai in t.by).length, '모아 둔 답의 수');
-  assert.equal(ctx.latest.ais[a.ai].asks, a.answers, '센 수');
-  assert.ok(text.includes(`${a.name}에 ${a.answers}번 물었더니 ${a.answers}번 다 되물었습니다.`));
-  assert.ok(text.includes(`지난 칭찬 ${a.praise}문장 가운데 그대로 ${a.kept}문장`) && text.includes(`지난 질문 ${a.pairs}개 가운데 그대로 ${a.asks}개`), '견준 수');
+// 월요일마다 새 주가 저절로 올라간다. 실린 답이 몇 번 되물었든 센 대로 적었는지만 본다.
+test('되물은 수와 그림은 모아 둔 답과 같다', () => {
+  const { asked: book } = ctx, a = mostAsked(ctx), back = book.rows.filter((r) => r.text).length;
+  const html = pages.get('found/'), text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.equal(book.answers, Object.values(ctx.latest.things).filter((t) => book.ai in t.by).length, '모아 둔 답의 수');
+  assert.equal(ctx.latest.ais[book.ai].asks, back, '센 수');
+  // 빌려 쓰는 물음 열 개는 그 주의 답에 글자까지 그대로 있는 말이다.
+  for (const q of ctx.asks.filter((x) => x.week === book.week)) assert.equal(book.rows.find((r) => r.thing === q.thing).text, q.text, q.id);
+  if (!a) return;
+  assert.ok(text.includes(askedLine(a)), askedLine(a));
+  assert.equal(text.includes(`지난 칭찬 ${a.praise}문장 가운데 그대로 ${a.kept}문장`) && text.includes(`지난 질문 ${a.pairs}개 가운데 그대로 ${a.asks}개`), a.stay, '견준 수');
   for (const r of a.rows) assert.ok(html.includes(`<li>${esc(r.text)}<small>`), r.thing);
   for (const q of ctx.asks) assert.ok(html.includes(`/sub/to/${q.to[0]}/?ask=${q.id}"`), q.id);
-  // 빌려 쓰는 물음 열 개는 그 주의 답에 글자까지 그대로 있는 말이다.
-  for (const q of ctx.asks.filter((x) => x.week === a.week)) assert.equal(a.rows.find((r) => r.thing === q.thing).text, q.text, q.id);
-  const once = { ...ctx, asked: { ...ctx.asked, rows: ctx.asked.rows.map((r, i) => (i ? r : { ...r, text: '' })) } };
-  assert.equal(allAsked(once), null);
-  assert.ok(!/다 되물었습니다|그대로 \d+개/.test(foundPage(once)), '한 번 그냥 답한 주에도 다 되물었다고 한다');
-  assert.ok(!/다 되물었습니다|번 되물었습니다/.test(writePage(once, ctx.person('dad'), true)), '첫 화면');
+});
+
+test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 센 대로 적고, 많이 빠진 주에는 그 말을 내린다', () => {
+  const all = ctx.things.length, few = Math.ceil(all / 10) + 1;
+  // 앞에서부터 quiet 번은 되묻지 않고 그냥 답한 주. lost 는 답이 안 온 물건의 수
+  const week = (quiet, { lost = 0, ...more } = {}) => ({ ...ctx, asked: {
+    week: '2027-01-03', before: '2026-12-27', ai: 'naver-tab', answers: all - lost, pairs: all, asks: all - 3, praise: 180, kept: 2,
+    rows: ctx.things.slice(lost).map((t, i) => ({ thing: t.id, text: i < quiet ? '' : '누구와 함께 가시나요?', seals: [] })), ...more } });
+  const screens = (c) => [foundPage(c), writePage(c, ctx.person('dad'), true), writePage(c, ctx.person('mom'), false)].map((h) => h.replace(/<style>.*?<\/style>|<script.*?<\/script>/gs, '').replace(/<[^>]*>/g, ''));
+  for (const text of screens(week(0))) assert.ok(text.includes(`네이버 AI 탭에 물건 ${all}가지를 물었더니 ${all}번 다 되물었습니다`), '다 되물은 주');
+  for (const text of screens(week(1))) {
+    assert.ok(text.includes(`물건 ${all}가지를 물었더니 ${all - 1}번 되물었습니다`), '한 번 빠진 주');
+    assert.ok(!text.includes('다 되물었습니다'), '한 번 빠졌는데 다 되물었다고 한다');
+  }
+  assert.ok(!screens(week(1))[0].includes('「」'), '되묻지 않은 답을 빈칸으로 싣는다');
+  // 답이 하나 안 온 주에는 물은 수라고 하지 않는다.
+  for (const text of screens(week(0, { lost: 1 }))) assert.ok(text.includes(`네이버 AI 탭은 물건 ${all - 1}가지에 답하며 ${all - 1}번 다 되물었습니다`), '답이 덜 온 주');
+  assert.equal(mostAsked(week(few)), null);
+  for (const text of screens(week(few))) assert.ok(!/번 (다 )?되물었습니다|그대로 \d+개/.test(text), '열에 하나 넘게 빠진 주');
+  // 질문이 절반도 안 남은 주에는 「질문은 남았습니다」를 적지 않는다.
+  const stays = /질문은 남았습니다|되물은 말 \d+개 가운데/;
+  assert.ok(screens(week(0)).slice(0, 2).every((text) => stays.test(text)), '질문이 남은 주');
+  for (const text of screens(week(0, { asks: all / 2 }))) assert.ok(!stays.test(text), '질문도 바뀐 주');
 });
 
 test('답이 덜 온 까닭을 밝힌다', () => {
@@ -314,7 +334,9 @@ test('올라가는 파일 어디에도 API 열쇠가 없다', (t) => {
 
 test('화면의 글자가 글꼴 조각에 다 들어 있다', () => {
   const fonts = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8'));
-  const text = new Set([...pages.values()].join('').replace(/<script.*?<\/script>/gs, '') + fs.readFileSync(path.join(out, 'data/site.json'), 'utf8'));
+  // AI 가 되물은 말은 월요일마다 저절로 바뀐다. 드문 글자가 와도 기기의 글꼴이 대신 그리니, 그 말 때문에 새 주를 막지 않는다.
+  const ours = ctx.asked.rows.reduce((html, r) => (r.text ? html.replaceAll(esc(r.text), '') : html), [...pages.values()].join(''));
+  const text = new Set(ours.replace(/<script.*?<\/script>/gs, '') + fs.readFileSync(path.join(out, 'data/site.json'), 'utf8'));
   // Naembi Serif 에는 낫표가 없다. 그 글자만 Naembi Sans 가 대신 그린다.
   for (const [weight, borrowed] of [[500, ''], [700, ''], [800, '「」']]) {
     const have = fonts.filter((f) => f.weight === weight).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
@@ -372,6 +394,8 @@ test('이미 보낸 주소가 열리도록 사람의 차례가 그대로다', ()
 test('사람을 부르는 말이 답에 나오면 문장도 바뀐다', () => {
   const dad = ctx.person('dad'), wife = ctx.person('wife');
   assert.equal(saidOf({ ...dad, said: 0 }), '「아빠」는 없습니다.');
+  // 첫 화면에서는 뒤의 말까지 한 문장으로 이어진다.
+  assert.deepEqual([0, 3, 30].map((said) => sinceOf({ ...dad, said })), ['「아빠」는 없어서,', '「아빠」와 「아버지」는 3번뿐이라서,', '「아빠」와 「아버지」는 30번 나오는데,']);
   assert.equal(saidOf({ ...dad, said: 3 }), '「아빠」와 「아버지」는 3번뿐입니다.');
   assert.equal(saidOf({ ...dad, said: 30 }), '「아빠」와 「아버지」는 30번 나옵니다.');
   assert.equal(saidOf({ ...wife, said: 0 }), '「아내」는 없습니다.');
@@ -405,7 +429,8 @@ test('세어 본 결과의 냄비 더미와 빈 그릇은 센 수와 같고, 사
     const things = { ...w.things, ...Object.fromEntries(best.map((t) => [t.id, { ...w.things[t.id], ...more }])) };
     return { ...ctx, asked: null, latest: { ...w, ...all, things } };
   };
-  assert.ok(/「최고」보다 「가성비」가 많습니다<\/h2>\s*<figure class="piles">/.test(pages.get('found/').replace(/<\/?span[^>]*>/g, '')), '되물은 이야기가 맨 위인 주에는 아래로 내려온다');
+  const sum = (word) => best.reduce((n, t) => n + w.things[t.id][word], 0);
+  if (mostAsked(ctx) && sum('가성비') > sum('최고')) assert.ok(/「최고」보다 「가성비」가 많습니다<\/h2>\s*<figure class="piles">/.test(pages.get('found/').replace(/<\/?span[^>]*>/g, '')), '되물은 이야기가 맨 위인 주에는 아래로 내려온다');
 
   // 「가성비」가 더 많은 주 : 냄비 하나가 한 번이다
   const more = foundPage(week({ 최고: 1, 가성비: 11 }));
@@ -416,8 +441,8 @@ test('세어 본 결과의 냄비 더미와 빈 그릇은 센 수와 같고, 사
   const [odd] = best, mixed = week({ 최고: 1, 가성비: 11 });
   mixed.latest.things[odd.id] = { ...mixed.latest.things[odd.id], 최고: 5, 가성비: 5 };
   assert.ok(!foundPage(mixed).includes(`${best.length}개 모두`));
-  // 「최고」가 더 많은 주 : 그 말을 안 한다
-  const less = foundPage(week({ 최고: 9, 가성비: 2 }));
+  // 「최고」가 더 많고 「아빠」는 없는 주 : 그 말을 안 한다
+  const less = foundPage(week({ 최고: 9, 가성비: 2 }, { folks: { ...w.folks, dad: 0 } }));
   assert.ok(!less.includes('보다 '.concat('「가성비」')) && !h1(less).includes('가장 좋은 것'), h1(less));
   assert.deepEqual(pilesOf(less).map(([word]) => word), ['가성비', '아빠']);
 

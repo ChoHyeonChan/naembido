@@ -5,7 +5,7 @@ import { EAR, EAR_IN, artOf } from '../lib/tower.js';
 import { base } from './env.js';
 import { brushOf, drawStroke, inkHeight, smooth } from './pen.js';
 
-const C = Object.fromEntries(['glove', 'gold', 'gold-dark', 'gold-light', 'steel', 'steel-dark', 'steel-light', 'green', 'green-dark', 'green-light', 'red', 'red-dark', 'red-light', 'ink', 'white']
+const C = Object.fromEntries(['glove', 'glove-light', 'gold', 'gold-dark', 'gold-light', 'steel', 'steel-dark', 'steel-light', 'green', 'green-dark', 'green-light', 'red', 'red-dark', 'red-light', 'ink', 'white']
   .map((n) => [n, getComputedStyle(document.documentElement).getPropertyValue(`--${n}`).trim()]));
 
 const picture = (id) => new Promise((done, fail) => {
@@ -311,20 +311,20 @@ export async function drawPreview({ lid, body, thingId, from }) {
   return c;
 }
 
-// 물음표 하나가 되물은 답 한 편이다. 모양은 세어 본 결과(pages/art.js 의 marks)와 같다.
-export async function drawAsked({ times, note }) {
-  const said = `${times}번 물었더니 ${times}번 되물었습니다`;
+// 물음표 하나가 되물은 답 한 편이고, 그냥 답한 것은 점이다. 모양은 세어 본 결과(pages/art.js 의 marks)와 같다.
+export async function drawAsked({ all, times, said, note }) {
   const [c, x] = await preview(said + note, true);
-  const COLS = 14, W = (1200 - SIDE * 2) / COLS, DY = Math.min(104, 312 / Math.ceil(times / COLS));
+  const COLS = 14, W = (1200 - SIDE * 2) / COLS, DY = Math.min(104, 312 / Math.ceil(all / COLS));
   const k = Math.min(W, DY) / 10.4;
-  x.strokeStyle = C['red-dark'];
-  x.lineWidth = 1.9;
   x.lineCap = x.lineJoin = 'round';
-  for (let i = 0; i < times; i++) {
+  for (let i = 0; i < all; i++) {
+    const asked = i < times;
+    x.strokeStyle = C[asked ? 'red-dark' : 'glove-light'];
+    x.lineWidth = asked ? 1.9 : 4;
     x.save();
     x.translate(SIDE + W * ((i % COLS) + 0.5), 196 + Math.floor(i / COLS) * DY);
     x.scale(k, k);
-    x.stroke(new Path2D('M-2.2-2.3a2.2 2.2 0 1 1 3.2 2q-1 .5-1 1.7M0 4h.01'));
+    x.stroke(new Path2D(asked ? 'M-2.2-2.3a2.2 2.2 0 1 1 3.2 2q-1 .5-1 1.7M0 4h.01' : 'M0 0h.01'));
     x.restore();
   }
   x.fillStyle = C.ink;

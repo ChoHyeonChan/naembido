@@ -21,13 +21,13 @@ export function askBook(week, answers, isPraise) {
 }
 
 // 두 주를 견준다. 양쪽 다 답이 있는 물건만 본다.
-// → { pairs 견준 물건, asks 글자까지 같은 물음, praise 앞 주의 칭찬 문장, kept 그 가운데 다음 주에도 글자까지 같은 문장 }
+// → { pairs 앞 주에 되물은 물건, asks 글자까지 같은 물음, praise 앞 주의 칭찬 문장, kept 그 가운데 다음 주에도 글자까지 같은 문장 }
 export function compareAsks(before, after) {
   const old = new Map(before.rows.map((r) => [r.thing, r]));
   const both = after.rows.filter((r) => old.has(r.thing));
   const was = (r) => old.get(r.thing);
   return {
-    pairs: both.length,
+    pairs: both.filter((r) => was(r).text).length,
     asks: both.filter((r) => r.text && r.text === was(r).text).length,
     praise: both.reduce((n, r) => n + was(r).seals.length, 0),
     kept: both.reduce((n, r) => n + was(r).seals.filter((s) => r.seals.includes(s)).length, 0),

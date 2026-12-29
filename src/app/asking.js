@@ -1,5 +1,5 @@
 // 추천서 끝에 덧붙이는 물음 하나. 다른 것으로 바꾸거나 뺄 수 있다.
-import { askInner, nextAsk } from '../lib/asking.js';
+import { askInner, askTitle, nextAsk } from '../lib/asking.js';
 import { toOf } from '../lib/people.js';
 import { $, loadSite, toast } from './env.js';
 
@@ -8,7 +8,7 @@ export function setupAsk(letter, person, changed) {
   const box = $('#askBox'), next = $('#askNext'), off = $('#askOff');
   function show(site) {
     const ask = site.asks.get(letter.ask);
-    $('#askWhom').textContent = `${toOf(person(), letter.call.trim())} 하나 물어볼까요?`;
+    $('#askWhom').textContent = askTitle(toOf(person(), letter.call.trim()));
     if (ask) $('#askText').innerHTML = askInner({ ask, thing: site.things.get(ask.thing), ai: site.ais.get(ask.ai), live: site.live });
     $('#askText').hidden = off.hidden = !ask;
     next.textContent = ask ? '다른 질문' : '질문 넣기';

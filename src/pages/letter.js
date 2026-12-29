@@ -1,10 +1,10 @@
 // 추천서를 쓰는 쪽(/ 와 /to/…/). 받는 쪽은 read.js 에 있다.
-import { askInner } from '../lib/asking.js';
+import { askInner, askTitle } from '../lib/asking.js';
 import { POT, besideOf, praisedOf } from '../lib/head.js';
 import { dayName, esc, genrank, keep, weekWord } from '../lib/html.js';
 import { andOf, josa } from '../lib/josa.js';
 import { LIMIT } from '../lib/letter.js';
-import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, titleOf, toOf } from '../lib/people.js';
+import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
 import { NOW_FIRST } from '../lib/now.js';
 import { suits } from '../lib/swap.js';
 import { SEATS, lidSize, potInner } from '../lib/tower.js';
@@ -12,8 +12,7 @@ import { birthRow, comingDays, dayRows } from './days.js';
 import { wordsFor, wordsNew } from './parts.js';
 import { ends, inside } from './rooms.js';
 import { BRAND, SAY, brand, shell } from './shell.js';
-import { allAsked, askedLine } from './asked.js';
-import { marks } from './art.js';
+import { askedCard, askedHead, mostAsked } from './asked.js';
 
 export const lid = (inner, id = 'lid') => `<div class="lid" id="${id}"><div class="knob"></div><div class="dome">${inner}</div><div class="lip"></div></div>`;
 
@@ -28,21 +27,21 @@ function freshStore(ctx, person, lines) {
 ${wordsNew(ctx, lines.slice(0, 8), person)}</div>`;
 }
 
-// 첫 화면 아래. 다음에 쓸 날, 새로 들은 말, 더 볼 곳을 셋씩만 둔다.
+// 첫 화면 아래. 세어서 알게 된 것 하나, 다음에 쓸 날, 새로 들은 말, 더 볼 곳.
 function homeStore(ctx, person) {
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week);
   const { most, least } = ends(inside(ctx));
   const kitchen = ctx.rooms.find((r) => r.id === 'kitchen');
   const other = most.includes(kitchen) ? least[0] : kitchen;
-  const w = ctx.latest, a = allAsked(ctx), q = ctx.asks[0], art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
-  return `<h2>다음에 쓸 날</h2>
+  const w = ctx.latest, a = mostAsked(ctx), art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
+  return `${a ? askedCard(ctx, a) : ''}<h2>다음에 쓸 날</h2>
 <p class="lead">휴대폰 달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <a class="nb" href="${ctx.base}when/">다른 날 보기</a></p>
 <ul class="days" data-show="2">${dayRows(ctx, comingDays(ctx).slice(0, 5), 2)}${birthRow(ctx)}</ul>
 ${freshStore(ctx, person, fresh)}
 <h2>더 둘러보기</h2>
 <ul class="ways">
-<li>${a ? `${marks(a.answers, a.answers, 14)}<a href="${ctx.base}found/">${a.answers}번 물었더니 ${a.answers}번 되물었습니다</a><span>${ctx.ai(q.ai).name}에 ${esc(josa(ctx.thing(q.thing).name, '을를'))} 물으면 「${esc(q.text)}」가 돌아옵니다.</span>` : `<span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span>`}</li>
-<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
+${a ? '' : `<li><span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span></li>
+`}<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${josa(andOf(most.map((r) => r.name)), '은는')} 100문장에 ${most[0].rate}번, ${josa(other.name, '은는')} ${other.rate}번입니다.</span></li>
 <li><span class="shelf">${['iron-pot', 'plant', 'e-bike'].map(art).join('')}</span><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>무쇠냄비가 ${ctx.count('iron-pot').praise}번, 화분이 ${ctx.count('plant').praise}번입니다.</span></li>
 </ul>
 <p><a class="go" href="#last">한 줄 쓰러 가기</a></p>`;
@@ -59,11 +58,12 @@ export function writePage(ctx, person, home) {
   const rest = pool.filter((l) => !front.includes(l));
   const fresh = ctx.fresh.filter((l) => l.week === ctx.week && suits(l, person));
   const names = lines.map((l) => ctx.thing(l.thing).name);
-  const thanks = ctx.latest.words.고맙다, all = allAsked(ctx);
+  const thanks = ctx.latest.words.고맙다, all = mostAsked(ctx);
   // 며칠 남았는지는 화면이 센다(app/today.js). 자바스크립트가 없으면 날짜만 보인다.
   const soon = comingDays(ctx).slice(0, 4);
   // 답장하러 왔을 때만 보이는 띠와 받은 줄(app/write.js 의 showGot). 답장은 사람마다 따로 있는 쪽으로만 가서 첫 화면에는 싣지 않는다.
   const note = home ? '' : `<div class="strip" id="replyNote" hidden><p><span id="replyWhom">답장을</span> 쓰는 중입니다. <span class="nb">세 줄은 이미 담겨 있습니다.</span></p><a href="#last">한 줄 쓰기</a></div>
+<div class="strip" id="askNote" hidden><p>고른 질문을 <span class="nb">추천서 끝에 붙였습니다.</span></p><a href="#askBox">질문 보기</a></div>
 `;
   const got = home ? '' : `<div class="got" id="got" hidden>
 <div class="pad play" id="gotPad"><canvas id="gotInk" role="img" aria-label="받은 손글씨"></canvas></div>
@@ -76,7 +76,7 @@ export function writePage(ctx, person, home) {
 <header class="top">
 <div class="bar">${brand(ctx.base, SAY)}<a class="season" id="season" href="${ctx.base}when/${soon[0].id}/" data-days="${esc(JSON.stringify(soon.map((d) => [d.date, brief(d.name), d.id])))}">${dayName(soon[0].date)} ${brief(soon[0].name)}</a></div>
 <h1><span class="setup">AI가 ${weekWord(pot.when, pot.week, '에')} <span class="nb">${praisedOf(ctx.thing(POT))},</span><br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
-<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a>이 모은 답 ${ctx.latest.answers}편에 <span id="said">${keep(saidOf(person))}</span> <span class="lent">그래서 물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
+<p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a><span class="held">이 모은</span> 답 ${ctx.latest.answers}편에 <span id="said">${keep(sinceOf(person))}</span> <span class="lent">물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
 <p class="start"><a class="go" href="#last">한 줄 쓰기</a><a class="nb" href="${ctx.sample}">완성된 추천서 보기</a></p>
 <nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
 ${home ? `<figure class="qr"><img src="${ctx.base}qr.svg" alt="naembido.vercel.app 을 휴대폰으로 여는 QR 코드" width="112" height="112" loading="lazy"><figcaption>손가락으로 쓰려면<br>휴대폰으로 여세요.</figcaption></figure>
@@ -106,9 +106,9 @@ ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="$
 <section class="basin" aria-label="보내기">
 <div class="basin-in">
 <div>
-<div class="asking" id="askBox" data-ask="${person.ask}"><p class="label" id="askWhom">${toOf(person)} 하나 물어볼까요?</p>
+<div class="asking" id="askBox" data-ask="${person.ask}"><p class="why">${all ? `<a href="${ctx.base}found/">${askedHead(all)}</a>` : 'AI는 물건을 권하면서 우리에게 되묻기도 합니다.'}</p>
+<p class="label" id="askWhom">${askTitle(toOf(person))}</p>
 <div id="askText">${askInner({ ask, thing: ctx.thing(ask.thing), ai: ctx.ai(ask.ai), live: ctx.live })}</div>
-${all ? `<p class="note"><a href="${ctx.base}found/">${askedLine(all).replace(/\.$/, '')}</a></p>` : ''}
 <div class="more"><button class="btn" type="button" id="askNext">다른 질문</button><button class="btn" type="button" id="askOff">안 물어보기</button></div></div>
 <div class="field"><label for="when">언제, 어떤 일이었나요? <small>비워 두어도 됩니다</small></label><input id="when" type="text" maxlength="${LIMIT.when}" autocomplete="off" placeholder="예 : ${person.once}"></div>
 <div class="pair">

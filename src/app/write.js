@@ -1,9 +1,10 @@
 // 추천서를 쓰는 화면 : 받는 사람, 세 줄, 마지막 줄. 보내는 일은 send.js 가 한다.
+import { askTitle } from '../lib/asking.js';
 import { besideOf, praisedOf } from '../lib/head.js';
 import { keep as unbroken } from '../lib/html.js';
 import { PAD, tidy } from '../lib/ink.js';
 import { josa } from '../lib/josa.js';
-import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, titleOf, toOf } from '../lib/people.js';
+import { askOf, birthOf, hintOf, punchSize, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
 import { nextLine, suits } from '../lib/swap.js';
 import { SEATS, artOf, lidSize, potInner } from '../lib/tower.js';
 import { $, $$, DRAFT, REPLY, base, fitBig, given, loadSite, sound, still, takeOnce, toast } from './env.js';
@@ -47,7 +48,7 @@ function showTitle() {
   name.textContent = title();
   name.className = lidSize(title()).trim();
   $('#padTo').textContent = `${whom()} 할 말입니다.`;
-  $('#askWhom').textContent = `${whom()} 하나 물어볼까요?`;
+  $('#askWhom').textContent = askTitle(whom());
 }
 
 // 냄비에 담긴 세 줄이 지금도 GenRank.com 에 있는지 서버에 물어 흰 그릇 맨 위에 적는다.
@@ -91,7 +92,7 @@ function choose(site, id, lines) {
   letter.lines.forEach((l) => heard.add(l));
   $('#punch').textContent = askOf(person);
   $('#punch').className = `punch${punchSize(person)}`;
-  $('#said').innerHTML = unbroken(saidOf(person));
+  $('#said').innerHTML = unbroken(sinceOf(person));
   $('#whom').textContent = toOf(person);
   showBeside(site);
   $('#typed').placeholder = person.hint;
@@ -292,9 +293,9 @@ for (const [id, key] of [['typed', 'text'], ['when', 'when'], ['from', 'from'], 
 }
 
 // 마지막 줄로 내려가는 동안 냄비 탑이 지나가는 게 보여야 어디로 왔는지 안다.
-$$('a[href="#last"]').forEach((a) => a.addEventListener('click', (e) => {
+$$('a[href="#last"], a[href="#askBox"]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  $('#last').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  $(a.getAttribute('href')).scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 }));
 
 const written = () => (letter.text === null ? letter.strokes.length > 0 : letter.text.trim() !== '');
@@ -332,7 +333,9 @@ function wipe() {
   $$('#replyNote, #got').forEach((e) => { e.hidden = true; });
   keep();
 }
-const asking = setupAsk(letter, () => person, () => edited());
+// 세어 본 결과(/found/)에서 골라 온 질문이 어디 붙었는지 맨 위에 알린다. 질문을 바꾸거나 빼면 거둔다.
+const tellAsk = (on) => { if ($('#askNote')) $('#askNote').hidden = !on; };
+const asking = setupAsk(letter, () => person, () => { tellAsk(false); edited(); });
 const sender = setupSend({ letter, title, whom, ready, written, wipe, draftKey: DRAFT });
 
 /* 처음 */
@@ -350,6 +353,7 @@ async function open() {
     // 쓰다 만 추천서에서 바꾸거나 뺀 질문을 되살린다. 주소에 적어 온 질문이 있으면 그것을 담는다.
     const wish = [asked.get('ask'), draft?.to === letter.to ? draft.ask : undefined].find((id) => id === '' || site.asks.has(id));
     if (wish !== undefined && wish !== null) asking.set(site, wish);
+    tellAsk(wish && wish === asked.get('ask'));
     // 인터넷이 끊겨도 「다른 말」의 그림이 뜨게 물건 그림을 미리 받아 붙들어 둔다. 첫 냄비의 넓은 화분까지 다 합쳐 20KB 다.
     art = [...site.things.keys(), 'plant-wide'].map((id) => Object.assign(new Image(), { src: `${base}art/${artOf(id)}.svg` }));
     const me = site.people.get(letter.to);

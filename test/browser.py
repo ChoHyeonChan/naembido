@@ -1058,10 +1058,16 @@ async def ask_from(page, ctx):
     await page.wait_for_url(f'**/to/{to}/**')
     await page.wait_for_function("t => document.querySelector('#askText .slip').textContent === t", arg=want)
     await page.wait_for_function('() => !location.search')
+    # 골라 온 질문이 어디 있는지 맨 위에 알리고, 누르면 그 자리로 간다. 질문을 바꾸면 거둔다
+    note = page.locator('#askNote')
+    assert '고른 질문을 추천서 끝에 붙였습니다' in await note.inner_text(), '골라 온 질문이 담겼다는 말이 없다'
+    await note.locator('a').click()
+    await page.wait_for_function("() => { const r = document.querySelector('#askText').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }")
     # 바꾼 질문은 새로 고쳐도 처음 것으로 돌아가지 않는다
     await page.click('#askNext')
     await page.wait_for_function("t => document.querySelector('#askText .slip').textContent !== t", arg=want)
     want = await page.locator('#askText .slip').text_content()
+    assert not await note.is_visible(), '질문을 바꿨는데 고른 질문을 붙였다고 한다'
     await page.reload()
     await page.wait_for_function("t => document.querySelector('#askText .slip').textContent === t", arg=want)
     await typed(page, '고마워요')

@@ -59,17 +59,19 @@ def plan():
 
 
 def asked():
-    """한 AI 가 한 번도 안 빼놓고 되물은 주면 그 숫자. 하나라도 그냥 답했으면 None 이다(src/pages/asked.js 의 allAsked 와 같은 조건)."""
+    """한 AI 가 열에 아홉은 되물은 주면 그 숫자. 그보다 적으면 None 이다(src/pages/asked.js 의 mostAsked 와 같은 조건)."""
     book = json.loads(max((ROOT / 'data/asks').glob('*.json')).read_text(encoding='utf-8'))
-    if book['answers'] < 30 or not all(r['text'] for r in book['rows']):
+    times = sum(bool(r['text']) for r in book['rows'])
+    if book['answers'] < 30 or times < book['answers'] * 0.9:
         return None
     _, month, day = map(int, book['week'].split('-'))
     name = next(a['name'] for a in read('ais.json') if a['id'] == book['ai'])
-    return {'times': book['answers'], 'note': f"{month}월 {day}일 주 {name}의 답을 우리가 셌습니다"}
+    told = f"물건 {book['answers']}가지{'를 물었더니' if book['answers'] == len(read('things.json')) else '에 답하며'}"
+    return {'all': book['answers'], 'times': times, 'said': f'{told} {times}번 되물었습니다', 'note': f"{month}월 {day}일 주 {name}의 답을 우리가 셌습니다"}
 
 
 def tally():
-    """되묻지 않은 답이 있는 주에 세어 본 결과의 그림에 쓰는 숫자"""
+    """되물은 답이 적은 주에 세어 본 결과의 그림에 쓰는 숫자"""
     week = json.loads(max((ROOT / 'data/weeks').glob('*.json')).read_text(encoding='utf-8'))
     _, month, day = map(int, week['week'].split('-'))
     return {'asked': '「가성비」', 'times': week['words']['가성비'], 'never': '「아빠」', 'note': f"{month}월 {day}일 주 답 {week['answers']}편을 우리가 셌습니다"}

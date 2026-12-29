@@ -32,5 +32,8 @@ export function saidOf(p) {
   return `${josa(quoted[0], '은는')} 없습니다.`;
 }
 
+// 첫 화면에서는 물건이 들은 말을 옮겼다는 데까지 한 문장으로 잇는다. 「「아빠」는 없어서, 물건이 들은 말을 …」
+export const sinceOf = (p) => saidOf(p).replace(/없습니다\.$/, '없어서,').replace(/뿐입니다\.$/, '뿐이라서,').replace(/나옵니다\.$/, '나오는데,');
+
 // 달력에 적어 두는 말
 export const startNote = (p, line, thing, ai) => `${titleOf(p)}는 이렇게 시작합니다. 「${line.text}」 ${dayName(line.week)} 주에 ${josa(aiName(ai), '이가')} ${thing.name}에게 한 말입니다. 마지막 줄은 직접 써 주세요. 출처: GenRank.com`;
