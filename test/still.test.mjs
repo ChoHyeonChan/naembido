@@ -80,6 +80,29 @@ test('같은 물건을 여럿이 한꺼번에 물어도 GenRank API는 한 번�
   assert.equal(calls, 3);
 });
 
+test('모델의 판이 바뀌어도 같은 AI의 답으로 알아보고, 아는 이름의 답이 같이 오면 그것만 본다', async () => {
+  const [mine] = plant.filter((l) => l.ai === 'claude');
+  const says = async (rows) => (await (await get('?thing=plant', async () => rows.map(([model, text]) => ({ model, week: '2027-01-03', text })))).json()).lines[mine.id];
+  assert.equal(await says([['claude-haiku-9', mine.text]]), 'same');
+  assert.equal(await says([['claude-haiku-9', '다른 말입니다.']]), 'gone');
+  assert.equal(await says([['claude-haiku-9', mine.text], [modelOf('claude'), '다른 말입니다.']]), 'gone');
+  // 모르는 AI 의 답만 왔으면 비어 온 것과 같다
+  const res = await get('?thing=plant', async () => [{ model: 'mystery-1', week: '2027-01-03', text: mine.text }]);
+  assert.match(res.headers.get('cache-control'), /s-maxage=600,/);
+  assert.equal((await res.json()).week, null);
+});
+
+test('일요일 정오 전에 받은 답을 정오가 지나 다시 쓸 때 저장 시간이 늘어나지 않는다', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-10T11:30:00+09:00') });
+  const memory = new Map(), ask = async () => [{ model: modelOf('claude'), week: '2027-01-03', text: '다른 말입니다.' }];
+  const kept = async () => Number((await still(new Request('https://x.test/api/still/?thing=plant'), ask, memory)).headers.get('cache-control').match(/s-maxage=(\d+)/)[1]);
+  assert.equal(await kept(), 3600);
+  t.mock.timers.tick(35 * 60_000);
+  assert.equal(await kept(), 1500);
+  t.mock.timers.tick(26 * 60_000);
+  assert.equal(await kept(), 3 * 86_400);
+});
+
 test('저장해 두는 시간은 한 시간에서 사흘 사이이고, 일요일 정오를 넘기지 않는다', () => {
   const at = (s) => keepFor(Date.parse(`${s}+09:00`));
   assert.equal(at('2026-12-29T12:00:00'), 3 * 86_400);

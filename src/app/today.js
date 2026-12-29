@@ -33,6 +33,11 @@ for (const list of document.querySelectorAll('.days')) {
   let seats = Number(list.dataset.show ?? Infinity);
   for (const row of list.querySelectorAll('[data-day]')) row.hidden = Date.parse(row.dataset.day) < today || seats-- < 1;
 }
+// 그날이 지났으면 달력에 넣는 단추도 거둔다. 다음 해의 날짜는 월요일에 새로 짓는다.
+for (const row of document.querySelectorAll('.cal[data-day]')) {
+  row.hidden = Date.parse(row.dataset.day) < today;
+  row.parentElement.hidden = !row.parentElement.querySelector('.cal:not([hidden])');
+}
 const season = document.querySelector('#season');
 if (season) {
   const next = JSON.parse(season.dataset.days).map(([date, name, id]) => ({ date, name, id, left: Math.round((Date.parse(date) - today) / DAY) })).find((x) => x.left >= 0);

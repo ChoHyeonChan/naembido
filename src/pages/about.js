@@ -2,7 +2,7 @@
 import { aiName, dayName, esc, fullDay, genrank, keep, linkName, num } from '../lib/html.js';
 import { andOf, josa } from '../lib/josa.js';
 import { bowls, piles, statePot } from './art.js';
-import { askedArt, askedHead, askedLine, askedPart, mostAsked } from './asked.js';
+import { askedArt, askedHead, askedLine, askedPart, askingsPart, mostAsked } from './asked.js';
 import { asks, counted, heroPot, share, sheet, shelf } from './parts.js';
 import { BRAND, shell } from './shell.js';
 import { weeklyPart } from './weekly.js';
@@ -115,7 +115,9 @@ export function foundPage(ctx) {
 ${askedPart(ctx, a)}` : best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
 <p>${share(`${oneLine(w)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>`}
 
-${bowlsPart(ctx, w)}
+${a ? '' : `${askingsPart(ctx, 'AI가 되물은 말을 사람에게 해 보세요')}
+
+`}${bowlsPart(ctx, w)}
 
 ${parentsPart(ctx, w)}
 

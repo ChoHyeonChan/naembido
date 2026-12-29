@@ -79,7 +79,7 @@ export function dayPage(ctx, day) {
     head: keepDay(`<h1>${h1.replace('일, ', '일,<br>')}</h1>
 <p class="lead">${main?.call ?? day.call}${later ? ` ${later.date.slice(0, 4) === main.date.slice(0, 4) ? '' : '다음 '}${later.name}은 ${dayIn(main.date.slice(0, 4), later.date)} ${weekday(later.date)}입니다.` : ''}</p>
 ${day.tip ? `<p>${day.tip}</p>\n` : ''}${whoLine(ctx, people)}
-${dates.length ? `<div class="box">${dates.map((d) => `<div class="cal"><p><b>${d.name}, ${dayIn(main.date.slice(0, 4), d.date)}</b></p>${calendarLinks(ctx, day, d)}</div>`).join('')}</div>` : ''}`),
+${dates.length ? `<div class="box">${dates.map((d) => `<div class="cal" data-day="${d.date}"><p><b>${d.name}, ${dayIn(main.date.slice(0, 4), d.date)}</b></p>${calendarLinks(ctx, day, d)}</div>`).join('')}</div>` : ''}`),
     hero: heroPot(ctx, ctx.line(day.pot)),
     rest: `<h2>추천서는 이렇게 시작합니다</h2>
 ${people.map((p) => trio(ctx, p)).join('')}`,

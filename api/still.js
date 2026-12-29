@@ -3,11 +3,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { answersNow } from '../scripts/api.mjs';
 import { stillIn } from '../src/weekly/match.js';
+import { aiFrom, exactAi } from '../src/weekly/model.js';
 
 const DATA = new URL('../data/', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, DATA), 'utf8'));
 const things = new Map(read('things.json').map((t) => [t.id, t]));
-const ais = new Map(read('ais.json').map((a) => [a.model, a.id]));
+const ais = read('ais.json');
 const lines = [...read('lines.json'), ...readdirSync(new URL('fresh/', DATA)).filter((f) => f.endsWith('.json')).flatMap((f) => read(`fresh/${f}`))];
 
 const HOUR = 3600, DAY = 24 * HOUR;
@@ -19,6 +20,14 @@ export function keepFor(now = Date.now()) {
   const sinceNoon = (kst - 3 * DAY - 12 * HOUR) % (7 * DAY);
   return Math.round(Math.min(3 * DAY, Math.max(HOUR, 7 * DAY - sinceNoon)));
 }
+
+// 받은 답에 어느 AI 의 것인지 적는다. 같은 AI 의 답이 둘이면 아는 이름의 것만 쓰고, 모르는 AI 의 답은 버린다.
+function named(answers) {
+  const sure = new Set(answers.map((a) => exactAi(ais, a.model)));
+  return answers.map((a) => ({ ...a, ai: aiFrom(ais, a.model) })).filter((a) => a.ai && (exactAi(ais, a.model) || !sure.has(a.ai)));
+}
+// 받은 지 얼마 지난 답은 남은 시간만큼만 저장한다. 정오 바로 앞에 받은 지난주 답을 정오가 지나 사흘 더 쓰지 않게 한다.
+const leftFor = (at) => Math.max(60, Math.round(keepFor(at) - (Date.now() - at) / 1000));
 
 const say = (status, body, cache = 'no-store', more = {}) => Response.json(body, { status, headers: { 'Cache-Control': cache, ...more } });
 
@@ -48,14 +57,14 @@ export async function still(request, ask = answersNow, memory = new Map()) {
     // 429 는 우리 한도를 다 쓴 것이고, 나머지는 GenRank.com 이 늦거나 멈춘 것이다. 화면은 둘 다 까닭을 적고 다시 묻는 단추를 준다.
     return e.status === 429 ? say(503, { error: 'busy' }, 'no-store', { 'Retry-After': String(e.wait) }) : say(502, { error: 'down' });
   }
-  const now = answers.map((a) => ({ ...a, ai: ais.get(a.model) }));
+  const now = named(answers);
   return say(200, {
     // 답을 며칠 동안 다시 쓰니, 언제 물은 답인지 같이 준다. 화면은 이 날짜를 적는다.
     at: new Date(at + 9 * HOUR * 1000).toISOString().slice(0, 10),
     week: now.map((a) => a.week).sort().at(-1) ?? null,
     lines: stillIn(lines.filter((l) => l.thing === thing.id), now),
     // 답이 비어 왔으면 오래 두지 않고 십 분 뒤에 다시 묻는다.
-  }, `public, max-age=300, s-maxage=${now.length ? keepFor() : 600}, stale-while-revalidate=${DAY}`);
+  }, `public, max-age=300, s-maxage=${now.length ? leftFor(at) : 600}, stale-while-revalidate=${DAY}`);
 }
 
 const memory = new Map();

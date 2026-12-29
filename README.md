@@ -43,7 +43,7 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 
 ```sh
 npm run dev      # http://localhost:4173 (Node 22.9 이상)
-npm test         # 테스트 96개
+npm test         # 테스트 98개
 ```
 
 ## GenRank API를 부르는 곳
@@ -163,14 +163,14 @@ curl -s https://naembido.vercel.app/thing/iron-pot/ | grep -E '<title>|name="des
 
 </details>
 
-위 상황은 [`test/browser.py`](test/browser.py)가 브라우저에서 만들어 보고 확인한다(테스트 77개). 그림도 테스트용 응답으로 찍었다. 서버 쪽 응답은 [`still.test.mjs`](test/still.test.mjs)가 본다.
+위 상황은 [`test/browser.py`](test/browser.py)가 브라우저에서 만들어 보고 확인한다(테스트 79개). 그림도 테스트용 응답으로 찍었다. 서버 쪽 응답은 [`still.test.mjs`](test/still.test.mjs)가 본다.
 
 키는 서버의 환경 변수에만 있다. 화면은 `/api/still/?thing=plant`만 부르고, 물은 날짜와 측정 주, 그리고 줄마다 `same`(그대로 있음), `gone`(사라짐), `silent`(그 AI의 답이 비었음) 가운데 하나가 돌아온다. 답의 원문은 내보내지 않는다.
 
 ```sh
 npm run dev -- 4174       # 4173번을 이미 쓰고 있을 때
 pip install playwright && playwright install chromium
-python test/browser.py    # 테스트 77개. 웹을 띄워 둔 채로 돌린다. 번호를 바꿨으면 주소를 뒤에 붙인다
+python test/browser.py    # 테스트 79개. 웹을 띄워 둔 채로 돌린다. 번호를 바꿨으면 주소를 뒤에 붙인다
 ```
 
 ## GenRank.com의 답에 엮은 것
@@ -198,7 +198,7 @@ python test/browser.py    # 테스트 77개. 웹을 띄워 둔 채로 돌린다.
 
 429나 5xx가 오면 서버가 알려 준 만큼 기다려 가며 네 번까지 묻는다. 그래도 안 되거나 AI 한 곳의 답이 통째로 빠지면 숫자를 바꾸지 않고 멈춘다. 답이 덜 온 주로 이미 센 숫자를 덮지도 않는다. 측정 주가 끝나면 화면이 스스로 「이번 주」를 날짜로 바꾸고, 화요일까지 새 주를 못 받으면 바닥글에 「새 측정을 아직 못 받아 왔습니다」라고 적는다. ([`today.js`](src/app/today.js))
 
-서버 함수는 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 다시 쓴다. 같은 물건을 여럿이 한꺼번에 물어도 한 번으로 묶고, 저장을 비켜 가는 요청은 받지 않아 API 한도를 지킨다.
+서버 함수는 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 다시 쓴다. 같은 물건을 여럿이 한꺼번에 물어도 한 번으로 묶고, 저장을 비켜 가는 요청은 받지 않는다. 방문자가 늘어도 API를 적게 부르려는 것이다.
 
 </details>
 
@@ -225,7 +225,7 @@ python test/browser.py    # 테스트 77개. 웹을 띄워 둔 채로 돌린다.
 
 ## 쓴 글은 서버로 보내지 않는다
 
-이름, 마지막 줄, 손글씨는 주소의 `#` 뒤에 담긴다. 브라우저는 `#` 뒤를 서버로 보내지 않는다. 쿠키와 방문자 수집 도구가 없고, 화면이 서버에 따로 보내는 것은 냄비에 담긴 물건 이름뿐이다. 다른 곳의 스크립트와 요청은 CSP로 막는다. ([`shell.js`](src/pages/shell.js), [`vercel.json`](vercel.json))
+이름, 마지막 줄, 손글씨는 주소의 `#` 뒤에 담긴다. 브라우저는 `#` 뒤를 서버로 보내지 않는다. 쿠키와 방문자 수집 도구는 없다. 화면이 서버에 따로 보내는 것은 냄비에 담긴 물건 이름이다. 달력 파일을 받을 때는 날짜와 받는 사람(예 : `dad`)이 파일 이름에 붙는다. 아이폰이나 카카오톡 안에서 생신을 넣으면 고른 월과 일이 붙는다. 다른 곳의 스크립트와 요청은 CSP로 막는다. ([`shell.js`](src/pages/shell.js), [`vercel.json`](vercel.json))
 
 주소를 가진 사람은 누구나 열 수 있으니 받을 사람에게만 보내야 한다. 추천서에 계좌나 돈을 보내 달라는 말이 있으면 받는 화면 맨 위에 조심하라는 띠를 붙인다. 접속 기록에 무엇이 남는지는 [`/privacy/`](https://naembido.vercel.app/privacy/)에 적었다.
 

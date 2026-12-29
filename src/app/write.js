@@ -1,5 +1,5 @@
 // 추천서를 쓰는 화면 : 받는 사람, 세 줄, 마지막 줄. 보내는 일은 send.js 가 한다.
-import { askTitle } from '../lib/asking.js';
+import { askTitle, nextAsk } from '../lib/asking.js';
 import { besideOf, praisedOf } from '../lib/head.js';
 import { keep as unbroken } from '../lib/html.js';
 import { PAD, tidy } from '../lib/ink.js';
@@ -29,7 +29,7 @@ function keep() {
   // 손으로 복사하라고 띄운 주소는 고치기 전의 것이니 거둔다.
   $('#manual').hidden = true;
   try {
-    sessionStorage.setItem(DRAFT, JSON.stringify({ ...letter, strokes: tidy(letter.strokes) }));
+    sessionStorage.setItem(DRAFT, JSON.stringify({ ...letter, strokes: tidy(letter.strokes), sent: sender.done() }));
   } catch {
     // 저장을 막아 둔 브라우저에서는 그냥 넘어간다.
   }
@@ -326,10 +326,13 @@ function showGot({ from, strokes, text, ask }) {
 // 보내고 나서 다른 사람에게 새로 쓸 때 : 앞 사람에게 쓴 글과 받은 줄을 치우고 쓰는 사람 이름만 남긴다.
 function wipe() {
   erase();
+  // 키보드로 쓰다가 손글씨로 바꿔 보냈으면 감춰 둔 칸에도 글이 남아 있다.
+  $('#typed').value = '';
   for (const key of ['when', 'call']) $(`#${key}`).value = letter[key] = '';
   // 딸에게 「아빠」로 답장한 사람이 할머니에게도 「아빠」는 아니다. 저절로 채운 이름은 그 답장에서 끝난다.
   if (letter.by === letter.from) $('#from').value = letter.from = '';
   delete letter.by;
+  delete letter.got;
   $$('#replyNote, #got').forEach((e) => { e.hidden = true; });
   keep();
 }
@@ -343,6 +346,11 @@ let art;
 async function open() {
   fitBig();
   const draft = recall();
+  // 새로 고쳐도 보낸 글은 보낸 글이다. 다른 사람에게 쓰러 왔으면 앞 사람에게 보낸 글을 꺼내지 않는다.
+  if (draft?.sent === true) {
+    if (draft.to === letter.to) sender.resume();
+    else Object.assign(draft, { strokes: [], text: null, when: '' });
+  }
   const asked = new URLSearchParams(location.search);
   // 코드가 오기 전에 먼저 적은 글이 있으면 그것을 쓴다.
   for (const key of ['when', 'from', 'call']) letter[key] = $(`#${key}`).value;
@@ -353,6 +361,11 @@ async function open() {
     // 쓰다 만 추천서에서 바꾸거나 뺀 질문을 되살린다. 주소에 적어 온 질문이 있으면 그것을 담는다.
     const wish = [asked.get('ask'), draft?.to === letter.to ? draft.ask : undefined].find((id) => id === '' || site.asks.has(id));
     if (wish !== undefined && wish !== null) asking.set(site, wish);
+    // 방금 받은 질문을 그대로 되묻지 않는다.
+    else if (letter.got?.ask && site.asks.get(letter.ask)?.text === letter.got.ask) {
+      asking.set(site, nextAsk([...site.asks.values()], person, letter.ask).id);
+      keep();
+    }
     tellAsk(wish && wish === asked.get('ask'));
     // 인터넷이 끊겨도 「다른 말」의 그림이 뜨게 물건 그림을 미리 받아 붙들어 둔다. 첫 냄비의 넓은 화분까지 다 합쳐 20KB 다.
     art = [...site.things.keys(), 'plant-wide'].map((id) => Object.assign(new Image(), { src: `${base}art/${artOf(id)}.svg` }));
@@ -391,15 +404,19 @@ async function open() {
     showHint();
   }
   // 답장이면 뚜껑에 보낸 사람 이름을 먼저 적어 두고 받은 줄을 보여 준다. 첫 화면에는 받은 줄을 놓을 자리가 없다.
-  const got = takeOnce(REPLY);
-  if (!sound(got) || !got.strokes || got.to !== letter.to || !$('#got')) return;
-  if (got.from) {
-    letter.call = $('#call').value = [...got.from].slice(0, $('#call').maxLength).join('');
-    showTitle();
+  // 받은 줄은 쓰던 글과 같이 적어 두고, 새로 고치면 거기서 꺼낸다. 이름은 처음 한 번만 채운다.
+  const mine = (r) => sound(r) && r.strokes && r.to === letter.to;
+  const reply = takeOnce(REPLY), got = [reply, draft?.got].find(mine);
+  if (!got || !$('#got')) return;
+  if (got === reply) {
+    if (got.from) {
+      letter.call = $('#call').value = [...got.from].slice(0, $('#call').maxLength).join('');
+      showTitle();
+    }
+    if (got.by && !letter.from) letter.from = letter.by = $('#from').value = [...got.by].slice(0, $('#from').maxLength).join('');
   }
-  if (got.by && !letter.from) letter.from = letter.by = $('#from').value = [...got.by].slice(0, $('#from').maxLength).join('');
+  letter.got = got;
   showGot(got);
-  // 새로 고쳐도 채운 이름이 남게 적어 둔다.
   keep();
 }
 let width = innerWidth;

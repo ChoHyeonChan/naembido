@@ -145,5 +145,7 @@ export function setupSend({ letter, title, whom, birthday, ready, written, wipe,
     done = false;
     $('#sent').hidden = true;
   };
-  return { done: () => done, renew };
+  // 보낸 글을 새로 고쳐 다시 폈을 때. 「보냈습니다」는 다시 띄우지 않는다.
+  const resume = () => { done = true; };
+  return { done: () => done, renew, resume };
 }

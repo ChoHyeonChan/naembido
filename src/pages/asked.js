@@ -44,19 +44,24 @@ ${marks(a.answers, a.back, 14)}
 <ul>${rest.map((x) => `<li><p><span>${esc(x.name)}</span><b>${x.n}번</b></p>${marks(x.all, x.n, x.all)}</li>`).join('')}</ul></figure>`;
 }
 
-export function askedPart(ctx, a) {
-  const first = ctx.thing(ctx.asks[0].thing), one = ctx.asks.every((q) => q.ai === a.ai);
+// 사람에게 그대로 물어도 되는 말. 되물은 답이 적어 크게 적지 않는 주에도 이 목록은 남긴다.
+export function askingsPart(ctx, head, ai) {
+  const first = ctx.thing(ctx.asks[0].thing), one = ctx.asks.every((q) => q.ai === ai);
   const list = ctx.asks.map((q) => {
     const t = ctx.thing(q.thing), to = ctx.person(q.to[0]);
     return `<li><p>${esc(q.text)}</p><p class="by">${esc(josa(t.name, '을를'))} 물었을 때${one ? '' : ` ${esc(josa(ctx.ai(q.ai).name, '이가'))} 되물은 말`} <a href="${genrank.answer(t.question, ctx.ai(q.ai))}" target="_blank" rel="noopener" title="${esc(t.ask)}">${linkName(q.week, ctx.live)}</a></p><a class="lend" href="${ctx.base}to/${to.id}/?ask=${q.id}">${toOf(to)} 묻기</a></li>`;
   });
+  return `<h2>${head}</h2>
+<p>${esc(josa(first.name, '을를'))} 고를 때 듣는 질문도 ${toOf(ctx.person(ctx.asks[0].to[0]))} 하면 안부가 됩니다. 추천서 끝에 붙여 보낼 수 있습니다.</p>
+<ul class="askings">${list.join('')}</ul>`;
+}
+
+export function askedPart(ctx, a) {
   return `${a.stay ? `<h2>한 주 뒤에 칭찬은 바뀌고 질문은 남았습니다</h2>
 ${keptArt(a)}
 <p>${esc(a.name)}에 ${dayName(a.before)} 주와 ${dayName(a.week)} 주에 똑같이 물은 답을 글자까지 견줬습니다.</p>
 
-` : ''}<h2>그 질문을 사람에게 해 보세요</h2>
-<p>${esc(josa(first.name, '을를'))} 고를 때 듣는 질문도 ${toOf(ctx.person(ctx.asks[0].to[0]))} 하면 안부가 됩니다. 추천서 끝에 붙여 보낼 수 있습니다.</p>
-<ul class="askings">${list.join('')}</ul>
+` : ''}${askingsPart(ctx, '그 질문을 사람에게 해 보세요', a.ai)}
 <details class="fold"><summary><span>되물은 말 ${a.back}개 모두 보기</span></summary><ul class="asks">${a.rows.map((r) => {
     const t = ctx.thing(r.thing);
     return `<li>${esc(r.text)}<small>${esc(josa(t.name, '을를'))} 물었을 때 <a href="${genrank.answer(t.question, ctx.ai(a.ai))}" target="_blank" rel="noopener" title="${esc(t.ask)}">${linkName(a.week, ctx.live)}</a></small></li>`;

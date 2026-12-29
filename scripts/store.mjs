@@ -1,5 +1,6 @@
 // data/ 를 읽고 쓰는 자리. week.mjs 와 check.mjs 가 같이 쓴다.
 import fs from 'node:fs';
+import { aiFrom, exactAi } from '../src/weekly/model.js';
 
 const at = (p) => new URL(`../data/${p}`, import.meta.url);
 export const read = (p, other) => (fs.existsSync(at(p)) ? JSON.parse(fs.readFileSync(at(p), 'utf8')) : other);
@@ -20,10 +21,8 @@ const thingOf = new Map(asked.map((t) => [t.question, t.id]));
 const rank = (all) => new Map(all.map((r, i) => [r.id, i]));
 const thingRank = rank(asked), aiRank = rank(ais);
 
-// 모델 이름은 판이 바뀔 때마다 조금씩 달라진다. 처음 보는 이름이면 앞부분만 보고 어느 AI 인지 안다.
-const FAMILY = [['claude-', 'claude'], ['gemini-', 'gemini'], ['gpt-', 'chatgpt']];
-const exact = (model) => ais.find((a) => a.model === model)?.id;
-export const aiOf = (model) => exact(model) ?? FAMILY.find(([head]) => model.startsWith(head))?.[1];
+const exact = (model) => exactAi(ais, model);
+export const aiOf = (model) => aiFrom(ais, model);
 
 // 빌린 말을 적는 글꼴은 쓰는 글자만 남긴 조각이다. 거기 없는 글자가 든 말은 새로 들은 말로 고르지 않는다. 낫표는 설명 글꼴이 대신 그린다.
 const fonts = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8'));

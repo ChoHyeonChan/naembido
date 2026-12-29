@@ -278,6 +278,52 @@ async def next_one(page, ctx):
     same(await page.input_value('#typed'), '엄마, 정말 늘 고마워요', '보낸 뒤 고친 글')
 
 
+@case('보낸 뒤에 새로 고치거나 손글씨로 바꿔도, 다른 사람을 고르면 앞 사람에게 보낸 글이 안 따라간다')
+async def sent_stays(page, ctx):
+    left = "() => { const d = JSON.parse(sessionStorage.getItem('naembi-draft')); return [d.text ?? '', d.strokes.length, d.when, document.querySelector('#typed').value, document.querySelector('#when').value]; }"
+    # 첫 화면에서 새로 고친 뒤
+    await page.goto(BASE)
+    await typed(page, '아빠만 보세요', when='2009년 겨울', by='막내')
+    await address(page)
+    await page.reload()
+    await opened(page)
+    same(await page.input_value('#typed'), '아빠만 보세요', '새로 고친 뒤 그 사람 화면에 남은 글')
+    await page.click('#pick a[data-to="coworker"]')
+    await page.wait_for_url('**/to/coworker/')
+    same(await page.evaluate(left), ['', 0, '', '', ''], '새로 고친 뒤 동료에게 따라간 글')
+    same(await page.input_value('#from'), '막내', '쓰는 사람 이름')
+    # 다른 사람의 주소를 바로 열어도
+    await page.goto(BASE + 'to/mom/')
+    await typed(page, '엄마만 보세요', when='어제')
+    await address(page)
+    await page.goto(BASE + 'to/grandma/')
+    await opened(page)
+    await page.fill('#from', '큰딸')
+    same(await page.evaluate(left), ['', 0, '', '', ''], '주소로 옮겨 간 할머니에게 따라간 글')
+    # 새로 고친 뒤에 고치면 아직 안 보낸 새 글이라 사람을 바꿔도 남는다
+    await page.goto(BASE)
+    await typed(page, '고마워요')
+    await address(page)
+    await page.reload()
+    await opened(page)
+    await page.fill('#typed', '늘 고마워요')
+    await page.click('#pick a[data-to="mom"]')
+    await page.wait_for_url('**/to/mom/')
+    same(await page.input_value('#typed'), '늘 고마워요', '새로 고친 뒤에 고친 글')
+    # 키보드로 쓰다가 손글씨로 바꿔 보냈으면 감춰 둔 칸도 비운다
+    await page.evaluate("sessionStorage.clear()")
+    await page.goto(BASE)
+    await typed(page, '아빠에게 쓰다 만 글')
+    await page.click('#toggle')
+    await draw(page, INK)
+    await address(page)
+    await page.evaluate('scrollTo(0, 0)')
+    await page.click('#pick a[data-to="mom"]')
+    await page.wait_for_url('**/to/mom/')
+    await page.click('#toggle')
+    same(await page.evaluate(left), ['', 0, '', '', ''], '손글씨로 바꿔 보낸 뒤 엄마의 키보드 칸')
+
+
 @case('사람을 바꾸고 새로 고친 뒤 뒤로 가면 앞 사람의 화면이 나온다')
 async def back_again(page, ctx):
     await page.goto(BASE)
@@ -372,6 +418,12 @@ async def later(page, ctx):
     assert '아직 못 받아 왔습니다' in await page.inner_text('#late'), '새 측정을 못 받았다는 말이 없다'
     # 언제 바뀐다고 날짜를 적으면 새 주가 안 왔을 때 거짓이 된다
     same(await page.inner_text('#fresh .lead'), '월요일마다 새 말로 바뀝니다.', '새 말이 오는 날')
+    # 그날 쪽에서도 지난 날은 달력에 못 넣는다. 날이 둘이면 남은 하나는 그대로 있다.
+    id = next(i for d, _, i in json.loads(await page.get_attribute('#season', 'data-days')) if d == days[0][0].isoformat())
+    await page.goto(f'{BASE}when/{id}/')
+    cal = await page.evaluate("() => [...document.querySelectorAll('.cal')].map((r) => [r.dataset.day, r.offsetParent !== null])")
+    assert cal and all(shown == (date.fromisoformat(d) >= now) for d, shown in cal), f'{now} 에 보이는 달력 단추 {cal}'
+    same(await page.locator('.box:has(.cal)').is_visible(), any(shown for _, shown in cal), '달력 단추를 담은 칸')
     # 심사하는 동안에는 일부러 쉰다. 그 주가 낡았으면 못 받았다고 하지 않고 쉰다고 적는다.
     rest = date(2027, 1, 19)
     if week + timedelta(9) <= rest:
@@ -1201,10 +1253,15 @@ async def reply_twice(page, ctx):
     await page.click('#backs a')
     await page.wait_for_url('**/to/daughter/**')
     same(await page.input_value('#from'), '아빠', '답장의 쓰는 사람')
-    # 새로 고쳐도 채운 이름이 남는다
+    # 새로 고쳐도 채운 이름과 받은 줄이 남는다. 그 사이에 고친 이름은 되돌리지 않는다.
     await page.reload()
     await opened(page)
     same([await page.input_value('#from'), await page.input_value('#call')], ['아빠', '민지'], '새로 고친 답장')
+    same([await page.inner_text(s) for s in ['#replyNote p', '#gotFrom', '#gotText']], ['민지에게 답장을 쓰는 중입니다. 세 줄은 이미 담겨 있습니다.', '민지가 보낸 줄입니다.', '고마워요'], '새로 고친 답장의 띠와 받은 줄')
+    await page.fill('#call', '우리 민지')
+    await page.reload()
+    await opened(page)
+    same([await page.input_value('#call'), await page.locator('#gotAsk').is_visible()], ['우리 민지', True], '이름을 고치고 새로 고친 답장')
     await typed(page, '나도 고맙다')
     await address(page)
     await page.goto(url)
@@ -1229,6 +1286,22 @@ async def reply_twice(page, ctx):
     await page.click('#backs a')
     await page.wait_for_url('**/to/**')
     same(await page.input_value('#from'), '장모님', '뚜껑 이름을 바꿔 받은 분의 답장')
+
+
+@case('같은 사이에서 답장할 때는 방금 받은 질문을 그대로 되묻지 않는다')
+async def reply_other_ask(page, ctx):
+    for who in ['friend', 'coworker', 'partner']:
+        await page.evaluate("sessionStorage.clear()") if who != 'friend' else None
+        await fresh(page, await written(page, path=f'to/{who}/', by='민지'))
+        await page.wait_for_function(LETTER)
+        await page.click('#backs a')
+        await page.wait_for_url(f'**/to/{who}/**')
+        await page.wait_for_function('() => !location.search')
+        asked, mine = await page.inner_text('#gotAsk'), await page.inner_text('#askText .slip')
+        assert asked and mine and asked != mine, f'{who} : 받은 질문 {asked}, 되묻는 질문 {mine}'
+        await page.reload()
+        await opened(page)
+        same(await page.inner_text('#askText .slip'), mine, f'{who} 의 새로 고친 질문')
 
 
 @case('답장은 받은 글씨를 보면서 쓰고, 보낸 뒤 다음 사람을 고르면 띠와 받은 글씨가 사라진다', phone=True)

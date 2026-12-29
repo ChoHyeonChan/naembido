@@ -150,6 +150,10 @@ test('답장 띠와 받은 줄은 사람마다 따로 있는 쪽에만 숨겨 �
   assert.deepEqual(ctx.people.filter((p) => !['replyNote', 'got'].every((id) => pages.get(`to/${p.id}/`).includes(`id="${id}" hidden`))).map((p) => p.id), []);
   // 답장 화면으로 넘기는 것이 처리방침에 다 적혀 있다
   assert.match(pages.get('privacy/'), /naembi-reply\)<\/b> : 보낸 분의 이름과 마지막 줄, 보낸 분이 물은 질문, 답장하는 분\(예 : 아빠\)\./);
+  assert.match(pages.get('privacy/'), /naembi-draft\)<\/b> : [^<]*답장이면 보낸 분의 이름과 마지막 줄, 보낸 분이 물은 질문도/);
+  // 달력 파일은 서버에서 받아서 이름이 접속 기록에 남는다. 날짜와 받는 사람이 붙은 파일이 있으면 처리방침에도 그 꼴이 적혀 있어야 한다
+  const named = /day-\d{4}-\d\d-\d\d-dad\.ics/;
+  assert.ok(!fs.readdirSync(path.join(out, 'cal')).some((f) => named.test(f)) || named.test(pages.get('privacy/')));
 });
 
 test('이번 주에 새로 들은 말이 첫 화면에 있고, 다른 사람에게 어울리는 말이면 그 사람에게 담긴다', () => {
@@ -280,6 +284,8 @@ test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 �
   for (const text of screens(week(0, { lost: 1 }))) assert.ok(text.includes(`네이버 AI 탭은 물건 ${all - 1}가지에 답하며 ${all - 1}번 다 되물었습니다`), '답이 덜 온 주');
   assert.equal(mostAsked(week(few)), null);
   for (const text of screens(week(few))) assert.ok(!/번 (다 )?되물었습니다|그대로 \d+개/.test(text), '열에 하나 넘게 빠진 주');
+  // 크게 적지 않는 주에도 사람에게 물어볼 말은 그대로 고를 수 있다
+  for (const q of ctx.asks) assert.ok(foundPage(week(few)).includes(`/sub/to/${q.to[0]}/?ask=${q.id}"`), q.id);
   // 질문이 절반도 안 남은 주에는 「질문은 남았습니다」를 적지 않는다.
   const stays = /질문은 남았습니다|되물은 말 \d+개 가운데/;
   assert.ok(screens(week(0)).slice(0, 2).every((text) => stays.test(text)), '질문이 남은 주');
