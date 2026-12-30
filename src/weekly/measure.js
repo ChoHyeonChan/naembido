@@ -24,13 +24,14 @@ const tight = (text) => text.replaceAll(' ', '').toLowerCase();
 
 // 두 물건이 글자까지 똑같이 들은 문장. 띄어쓰기와 문장부호는 보지 않는다.
 // 점수표는 띄어쓰기에 따라 다르게 볼 때가 있다. 그래서 한데 놓고 견준 뒤, 한 번이라도 칭찬으로 셌으면 칭찬으로 친다.
-// rows : [[물건, 문장, 칭찬인가]] → [{ text, things: Set, times, good }], 많은 물건이 들은 것부터
+// rows : [[물건, 문장, 칭찬인가, AI]] → [{ text, things: Set, ais: Set, times, good }], 많은 물건이 들은 것부터
 const letters = (text) => text.replace(/[^가-힣a-z0-9]/gi, '').toLowerCase();
 function shared(rows) {
   const book = new Map();
-  for (const [thing, text, good] of rows) {
-    const key = letters(text), r = book.get(key) ?? { text: unstar(text), things: new Set(), times: 0, good: false };
+  for (const [thing, text, good, ai] of rows) {
+    const key = letters(text), r = book.get(key) ?? { text: unstar(text), things: new Set(), ais: new Set(), times: 0, good: false };
     r.things.add(thing);
+    r.ais.add(ai);
     r.times += 1;
     r.good ||= good;
     book.set(key, r);
@@ -40,7 +41,7 @@ function shared(rows) {
 
 // answers : [{ thing, ai, model, week, text, names }], names 는 그 답에 나온 상표와 가게 이름이다.
 // → 주마다 하나씩 { week, answers, sentences, praise, named, words, folks, loved, things, ais, thanks, care, twins }
-// twins 는 두 물건이 똑같이 들은 문장이다. praise 칭찬 몇 가지, rest 칭찬이 아닌 문장 몇 가지, times 그 문장이 나온 횟수, most 가장 많은 물건이 들은 문장, said 칭찬이 아니라고 센 그 문장들. 점수표가 놓친 칭찬이 섞이지 않았는지 사람이 읽어 본다.
+// twins 는 두 물건이 똑같이 들은 문장이다. praise 칭찬 몇 가지, rest 칭찬이 아닌 문장 몇 가지, times 그 문장이 나온 횟수, most 가장 많은 물건이 들은 문장(ais 는 그 말을 쓴 AI), said 칭찬이 아니라고 센 그 문장들. 점수표가 놓친 칭찬이 섞이지 않았는지 사람이 읽어 본다.
 export function measure(answers, judge) {
   const weeks = new Map(), heard = new Map();
   for (const a of answers) {
@@ -62,7 +63,7 @@ export function measure(answers, judge) {
     }
     const all = sentences(a.text);
     const good = all.filter(judge.isPraise);
-    heard.get(a.week).push(...all.map((s) => [a.thing, s, good.includes(s)]));
+    heard.get(a.week).push(...all.map((s) => [a.thing, s, good.includes(s), a.ai]));
     // 상표나 가게 이름을 부르며 한 칭찬
     const names = (a.names ?? []).map(tight).filter((n) => [...n].length >= 2);
     const named = good.filter((s) => names.some((n) => tight(s).includes(n))).length;
@@ -90,7 +91,7 @@ export function measure(answers, judge) {
   }
   for (const [week, rows] of heard) {
     const twins = shared(rows), rest = twins.filter((r) => !r.good);
-    weeks.get(week).twins = { praise: twins.length - rest.length, rest: rest.length, times: rest.reduce((n, r) => n + r.times, 0), most: rest[0] ? { text: rest[0].text, things: [...rest[0].things] } : null, said: rest.map((r) => r.text) };
+    weeks.get(week).twins = { praise: twins.length - rest.length, rest: rest.length, times: rest.reduce((n, r) => n + r.times, 0), most: rest[0] ? { text: rest[0].text, things: [...rest[0].things], ais: [...rest[0].ais] } : null, said: rest.map((r) => r.text) };
   }
   return [...weeks.values()].sort((a, b) => (a.week < b.week ? -1 : 1));
 }

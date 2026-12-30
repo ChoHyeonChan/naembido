@@ -307,7 +307,12 @@ test('두 물건이 똑같이 들은 칭찬이 하나라도 나온 주에는 그
     assert.equal(new Set(a.rows.map((r) => r.thing)).size, a.rows.length);
     for (const r of a.rows) assert.ok(r.week === ctx.latest.week && most.things.includes(r.thing), r.text);
     for (const html of [foundPage(none), writePage(none, ctx.person('dad'), true)]) assert.ok(text(html).includes(aloneLine));
-    assert.equal(text(foundPage(none)).includes(`물건 ${all}가지에 다 똑같이 붙은 말`), most.things.length === all);
+    // 한 AI 만 붙인 말에는 그 이름을 적고, 여러 곳이 붙였거나 누가 붙였는지 모르면 이름을 안 적는다.
+    const told = (ais, things = Object.keys(ctx.latest.things)) => [foundPage, (c) => writePage(c, ctx.person('dad'), true)].map((page) => text(page(week({ praise: 0, times: 84, most: { ...most, things, ais } }))));
+    for (const page of told(['naver-tab'])) assert.ok(page.includes(`네이버 AI 탭이 물건 ${all}가지에 다 똑같이 붙인 말은 「`));
+    for (const ais of [['naver-tab', 'claude'], undefined]) for (const page of told(ais)) assert.ok(page.includes(`물건 ${all}가지에 다 똑같이 붙은 말은 「`) && !page.includes('탭이 물건'));
+    const some = Object.keys(ctx.latest.things).slice(0, all - 2);
+    for (const page of told(['naver-tab'], some)) assert.ok(page.includes('가장 많은 물건에 붙은 말은 네이버 AI 탭이 쓴 「') && page.includes(`물건 ${all - 2}가지에 붙었습니다`));
   }
   // 새 주에는 사람이 고른 말이 없다. 월요일에 골라 온 새 말은 스물네 자를 넘기 일쑤라, 그런 말만 있어도 표가 서야 이 이야기가 사라지지 않는다.
   const { isPraise } = praiseJudge(ctx.praise), next = { ...none.latest, week: '2099-01-04', twins: { ...none.latest.twins, most: { ...most, things: ctx.things.map((t) => t.id) } } }, seen = new Set();

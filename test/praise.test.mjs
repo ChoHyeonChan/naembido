@@ -66,6 +66,9 @@ test('두 물건이 똑같이 들은 말은 띄어쓰기와 문장부호를 빼�
   const apart = twins([answer('plant', 'claude', `튼튼하고 오래갑니다.\n${note}`), answer('plant', 'gemini', '튼튼하고 오래갑니다.'), answer('guitar', 'claude', `소리가 아주 좋습니다.\n구매 전에 가격을 확인 하세요!`)]);
   assert.deepEqual([apart.praise, apart.rest, apart.times, apart.most.text, apart.said], [0, 1, 2, note, [note]]);
   assert.deepEqual(apart.most.things.toSorted(), ['guitar', 'plant']);
+  // 한 AI 만 붙인 말인지 여러 곳이 붙인 말인지 남긴다.
+  assert.deepEqual(apart.most.ais, ['claude']);
+  assert.deepEqual(twins([answer('plant', 'claude', note), answer('guitar', 'gemini', note)]).most.ais, ['claude', 'gemini']);
   // 점수표는 띄어쓰기 때문에 하나만 칭찬으로 보지만, 두 물건이 들은 말은 같다.
   const good = '소음이 적어서 가장 추천할 만합니다.', near = '**소음이** 적어서 가장 추천할만합니다!';
   assert.deepEqual([judge.isPraise(good), judge.isPraise(near)], [true, false]);
