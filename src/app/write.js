@@ -6,16 +6,17 @@ import { PAD, tidy } from '../lib/ink.js';
 import { josa } from '../lib/josa.js';
 import { askOf, birthOf, birthdayOf, hintOf, punchSize, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
 import { nextLine, suits } from '../lib/swap.js';
-import { SEATS, artOf, lidSize, potInner } from '../lib/tower.js';
+import { FLOWERS, SEATS, lidSize, potInner } from '../lib/tower.js';
 import { $, $$, DRAFT, REPLY, base, fitBig, given, loadSite, sound, still, takeOnce, toast } from './env.js';
 import { setupAsk } from './asking.js';
 import { checkNow } from './now.js';
 import { createPad, drawInk, inkHeight } from './pen.js';
 import { setupSend } from './send.js';
+import { recountAsked } from './still.js';
 import { createStage } from './stage.js';
 
 const pots = $$('#tower .pot');
-// PC 에서는 냄비 셋이 한 화면에 들어온다. 셋 다 물건을 감췄다가 차례로 연다.
+// PC 에서는 냄비 셋이 한 화면에 들어온다. 셋 다 꽃과 말을 감췄다가 차례로 연다.
 const stage = createStage($('#tower'), $('#lid'), pots, matchMedia('(min-width:1000px)').matches ? 3 : 1);
 const letter = { to: document.body.dataset.to, lines: pots.map((p) => p.dataset.line), call: '', from: '', when: '', ask: $('#askBox').dataset.ask, text: null, strokes: [] };
 const heard = new Set(letter.lines);
@@ -51,9 +52,9 @@ function showTitle() {
   $('#askWhom').textContent = askTitle(whom());
 }
 
-// 냄비에 담긴 세 줄이 지금도 GenRank.com 에 있는지 서버에 물어 흰 그릇 맨 위에 적는다.
+// 냄비에 담긴 세 줄이 지금도 GenRank.com 에 있는지 서버에 물어 맨 아래 냄비 첫 줄에 적는다.
 const check = (site) => checkNow(letter.lines.map((id) => site.lines.get(id)));
-const potHtml = (site, i) => potInner(given(site, letter.lines[i], { first: i === 0, swap: SEATS[i] }));
+const potHtml = (site, i) => potInner(given(site, letter.lines[i], { flower: FLOWERS[i], swap: SEATS[i] }));
 function fill(site, i) {
   pots[i].dataset.line = letter.lines[i];
   pots[i].innerHTML = potHtml(site, i);
@@ -62,14 +63,21 @@ function fill(site, i) {
 function showBeside(site) {
   const thing = besideOf(letter.lines.map((id) => site.things.get(site.lines.get(id).thing)), [...site.things.values()]);
   $('#beside').innerHTML = praisedOf(thing);
+  recountAsked(thing.id);
 }
 // 「다른 말」 단추는 그대로 두고 속만 바꾼다. 연달아 눌러도 손가락 밑에서 단추가 사라지지 않고, 냄비도 줄지 않는다.
 function refill(site, i) {
   const pot = pots[i], body = $('.body', pot);
   const next = Object.assign(document.createElement('template'), { innerHTML: potHtml(site, i) }).content;
-  body.style.minHeight = `${body.offsetHeight}px`;
+  // 글은 냄비 가운데에 놓인다. 짧은 말로 바뀔 때 단추가 따라 올라가지 않게, 처음 누른 자리를 바닥에서 재어 붙들어 둔다.
+  const box = body.getBoundingClientRect(), under = box.bottom - $('.acts', body).getBoundingClientRect().bottom;
+  Object.assign(body.style, { minHeight: `${box.height}px`, paddingBottom: `${under}px`, justifyContent: 'flex-end' });
   pot.dataset.line = letter.lines[i];
-  for (const part of ['.item', '.say', '.src b', '.src .q', '.acts a']) $(part, pot).replaceWith($(part, next));
+  // 꽃 그림은 그대로 둔다. 인터넷이 끊겨도 다시 피어야 한다.
+  $('.item', pot).dataset.thing = $('.item', next).dataset.thing;
+  for (const part of ['.say', '.src b', '.src .q', '.acts a']) $(part, pot).replaceWith($(part, next));
+  // 화면은 픽셀 단위로만 옮겨진다. 냄비도 픽셀에 맞춰 자라야 이어 누를 때 틀어진 만큼이 쌓이지 않는다.
+  body.style.minHeight = `${Math.ceil(body.getBoundingClientRect().height)}px`;
 }
 
 /* 받는 사람. 잘못 눌렀다 돌아와도 고른 말과 뚜껑 이름이 그대로 있게 사람마다 적어 둔다. */
@@ -342,7 +350,6 @@ const asking = setupAsk(letter, () => person, () => { tellAsk(false); edited(); 
 const sender = setupSend({ letter, title, whom, birthday: () => birthdayOf(person), ready, written, wipe, draftKey: DRAFT });
 
 /* 처음 */
-let art;
 async function open() {
   fitBig();
   const draft = recall();
@@ -367,8 +374,6 @@ async function open() {
       keep();
     }
     tellAsk(wish && wish === asked.get('ask'));
-    // 인터넷이 끊겨도 「다른 말」의 그림이 뜨게 물건 그림을 미리 받아 붙들어 둔다. 첫 냄비의 넓은 화분까지 다 합쳐 20KB 다.
-    art = [...site.things.keys(), 'plant-wide'].map((id) => Object.assign(new Image(), { src: `${base}art/${artOf(id)}.svg` }));
     const me = site.people.get(letter.to);
     const drafted = draft?.to === letter.to && draft.lines?.length === letter.lines.length && draft.lines.every((id) => site.lines.has(id)) ? draft.lines : null;
     if (site.lines.has(asked.get('with'))) {
@@ -385,7 +390,10 @@ async function open() {
     // 새로 고쳤을 때 고른 말과 질문이 처음으로 돌아가지 않게, 주소에 적힌 부탁은 한 번만 듣는다.
     if (location.search) history.replaceState(null, '', location.pathname);
     keep();
-  }).catch(() => {});
+  }).catch(() => {
+    // 고른 말이 안 담겼는데 담긴 줄 알고 보내지 않게 한다. 주소에는 그 말이 남아 있다.
+    if (asked.has('with')) toast('고르신 말을 가져오지 못했습니다. 새로 고치면 다시 담깁니다.');
+  });
   if (draft) {
     letter.strokes.push(...(draft.strokes ?? []));
     // 뚜껑 이름은 그 사람 것이라, 받는 사람이 바뀌었으면 비운다. 답장에 저절로 채운 쓰는 사람도 그렇다.

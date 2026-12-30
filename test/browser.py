@@ -235,7 +235,7 @@ async def draft(page, ctx):
     await page.goto(BASE)
     await typed(page, '고마워요', when='2009년 겨울', call='김기사 아빠')
     before = await page.evaluate(LINES)
-    await page.locator('#tower .pot.steel [data-swap]').click()
+    await page.locator('#tower .pot.blue [data-swap]').click()
     await page.wait_for_function('(t) => [...document.querySelectorAll("#tower .pot")].map((p) => p.dataset.line).join() !== t', arg=before)
     chosen = await page.evaluate(LINES)
     await page.reload()
@@ -505,9 +505,9 @@ async def newly(page, ctx):
     for turn in range(2):
         same(await page.locator('#tower .pot .src .q strong').count(), 0, f'{turn}번 눌렀을 때 새 말 표시')
         before = await page.evaluate(LINES)
-        await page.locator('#tower .pot.steel [data-swap]').click()
+        await page.locator('#tower .pot.blue [data-swap]').click()
         await page.wait_for_function('(t) => [...document.querySelectorAll("#tower .pot")].map((p) => p.dataset.line).join() !== t', arg=before)
-    said = await page.inner_text('#tower .pot.steel .src .q strong')
+    said = await page.inner_text('#tower .pot.blue .src .q strong')
     assert said.startswith('새로 들은 말'), f'두 번 누른 뒤 표시 : {said}'
 
 
@@ -551,14 +551,14 @@ async def lend_home(page, ctx):
 async def quick(page, ctx):
     await page.goto(BASE)
     await opened(page)
-    place = "() => document.querySelector('#tower .pot.steel [data-swap]').getBoundingClientRect().top + scrollY"
+    place = "() => document.querySelector('#tower .pot.blue [data-swap]').getBoundingClientRect().top + scrollY"
     before = await page.evaluate(place)
     for _ in range(8):
-        await page.evaluate("document.querySelector('#tower .pot.steel [data-swap]').click()")
+        await page.evaluate("document.querySelector('#tower .pot.blue [data-swap]').click()")
         await page.wait_for_timeout(60)
         after = await page.evaluate(place)
         assert after >= before - 1, f'단추가 {before - after:.0f}px 올라갔다'
-    await page.wait_for_function("() => { const p = document.querySelector('#tower .pot.steel'); return p.classList.contains('show') && !p.classList.contains('duck'); }")
+    await page.wait_for_function("() => { const p = document.querySelector('#tower .pot.blue'); return p.classList.contains('show') && !p.classList.contains('duck'); }")
 
 
 @case('좁은 폰에서 이어 눌러도 다른 말 단추가 화면의 같은 자리에 있다', phone=True)
@@ -581,7 +581,7 @@ async def under_finger(page, ctx):
             assert abs(now - at) <= 2, f'폭 {wide} 에서 {turn + 1}번째 누른 뒤 단추가 {now - at:.0f}px 움직였다'
 
 
-@case('인터넷이 끊겨도 다른 말의 그림이 뜬다', noisy=True, cached=True)
+@case('인터넷이 끊겨도 다른 말로 바꾼 냄비의 그림이 뜬다', noisy=True, cached=True)
 async def cut_off(page, ctx):
     seen = "() => [...document.querySelectorAll('#tower .pot .item img')].every((i) => i.complete && i.naturalWidth)"
     await page.emulate_media(reduced_motion='reduce')
@@ -593,7 +593,7 @@ async def cut_off(page, ctx):
         await page.locator('#tower .pot').nth(turn % 3).locator('[data-swap]').click()
         await page.wait_for_function('(t) => [...document.querySelectorAll("#tower .pot")].map((p) => p.dataset.line).join() !== t', arg=before)
         await page.wait_for_function(seen, timeout=3000)
-    # 첫 냄비의 화분은 그림이 따로 있다. 화분이 처음에 안 담긴 팀장님 쪽에서 끊고 담아 본다.
+    # 아래 목록에서 골라 담을 때도 새로 받을 그림이 없어야 한다. 화분이 처음에 안 담긴 팀장님 쪽에서 끊고 담아 본다.
     await ctx.set_offline(False)
     await page.goto(BASE + 'to/boss/')
     await page.wait_for_load_state('networkidle')
@@ -629,6 +629,103 @@ async def lend(page, ctx):
     await other.wait_for_function('(t) => [...document.querySelectorAll("#tower .pot")].map((p) => p.dataset.line).join() === t', arg=chosen)
     await other.wait_for_timeout(300)
     same(await other.evaluate(LINES), chosen, '새로 고친 뒤 세 줄')
+
+
+# ── 누가 떠오르세요? ──────────────────────────────────────────────────
+
+SHUT = "() => ({ shut: document.body.classList.contains('shut'), thing: !!document.querySelector('.pot .item').getClientRects().length, src: document.querySelector('.pot .src').checkVisibility() })"
+
+
+def counted(praise, week, at='2026-12-30', answers=6):
+    async def answer(route):
+        await route.fulfill(json={'at': at, 'week': week, 'lines': {}, 'answers': answers, 'praise': praise})
+    return answer
+
+
+@case('말만 보고 이름을 누르면 뚜껑이 열려 물건이 나오고, 그 말이 그분 추천서의 첫 냄비에 담긴다', phone=True)
+async def who(page, ctx):
+    asked = []
+    page.on('request', lambda r: asked.append(r.url) if '/api/' in r.url else None)
+    for wide, high in [(390, 844), (360, 640)]:
+        await page.set_viewport_size({'width': wide, 'height': high})
+        await page.goto(BASE + 'who/')
+        said = await page.inner_text('.pot .say')
+        same(await page.evaluate(SHUT), {'shut': True, 'thing': False, 'src': False}, '누르기 전')
+        await page.click('.names a:has-text("엄마")')
+        same(await page.evaluate(SHUT), {'shut': False, 'thing': True, 'src': True}, '누른 뒤')
+        assert '엄마는요?' in await page.inner_text('h1'), await page.inner_text('h1')
+        await page.wait_for_function("() => document.querySelector('#tower').classList.contains('open')")
+        await page.wait_for_timeout(700)
+        assert '화분에게 한 말입니다' in await page.inner_text('.pot .src'), await page.inner_text('.pot .src')
+        low = await page.evaluate("document.querySelector('#make').getBoundingClientRect().bottom")
+        assert low <= high, f'{wide}x{high} 에서 쓰러 가는 단추가 화면 밖 {low:.0f}px 에 있다'
+        assert await page.evaluate("document.querySelector('#lid').getBoundingClientRect().top") >= 0, '열린 뚜껑이 화면 밖에 있다'
+    same(sum('thing=plant' in u for u in asked), len(asked), '물건 이름만 보낸 요청')
+    # 다른 분으로 바꾸면 이름이 다시 나오고, 숨긴 이름까지 고를 수 있다
+    await page.click('[data-again]')
+    assert not await page.is_visible('#make'), '다시 고르는 동안 앞 사람의 단추가 남아 있다'
+    await page.click('[data-more]')
+    same(await page.locator('.names a:visible').count(), await page.locator('.names a').count(), '다 편 이름')
+    await page.click('.names a:has-text("할머니")')
+    assert '할머니는요?' in await page.inner_text('h1')
+    await page.click('#make')
+    await page.wait_for_function('(t) => document.querySelector("#tower .pot.first .say").textContent === t', arg=said)
+    assert '/to/grandma/' in page.url, page.url
+
+
+@case('칭찬 횟수는 지금 받은 답에서 다시 세고, 다른 주의 답이거나 덜 온 답이면 세어 둔 수를 둔다', noisy=True)
+async def who_count(page, ctx):
+    await page.goto(BASE + 'who/')
+    week, kept = await page.get_attribute('.setup[data-counted]', 'data-counted'), await page.locator('.tells .many').text_content()
+    for answer, want, told in [
+        (counted(77, week), '77번', '12월 30일에 답 6편을 받아 센 수입니다'), (counted(77, '2027-03-07'), kept, '모은 답'), (counted(0, week), kept, '모은 답'), (counted(20, week, answers=3), kept, '모은 답'),
+        (lambda r: r.fulfill(status=503, json={'error': 'busy'}), kept, '모은 답'), (lambda r: r.abort(), kept, '모은 답'),
+    ]:
+        await page.unroute('**/api/still/*')
+        await page.route('**/api/still/*', answer)
+        async with page.expect_request('**/api/still/*'):
+            await page.goto(BASE + 'who/')
+        await page.wait_for_timeout(300)
+        await page.click('.names a >> nth=0')
+        same(await page.inner_text('.tells .many'), want, '횟수')
+        assert told in await page.inner_text('#live'), await page.inner_text('#live')
+    # 첫 화면의 두 숫자도 세 줄을 확인하며 받은 답에서 센다. 말을 바꿔도 그 물건의 수가 선다.
+    await page.unroute('**/api/still/*')
+    await page.route('**/api/still/*', lambda r: counted({'iron-pot': 61, 'plant': 72}.get(r.request.url.split('thing=')[1], 83), week)(r))
+    await page.goto(BASE)
+    await page.wait_for_function("() => [...document.querySelectorAll('h1 .many')].map((a) => a.textContent).join() === '61번,72번'")
+    await page.locator('#tower .pot [data-swap]').first.click()
+    await page.wait_for_function("() => [...document.querySelectorAll('h1 .many')].map((a) => a.textContent).join() === '61번,83번'")
+
+
+@case('「누가 떠오르세요?」는 글쇠로도 고를 수 있고, 다음 말로 넘어가며, 친구에게는 답이 없는 글이 간다')
+async def who_keys(page, ctx):
+    await page.goto(BASE + 'who/')
+    await page.focus('.names a >> nth=0')
+    await page.keyboard.press('Enter')
+    same(await page.evaluate("document.activeElement.matches('[data-again]')"), True, '고른 뒤 초점')
+    await page.keyboard.press('Enter')
+    same(await page.evaluate("document.activeElement.getAttribute('aria-current')"), 'true', '다시 고를 때 초점')
+    await page.click('[data-share]')
+    await page.wait_for_function('() => window.copied')
+    copied = await page.evaluate('window.copied')
+    assert '반음지에서도 버팁니다' in copied and 'who/' in copied and '화분' not in copied, copied
+    seen = []
+    await page.reload()
+    for _ in range(6):
+        seen.append(await page.inner_text('.pot .say'))
+        same(await page.evaluate(SHUT), {'shut': True, 'thing': False, 'src': False}, page.url)
+        await page.click('.basin .more a')
+        await page.wait_for_load_state()
+    same((len(set(seen)), page.url), (6, BASE + 'who/'), '한 바퀴')
+
+
+@case('스크립트가 없으면 이름을 눌러 바로 그분 추천서로 간다', java_script_enabled=False)
+async def who_plain(page, ctx):
+    await page.goto(BASE)
+    await page.click('.start a:has-text("누가 떠오르세요?")')
+    await page.click('.names a >> nth=1')
+    assert '/to/mom/?with=' in page.url, page.url
 
 
 # ── 보내기 ────────────────────────────────────────────────────────────
@@ -749,7 +846,82 @@ async def save(page, ctx):
     assert head[:4] == b'\x89PNG' and int.from_bytes(head[16:20], 'big') == 1080, '폭 1080 PNG 여야 한다'
 
 
-@case('어떤 말이 담겨도 저장한 그림에서 물건이 글을 가리지 않는다')
+# 냄비에 그려진 꽃이나 물건의 색 있는 점이 글의 네모 안에 들면 그 글을 돌려준다.
+STAINED = '''async (pots) => {
+  const seen = window.__ink ??= new Map(), out = [];
+  const inkOf = async (img) => {
+    if (seen.has(img.src)) return seen.get(img.src);
+    await img.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: 200, height: 200 }), x = c.getContext('2d'), k = 200 / Math.max(img.naturalWidth, img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    x.drawImage(img, (200 - w) / 2, 200 - h, w, h);
+    const { data } = x.getImageData(0, 0, 200, 200);
+    seen.set(img.src, (l, t, r, b) => {
+      for (let y = Math.max(0, Math.floor(t)); y < Math.min(200, b); y++) for (let q = Math.max(0, Math.floor(l)); q < Math.min(200, r); q++) if (data[(y * 200 + q) * 4 + 3] > 60) return true;
+      return false;
+    });
+    return seen.get(img.src);
+  };
+  for (const pot of pots ?? document.querySelectorAll('.pot')) {
+    const img = pot.querySelector('.item img');
+    if (!img?.offsetParent) continue;
+    const has = await inkOf(img), i = img.parentElement.getBoundingClientRect(), k = 200 / i.width;
+    for (const e of pot.querySelectorAll('.say, .src b, .src .q, .acts > *, .names > *')) {
+      const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), text = document.createRange(), rows = [];
+      while (words.nextNode()) {
+        text.selectNode(words.currentNode);
+        rows.push(...text.getClientRects());
+      }
+      // 줄 위아래의 빈 자리는 빼고 글자가 있는 높이만 본다.
+      if (rows.some((r) => has((r.left - i.left) * k, (r.top + r.height * .2 - i.top) * k, (r.right - i.left) * k, (r.bottom - r.height * .2 - i.top) * k))) out.push(`${innerWidth} ${location.pathname} ${e.textContent}`);
+    }
+  }
+  return out;
+}'''
+
+
+@case('어떤 말이 담겨도 화면의 냄비에서 그림이 글을 가리지 않는다')
+async def clear_pots(page, ctx):
+    things = json.loads((pathlib.Path(__file__).parent.parent / 'data/things.json').read_text(encoding='utf-8'))
+    await page.emulate_media(reduced_motion='reduce')
+    await page.goto(BASE)
+    await opened(page)
+    for wide in [320, 360, 390, 768, 1024, 1440]:
+        await page.set_viewport_size({'width': wide, 'height': 800})
+        bad = await page.evaluate('''async () => {
+          const { base, v } = document.documentElement.dataset, look = STAINED;
+          const { given, loadSite } = await import(`${base}a/${v}/app/env.js`), { FLOWERS, potInner } = await import(`${base}a/${v}/lib/tower.js`);
+          const site = await loadSite(), pots = [...document.querySelectorAll('#tower .pot')], bad = [];
+          for (const id of site.lines.keys()) {
+            pots.forEach((p, i) => { p.innerHTML = potInner(given(site, id, { flower: FLOWERS[i], swap: '첫째 냄비' })); });
+            bad.push(...await look(pots));
+          }
+          return bad;
+        }'''.replace('STAINED', STAINED))
+        same(bad[:4], [], f'폭 {wide} 에서 그림에 가린 글 {len(bad)}곳')
+    for path in ['who/', 'found/', 'room/kitchen/', 'when/new-year/', 'how/'] + [f"thing/{t['id']}/" for t in things]:
+        await page.goto(BASE + path)
+        for wide in [320, 390, 1440]:
+            await page.set_viewport_size({'width': wide, 'height': 800})
+            same(await page.evaluate(STAINED), [], '그림에 가린 글')
+    # 「누가 떠오르세요?」는 뚜껑을 연 뒤와 이름을 다시 고를 때도 본다.
+    turn, seen = BASE + 'who/', []
+    while turn not in seen:
+        seen.append(turn)
+        await page.goto(turn)
+        following = await page.locator('.guess .more a').first.evaluate('(a) => a.href')
+        await page.locator('.names a').first.click()
+        for again in [False, True]:
+            if again:
+                await page.locator('[data-again]').click()
+            for wide in [320, 360, 390, 768, 1024, 1440]:
+                await page.set_viewport_size({'width': wide, 'height': 800})
+                same(await page.evaluate(STAINED), [], f'{turn} 폭 {wide} 에서 그림에 가린 글')
+        turn = following
+    same(len(seen), 6, '「누가 떠오르세요?」의 말')
+
+
+@case('어떤 말이 담겨도 저장한 그림에서 꽃이 글을 가리지 않는다')
 async def clear_card(page, ctx):
     await page.goto(BASE)
     hidden = await page.evaluate('''async () => {
@@ -759,29 +931,35 @@ async def clear_card(page, ctx):
       const paint = CanvasRenderingContext2D.prototype, { drawImage, fillText } = paint;
       const site = await loadSite(), ids = [...site.lines.keys()], hidden = [];
       let words, things;
+      // 뚜껑처럼 기울여 그린 것도 종이 위의 자리로 잰다.
+      const onPaper = (x, l, t, r, b) => {
+        const m = x.getTransform(), at = [[l, t], [r, t], [l, b], [r, b]].map(([p, q]) => m.transformPoint(new DOMPoint(p, q)));
+        return [Math.min(...at.map((p) => p.x)), Math.min(...at.map((p) => p.y)), Math.max(...at.map((p) => p.x)), Math.max(...at.map((p) => p.y))];
+      };
       paint.fillText = function (text, x, y) {
         const m = this.measureText(text);
-        words.push([text, x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]);
+        words.push([text, ...onPaper(this, x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent)]);
         fillText.call(this, text, x, y);
       };
-      // 그림 둘레의 빈칸(열두 칸 가운데 한 칸)은 빼고 잰다.
-      paint.drawImage = function (img, x, y, w, h) {
-        things.push([img.src.split('/').pop(), x + w / 12, y + h / 12, x + (w * 11) / 12, y + (h * 11) / 12]);
-        drawImage.call(this, img, x, y, w, h);
+      // 글을 가릴 수 있는 것은 꽃이다. 냄비와 뚜껑은 글이 올라가는 바탕이라 뺀다.
+      paint.drawImage = function (img, ...at) {
+        const name = img.src.split('/').pop(), [x, y, w, h] = at.slice(-4);
+        if (/^(poppy|daisy|sprig)/.test(name)) things.push([name, ...onPaper(this, x, y, x + w, y + h)]);
+        drawImage.call(this, img, ...at);
       };
       for (let i = 0; i < ids.length; i++) {
         words = [];
         things = [];
         await drawCard({ title: '아빠 추천서', from: '', when: '', strokes: [], text: '고마워요', whom: '아빠에게' }, [0, 1, 2].map((k) => given(site, ids[(i + k) % ids.length])));
-        // 첫 물건은 기울어진 뚜껑 뒤에 있다. 여기서는 제 냄비 구석에 선 둘만 본다.
-        for (const [name, l, t, r, b] of things.slice(1)) {
+        if (things.length !== 3) hidden.push(`꽃이 ${things.length}송이`);
+        for (const [name, l, t, r, b] of things) {
           for (const [text, wl, wt, wr, wb] of words) if (wl < r && wr > l && wt < b && wb > t) hidden.push(`${name} : ${text}`);
         }
       }
       return [ids.length, hidden];
     }''')
     assert hidden[0] > 150, f'말이 {hidden[0]}줄뿐이다'
-    same(hidden[1][:3], [], '물건에 가린 글')
+    same(hidden[1][:3], [], '꽃에 가린 글')
 
 
 @case('종이에 찍어도 말이 어디서 왔는지 남는다')
@@ -856,6 +1034,13 @@ async def offline(page, ctx):
     await page.unroute('**/data/site.json*')
     await page.click('#retry')
     await page.wait_for_function(LETTER)
+    # 「누가 떠오르세요?」에서 고른 말을 못 받으면 알리고, 새로 고치면 담긴다
+    await page.route('**/data/site.json*', lambda r: r.abort())
+    await page.goto(BASE + 'to/mom/?with=Ik9B')
+    await page.wait_for_function("() => document.querySelector('#toast').textContent.includes('고르신 말을 가져오지 못했습니다')")
+    await page.unroute('**/data/site.json*')
+    await page.reload()
+    await page.wait_for_function('(t) => document.querySelector("#tower .pot.first .say").textContent === t', arg='반음지에서도 버팁니다.')
 
 
 @case('추천서가 늦게 열리면 여는 중이라고 말한다')
@@ -995,7 +1180,7 @@ async def now_offline(page, ctx):
     # 가로챈 요청은 끊긴 뒤에도 답이 온다. 그 답도 같이 끊는다.
     await page.route('**/api/still/*', lambda r: r.abort('internetdisconnected'))
     await ctx.set_offline(True)
-    await page.locator('#tower .pot.steel [data-swap]').click()
+    await page.locator('#tower .pot.blue [data-swap]').click()
     await page.wait_for_function(NOW, arg='끊겼습니다')
     await page.unroute('**/api/still/*')
     await ctx.set_offline(False)
@@ -1009,10 +1194,10 @@ async def slow(page, ctx):
         await route.continue_()
     await page.route('**/data/site.json*', late)
     await page.goto(BASE)
-    button = page.locator('#tower .pot.steel [data-swap]')
+    button = page.locator('#tower .pot.blue [data-swap]')
     await button.click()
-    await page.wait_for_function("() => document.querySelector('#tower .pot.steel [data-swap]').textContent === '찾는 중'")
-    await page.wait_for_function("() => document.querySelector('#tower .pot.steel [data-swap]').textContent === '다른 말'")
+    await page.wait_for_function("() => document.querySelector('#tower .pot.blue [data-swap]').textContent === '찾는 중'")
+    await page.wait_for_function("() => document.querySelector('#tower .pot.blue [data-swap]').textContent === '다른 말'")
 
 
 @case('이름과 마지막 줄에 넣은 코드는 글자로만 보인다')
@@ -1032,7 +1217,7 @@ async def inject(page, ctx):
 @case('다 쓴 보기에만 지어냈다는 띠가 붙는다')
 async def sample(page, ctx):
     await page.goto(BASE)
-    link = urljoin(BASE, await page.locator('.start a', has_text='완성된 추천서 보기').get_attribute('href'))
+    link = urljoin(BASE, await page.locator('.start a', has_text='완성본 보기').get_attribute('href'))
     await fresh(page, link)
     await page.wait_for_function(LETTER)
     assert await page.locator('#sampleNote').is_visible() and await page.locator('#playpad').is_visible()
@@ -1441,7 +1626,7 @@ async def pictures(page, ctx):
 
 @case('폭 195 부터 1920 까지 옆으로 넘치지 않는다')
 async def widths(page, ctx):
-    for path in ['', 'to/grandpa/', 'thing/', 'thing/iron-pot/', 'room/', 'room/bar/', 'when/', 'when/new-year/', 'when/birthday/', 'found/', 'how/', 'r/dad/', '404.html']:
+    for path in ['', 'who/', 'who/zB0w/', 'to/grandpa/', 'thing/', 'thing/iron-pot/', 'room/', 'room/bar/', 'when/', 'when/new-year/', 'when/birthday/', 'found/', 'how/', 'r/dad/', '404.html']:
         await page.goto(BASE + path)
         # html 의 overflow-x:clip 이 넘침을 감춘다. 잴 때만 푼다.
         await page.evaluate("document.documentElement.style.overflowX = 'visible'")
@@ -1638,7 +1823,7 @@ async def unpause(page, ctx):
 @case('움직임을 줄인 기기의 보기 추천서는 멈췄다는 말을 처음부터 적어 둔다', reduced_motion='reduce')
 async def pause_still(page, ctx):
     await page.goto(BASE)
-    await fresh(page, urljoin(BASE, await page.locator('.start a', has_text='완성된 추천서 보기').get_attribute('href')))
+    await fresh(page, urljoin(BASE, await page.locator('.start a', has_text='완성본 보기').get_attribute('href')))
     await page.wait_for_function(LETTER)
     same(await page.inner_text('#pause'), '막내가 쓰다가 잠깐 멈췄습니다.', '멈췄다는 말')
     await written(page, '고마워요')

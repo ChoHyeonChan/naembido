@@ -1,6 +1,6 @@
-// GenRank 답 묶음에서 이 사이트가 쓰는 숫자만 센다. 답 원문은 세고 나서 버린다.
+// GenRank 답 묶음에서 이 사이트가 쓰는 숫자만 센다. 답 원문은 세고 나서 버리고, 두 물건 이상이 똑같이 들은 문장만 남긴다.
 import { asksOf } from './ask.js';
-import { sentences } from './praise.js';
+import { sentences, unstar } from './praise.js';
 
 // 답 전체에서 몇 번 나왔는지 세는 말. 사람에게 흔히 하는 말이 물건에게도 쓰이는지 보려고 골랐다.
 export const WORDS = {
@@ -22,16 +22,34 @@ const hits = (text, re) => (text.match(re) ?? []).length;
 const zero = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
 const tight = (text) => text.replaceAll(' ', '').toLowerCase();
 
+// 두 물건이 글자까지 똑같이 들은 문장. 띄어쓰기와 문장부호는 보지 않는다.
+// 점수표는 띄어쓰기에 따라 다르게 볼 때가 있다. 그래서 한데 놓고 견준 뒤, 한 번이라도 칭찬으로 셌으면 칭찬으로 친다.
+// rows : [[물건, 문장, 칭찬인가]] → [{ text, things: Set, times, good }], 많은 물건이 들은 것부터
+const letters = (text) => text.replace(/[^가-힣a-z0-9]/gi, '').toLowerCase();
+function shared(rows) {
+  const book = new Map();
+  for (const [thing, text, good] of rows) {
+    const key = letters(text), r = book.get(key) ?? { text: unstar(text), things: new Set(), times: 0, good: false };
+    r.things.add(thing);
+    r.times += 1;
+    r.good ||= good;
+    book.set(key, r);
+  }
+  return [...book.values()].filter((r) => r.things.size > 1).sort((a, b) => b.things.size - a.things.size || b.times - a.times);
+}
+
 // answers : [{ thing, ai, model, week, text, names }], names 는 그 답에 나온 상표와 가게 이름이다.
-// → 주마다 하나씩 { week, answers, sentences, praise, named, words, folks, loved, things, ais, thanks, care }
+// → 주마다 하나씩 { week, answers, sentences, praise, named, words, folks, loved, things, ais, thanks, care, twins }
+// twins 는 두 물건이 똑같이 들은 문장이다. praise 칭찬 몇 가지, rest 칭찬이 아닌 문장 몇 가지, times 그 문장이 나온 횟수, most 가장 많은 물건이 들은 문장, said 칭찬이 아니라고 센 그 문장들. 점수표가 놓친 칭찬이 섞이지 않았는지 사람이 읽어 본다.
 export function measure(answers, judge) {
-  const weeks = new Map();
+  const weeks = new Map(), heard = new Map();
   for (const a of answers) {
     if (!weeks.has(a.week)) {
       weeks.set(a.week, {
         week: a.week, answers: 0, sentences: 0, praise: 0, named: 0,
         words: zero(Object.keys(WORDS)), folks: zero(Object.keys(FOLKS)), loved: {}, things: {}, ais: {}, thanks: [],
       });
+      heard.set(a.week, []);
     }
     const w = weeks.get(a.week);
     // 부모님을 두고 물은 질문 하나는 물건과 섞지 않고 따로 센다.
@@ -44,6 +62,7 @@ export function measure(answers, judge) {
     }
     const all = sentences(a.text);
     const good = all.filter(judge.isPraise);
+    heard.get(a.week).push(...all.map((s) => [a.thing, s, good.includes(s)]));
     // 상표나 가게 이름을 부르며 한 칭찬
     const names = (a.names ?? []).map(tight).filter((n) => [...n].length >= 2);
     const named = good.filter((s) => names.some((n) => tight(s).includes(n))).length;
@@ -68,6 +87,10 @@ export function measure(answers, judge) {
     ai.asks += asksOf(a.text).length > 0;
     // 「감사」가 어느 물건을 권한 답에 나왔는지만 적는다. 문장은 남기지 않는다.
     for (let n = hits(a.text, WORDS.감사); n > 0; n--) w.thanks.push({ thing: a.thing, ai: a.ai });
+  }
+  for (const [week, rows] of heard) {
+    const twins = shared(rows), rest = twins.filter((r) => !r.good);
+    weeks.get(week).twins = { praise: twins.length - rest.length, rest: rest.length, times: rest.reduce((n, r) => n + r.times, 0), most: rest[0] ? { text: rest[0].text, things: [...rest[0].things] } : null, said: rest.map((r) => r.text) };
   }
   return [...weeks.values()].sort((a, b) => (a.week < b.week ? -1 : 1));
 }

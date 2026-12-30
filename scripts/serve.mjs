@@ -9,7 +9,7 @@ import { still } from '../api/still.js';
 const port = Number(process.argv.find((a) => /^\d+$/.test(a))) || 4173;
 const siteUrl = `http://localhost:${port}/`;
 const OUT = fileURLToPath(new URL('../dist/', import.meta.url));
-const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', ics: 'text/calendar; charset=utf-8', xml: 'application/xml; charset=utf-8', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8' };
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', ics: 'text/calendar; charset=utf-8', xml: 'application/xml; charset=utf-8', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8' };
 const headers = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers;
 
 // 쪽을 만드는 코드도 고칠 수 있게 빌드는 늘 새 프로세스에서 한다.

@@ -1,10 +1,10 @@
 // 추천서를 받아 보는 쪽(/r/…/). 내용은 주소의 # 뒤에만 있어서, 여기서는 빈 냄비만 만든다.
 import { genrank } from '../lib/html.js';
 import { inviteOf, titleOf, whyOf } from '../lib/people.js';
-import { ear, lidSize } from '../lib/tower.js';
+import { lidSize } from '../lib/tower.js';
 import { statePot } from './art.js';
 import { lid } from './letter.js';
-import { BRAND, LOGO, shell } from './shell.js';
+import { BRAND, shell } from './shell.js';
 
 export function readPage(ctx, person) {
   const state = (id, h, text, extra = '') => `<section class="sheet" id="${id}" hidden>${statePot[id]}<h1>${h}</h1><p class="lead">${text}</p>${extra}</section>`;
@@ -15,21 +15,20 @@ export function readPage(ctx, person) {
 <div class="strip" id="peekNote" hidden><p>아직 안 보냈습니다. <span id="peekWhom"></span>는 이렇게 보입니다.</p><button type="button" id="goBack">돌아가서 보내기</button></div>
 <div class="stage">
 <header class="top">
-<div class="bar"><span class="brand">${LOGO}${BRAND}</span></div>
+<div class="bar"><span class="brand">${BRAND}</span></div>
 <h1 class="read-h" id="read-head" hidden><span class="setup" id="why"></span> <span class="punch" id="whose"><span id="who"></span> <span id="what"></span></span></h1>
 <h1 class="read-h" id="openHead"><span class="setup">${whyOf(person)}</span> <span class="punch">${title}가 왔습니다.</span></h1>
 </header>
 <div class="tower shut" id="opening">
 ${lid(`<p class="${lidSize(title).trim()}">${title}</p>`, 'shutLid')}
-<div class="pot gold first">${ear('l')}${ear('r')}<div class="rim"></div><div class="body"><p class="say m" role="status">여는 중입니다.</p></div></div>
+<div class="pot red first"><div class="body"><p class="say m" role="status">여는 중입니다.</p></div></div>
 </div>
 <main class="tower" id="tower" hidden><span id="main"></span>
 ${lid('<h2 id="name"></h2><p class="from" id="fromOut"></p>')}
-<article class="pot gold first"></article>
-<article class="pot steel"></article>
+<article class="pot red first"></article>
+<article class="pot blue"></article>
 <article class="pot green"></article>
 <section class="bowl" aria-label="직접 쓴 마지막 줄">
-<div class="rim"></div>
 <div class="in">
 <p class="ask"><strong id="hand">보낸 분이 직접 썼습니다.</strong></p>
 <div class="pad play" id="playpad"><canvas id="play" role="img" aria-label="보낸 사람이 손으로 쓴 마지막 줄"></canvas></div>
@@ -39,7 +38,6 @@ ${lid('<h2 id="name"></h2><p class="from" id="fromOut"></p>')}
 <p class="when-out" id="whenOut"></p>
 <p class="acts" id="replayBox" hidden><button type="button" id="replay">글씨 다시 보기</button></p>
 </div>
-<div class="foot"></div>
 </section>
 </main>
 </div>

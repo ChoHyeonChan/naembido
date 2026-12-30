@@ -3,9 +3,10 @@ import { esc, fullDay, genrank } from '../lib/html.js';
 
 export const BRAND = '냄비도 듣는 칭찬';
 export const SAY = 'AI가 물건에게 한 말로 쓰는 추천서';
-export const LOGO = '<svg viewBox="0 0 48 40" aria-hidden="true"><path fill="#D99C1E" d="M9 16C1 14 0 30 9 29v-4c-4 0-4-6 0-5zM39 16c8-2 9 14 0 13v-4c4 0 4-6 0-5z"/><path fill="#F4C03C" d="M8 15h32v13a10 10 0 0 1-10 10H18A10 10 0 0 1 8 28z"/><path fill="#FFDD7E" d="M7 12.5Q24-1 41 12.5V15H7z"/><rect x="19" y="0" width="10" height="6" rx="3" fill="#BE2F1C"/></svg>';
+// 작은 법랑 냄비. 파비콘과 「세어 보니」의 냄비 더미에 쓴다.
+export const LOGO = '<svg viewBox="0 0 48 40" aria-hidden="true"><path fill="none" stroke="#B5382A" stroke-width="3.2" d="M9 20H5.5a3.4 3.4 0 0 0 0 6.8H9M39 20h3.5a3.4 3.4 0 0 1 0 6.8H39"/><path fill="#fff" d="M7.5 16h33v13a9 9 0 0 1-9 9h-15a9 9 0 0 1-9-9zM9 13C10 7 16 4.6 24 4.6S38 7 39 13z"/><path fill="#B5382A" d="M7.6 12.6h32.8a1.9 1.9 0 0 1 0 3.8H7.6a1.9 1.9 0 0 1 0-3.8zM21.5.6h5a2.4 2.4 0 0 1 0 4.8h-5a2.4 2.4 0 0 1 0-4.8z"/><circle cx="24" cy="27" r="5" fill="#B5382A"/><circle cx="24" cy="27" r="1.7" fill="#fff"/></svg>';
 // say 를 주면 이름 밑에 무엇을 하는 곳인지 한 줄을 더 적는다. 처음 온 사람이 가장 먼저 여는 추천서 쪽에서 쓴다.
-export const brand = (base, say) => `<a class="brand" href="${base}">${LOGO}${say ? `<span>${BRAND}<small>${say}</small></span>` : BRAND}</a>`;
+export const brand = (base, say) => `<a class="brand" href="${base}">${say ? `<span>${BRAND}<small>${say}</small></span>` : BRAND}</a>`;
 
 // 쪽 안에 적은 꾸밈은 지문이 맞는 그 하나만 통한다.
 const csp = (seal) => `default-src 'none'; script-src 'self'; style-src 'self' '${seal}'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
@@ -50,7 +51,7 @@ ${index ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content=
 <meta name="twitter:card" content="summary_large_image">
 <meta name="format-detection" content="telephone=no">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#F79DB2">
+<meta name="theme-color" content="#BDD3CA">
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="${ctx.base}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${ctx.base}icon-180.png">

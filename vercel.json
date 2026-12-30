@@ -5,7 +5,7 @@
   "installCommand": "",
   "outputDirectory": "dist",
   "trailingSlash": true,
-  "functions": { "api/still.js": { "includeFiles": "data/{ais.json,things.json,lines.json,fresh/*.json}", "maxDuration": 10 } },
+  "functions": { "api/still.js": { "includeFiles": "data/{ais.json,things.json,lines.json,praise.json,fresh/*.json}", "maxDuration": 10 } },
   "headers": [
     {
       "source": "/(.*)",
@@ -21,7 +21,7 @@
     },
     { "source": "/a/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(art|og)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/(art|og|pots)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
     { "source": "/cal/(.*).ics", "headers": [{ "key": "Content-Type", "value": "text/calendar; charset=utf-8" }] }
   ]
 }

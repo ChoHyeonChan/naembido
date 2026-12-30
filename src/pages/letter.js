@@ -7,14 +7,15 @@ import { LIMIT } from '../lib/letter.js';
 import { askOf, birthOf, hintOf, punchSize, saidOf, signOf, sinceOf, titleOf, toOf } from '../lib/people.js';
 import { NOW_FIRST } from '../lib/now.js';
 import { suits } from '../lib/swap.js';
-import { SEATS, lidSize, potInner } from '../lib/tower.js';
+import { FLOWERS, SEATS, lidSize, potInner } from '../lib/tower.js';
 import { birthRow, comingDays, dayRows } from './days.js';
 import { wordsFor, wordsNew } from './parts.js';
 import { ends, inside } from './rooms.js';
 import { BRAND, SAY, brand, shell } from './shell.js';
+import { aloneCard, aloneOf } from './alone.js';
 import { askedCard, askedHead, mostAsked } from './asked.js';
 
-export const lid = (inner, id = 'lid') => `<div class="lid" id="${id}"><div class="knob"></div><div class="dome">${inner}</div><div class="lip"></div></div>`;
+export const lid = (inner, id = 'lid') => `<div class="lid" id="${id}"><div class="dome">${inner}</div></div>`;
 
 // 머리띠는 자리가 좁다. 「새해 첫 출근날까지 2일」은 휴대폰에서 이름 밑의 한 줄을 두 줄로 꺾는다.
 const brief = (name) => name.replace('새해 첫 출', '첫 출');
@@ -45,8 +46,8 @@ function homeStore(ctx, person) {
   const { most, least } = ends(inside(ctx));
   const kitchen = ctx.rooms.find((r) => r.id === 'kitchen');
   const other = most.includes(kitchen) ? least[0] : kitchen;
-  const w = ctx.latest, a = mostAsked(ctx), art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
-  return `${a ? askedCard(ctx, a) : ''}<h2>다음에 쓸 날</h2>
+  const w = ctx.latest, one = aloneOf(ctx), a = one ?? mostAsked(ctx), art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
+  return `${one ? aloneCard(ctx, one) : a ? askedCard(ctx, a) : ''}<h2>다음에 쓸 날</h2>
 <p class="lead">휴대폰 달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <a class="nb" href="${ctx.base}when/">다른 날 보기</a></p>
 <ul class="days" data-show="2">${dayRows(ctx, comingDays(ctx).slice(0, 5), 2)}${birthRow(ctx)}</ul>
 ${freshStore(ctx, person, fresh)}
@@ -87,17 +88,16 @@ export function writePage(ctx, person, home) {
   const body = `${note}<div class="stage">
 <header class="top">
 <div class="bar">${brand(ctx.base, SAY)}<a class="season" id="season" href="${ctx.base}when/${soon[0].id}/" data-days="${esc(JSON.stringify(soon.map((d) => [d.date, brief(d.name), d.id])))}">${dayName(soon[0].date)} ${brief(soon[0].name)}</a></div>
-<h1><span class="setup">AI가 ${weekWord(pot.when, pot.week, '에')} <span class="nb">${praisedOf(ctx.thing(POT))},</span><br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
+<h1><span class="setup" data-counted="${pot.week}">AI가 ${weekWord(pot.when, pot.week, '에')} <span class="nb">${praisedOf(ctx.thing(POT))},</span><br><span id="beside">${praisedOf(beside)}</span> 칭찬했습니다.</span><span class="punch${punchSize(person)}" id="punch" aria-live="polite">${askOf(person)}</span></h1>
 <p class="lead"><a href="${genrank.home}" target="_blank" rel="noopener">GenRank.com</a><span class="held">이 모은</span> 답 ${ctx.latest.answers}편에 <span id="said">${keep(sinceOf(person))}</span> <span class="lent">물건이 들은 말을 <span id="whom">${toOf(person)}</span> 옮겼습니다.</span></p>
-<p class="start"><a class="go" href="#last">한 줄 쓰기</a><a class="nb" href="${ctx.sample}">완성된 추천서 보기</a></p>
+<p class="start"><a class="go" href="#last">한 줄 쓰기</a><a class="nb" href="${ctx.sample}">${home ? '완성본 보기' : '완성된 추천서 보기'}</a>${home ? `<a class="nb" href="${ctx.base}who/">누가 떠오르세요?</a>` : ''}</p>
 <nav class="who-pick" id="pick" aria-label="추천서를 받을 사람">${picks}</nav>
 ${home ? `<figure class="qr"><img src="${ctx.base}qr.svg" alt="naembido.vercel.app 을 휴대폰으로 여는 QR 코드" width="112" height="112" loading="lazy"><figcaption>손가락으로 쓰려면<br>휴대폰으로 여세요.</figcaption></figure>
 ` : ''}</header>
 <main class="tower" id="tower"><span id="main"></span>
 ${lid(`<h2 id="name" class="${lidSize(titleOf(person)).trim()}">${titleOf(person)}</h2>`)}
-${lines.map((line, i) => `<article class="pot ${['gold first wait', 'steel', 'green'][i]}" data-line="${line.id}">${potInner({ line, thing: ctx.thing(line.thing), ai: ctx.ai(line.ai), base: ctx.base, live: ctx.live, first: i === 0, swap: SEATS[i] })}</article>`).join('\n')}
+${lines.map((line, i) => `<article class="pot ${['red first wait', 'blue', 'green'][i]}" data-line="${line.id}">${potInner({ line, thing: ctx.thing(line.thing), ai: ctx.ai(line.ai), base: ctx.base, live: ctx.live, flower: FLOWERS[i], swap: SEATS[i] })}</article>`).join('\n')}
 <section class="bowl" id="last" aria-label="직접 쓰는 마지막 줄">
-<div class="rim"></div>
 <div class="in">
 <p class="now" id="now" role="status"><span>${NOW_FIRST}</span> <button type="button" hidden>다시 묻기</button></p>
 ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="${ctx.base}found/">답 ${ctx.latest.answers}편</a>에 ${keep(`「고맙다」는 ${thanks ? `${thanks}번${thanks < 10 ? '뿐이었습니다' : ' 나왔습니다'}.` : '한 번도 없었습니다.'}`)}</p>
@@ -111,7 +111,6 @@ ${got}<p class="ask"><strong>이 줄은 직접 써 주세요.</strong><a href="$
 <p class="pad-to" id="padTo">${toOf(person)} 할 말입니다.</p>
 <noscript><p>손으로 쓰고 보내려면 자바스크립트를 켜 주세요.</p></noscript>
 </div>
-<div class="foot"></div>
 </section>
 </main>
 </div>

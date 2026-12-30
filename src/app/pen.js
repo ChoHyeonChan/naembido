@@ -4,6 +4,8 @@ import { PAD, tidy } from '../lib/ink.js';
 // 받는 화면과 그림에서 글씨 칸의 높이. 글씨가 있는 데까지만 남기되 너무 납작해지지 않게 한다.
 export const inkHeight = (strokes) => Math.min(PAD.h, Math.max(212, ...strokes.flatMap((s) => s.map((p) => p[1] + 12))));
 const WIDTH = 9.2;
+// 코발트 잉크. styles/first.css 의 --pen 과 같다.
+export const PEN = '#26418F';
 // 쓰다가 2.5초 넘게 멈춘 자리는 1, 6초를 넘긴 자리는 2로 적고, 다시 쓸 때 1.1초와 1.8초를 쉰다.
 // 더 짧은 쉼은 글자 사이마다 있어서 안 담는다. 되살리면 화면이 버벅이는 것처럼 보인다.
 const PAUSE = [2500, 6000], REST = [0, 1100, 1800], MAX_REST = 4000;
@@ -43,7 +45,7 @@ export function drawStroke(x, p, upto = p.length, width = WIDTH) {
   for (let i = 1; i < n; i++) run.push(run[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   const all = run[n - 1];
   const half = (d) => (width / 2) * (all < 10 ? 1 : Math.min(1.1, 0.84 + d / 80) * Math.min(1, 0.58 + (all - d) / 42));
-  x.fillStyle = '#32121A';
+  x.fillStyle = PEN;
   for (const i of [0, n - 1]) {
     x.beginPath();
     x.arc(p[i][0], p[i][1], half(run[i]), 0, 7);

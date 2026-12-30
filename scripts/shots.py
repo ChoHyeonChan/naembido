@@ -23,7 +23,10 @@ PHONE = dict(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=T
 
 
 def keep(picture, name):
-    picture = picture.convert('RGB').quantize(colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    # 법랑의 완만한 그늘은 색을 그냥 줄이면 계단이 된다. 고른 256색을 흩뿌려 입힌다.
+    picture = picture.convert('RGB')
+    colors = picture.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, kmeans=3)
+    picture = picture.quantize(palette=colors, dither=Image.Dither.FLOYDSTEINBERG)
     out = ROOT / 'docs' / f'{name}.png'
     out.parent.mkdir(exist_ok=True)
     picture.save(out, 'PNG', optimize=True)
@@ -158,6 +161,19 @@ async def asked(browser):
     )
 
 
+async def guess(browser):
+    """말만 먼저 보는 화면과, 이름을 눌러 뚜껑이 열린 화면. GenRank.com 에 묻지 않고 월요일에 센 수를 그대로 쓴다."""
+    page = await browser.new_page(**PHONE)
+    await page.route('**/api/still/*', lambda route: route.abort())
+    await page.goto(BASE + 'who/')
+    await page.wait_for_timeout(900)
+    await shoot(page, 'guess')
+    await page.click('.names a:has-text("엄마")')
+    await opened(page)
+    await page.wait_for_timeout(2200)
+    await shoot(page, 'guess-open')
+
+
 async def pages(browser):
     async def phone(name, path, look=None):
         page = await browser.new_page(**PHONE)
@@ -245,7 +261,7 @@ async def main():
         if '--sizes' in sys.argv:
             return await browser.close()
         url = await letter(browser)
-        await asyncio.gather(turns(browser), trouble(browser, url), asked(browser), pages(browser))
+        await asyncio.gather(turns(browser), trouble(browser, url), asked(browser), guess(browser), pages(browser))
         await browser.close()
 
 

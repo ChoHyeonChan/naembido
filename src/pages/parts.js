@@ -4,7 +4,7 @@ import { titleOf } from '../lib/people.js';
 import { potInner } from '../lib/tower.js';
 import { brand } from './shell.js';
 
-export const heroPot = (ctx, line, color = 'gold') => `<div class="hero-thing"><article class="pot ${color}">${potInner({ line, thing: ctx.thing(line.thing), ai: ctx.ai(line.ai), base: ctx.base, live: ctx.live })}</article></div>`;
+export const heroPot = (ctx, line, color = 'red') => `<div class="hero-thing"><article class="pot ${color} stamp">${potInner({ line, thing: ctx.thing(line.thing), ai: ctx.ai(line.ai), base: ctx.base, live: ctx.live })}</article></div>`;
 
 // 글이 있는 쪽의 뼈대. PC 에서는 오른쪽에 냄비가 선다.
 export const sheet = (ctx, { head, hero = '', rest = '' }) => `<main class="sheet${hero ? ' split' : ''}" id="main"><div class="head">${brand(ctx.base)}
@@ -48,10 +48,10 @@ export const wordsOf = (ctx, lines) => `<ul class="words plainly">${lines.map((l
   does: `<span>건넬 사람</span><span class="folk">${(l.to.length ? ctx.shown.filter((p) => l.to.includes(p.id)) : ctx.shown.slice(0, 5)).map((p) => pick(ctx, p, l, p.name, ` aria-label="이 말로 ${esc(titleOf(p))} 쓰기"`)).join('')}</span>`,
 })).join('')}</ul>`;
 
-// 새로 들은 말은 작은 냄비에 하나씩. 지금 고른 사람의 첫 냄비에 담는다. 다른 사람에게 어울리는 말이면 그 사람 추천서에 담는다.
-export const wordsNew = (ctx, lines, p) => `<ul class="heard">${lines.map((l, i) => {
+// 새로 들은 말. 고르면 지금 받을 사람의 첫 냄비에 담는다. 다른 사람에게 어울리는 말이면 그 사람 추천서에 담는다.
+export const wordsNew = (ctx, lines, p) => `<ul class="heard">${lines.map((l) => {
   const who = l.to.length && !l.to.includes(p.id) ? ctx.person(l.to[0]) : p;
-  return `<li><article class="pot ${['green', 'gold', 'steel'][i % 3]}">${potInner({ line: l, thing: ctx.thing(l.thing), ai: ctx.ai(l.ai), base: ctx.base, live: ctx.live })}</article>${who === p ? pick(ctx, p, l, '이 말로 시작하기') : pick(ctx, who, l, `${titleOf(who)} 쓰기`, ` data-for="${who.id}"`)}</li>`;
+  return `<li><a href="${ctx.base}thing/${l.thing}/" aria-label="${esc(ctx.thing(l.thing).name)}"><img src="${ctx.base}art/${l.thing}.svg" alt="" loading="lazy" width="84" height="84"></a><p class="say">${esc(l.text)}</p><p class="by">${from(ctx, l)} ${original(ctx, l)}</p>${who === p ? pick(ctx, p, l, '이 말로 시작하기') : pick(ctx, who, l, `${titleOf(who)} 쓰기`, ` data-for="${who.id}"`)}</li>`;
 }).join('')}</ul>`;
 
 // 날짜 쪽에 붙이는 한 사람의 첫 세 줄

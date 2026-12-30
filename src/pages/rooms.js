@@ -52,7 +52,7 @@ export function roomPage(ctx, room) {
     head: `<h1>${josa(room.name, '은는')} 100문장에 ${room.rate}번 칭찬을 들었습니다.</h1>
 <p class="lead">${names(ctx, room, 9)}. ${room.counted < things.length ? `이 가운데 ${weekWord(ctx.now, ctx.week, '에')} 잰 ${room.counted}가지` : `이 ${things.length}가지`}를 추천한 답 ${num(room.sentences)}문장 가운데 ${num(room.praise)}문장이 칭찬이었습니다. ${most.some((r) => r.id === room.id) ? `우리가 나눈 ${ctx.rooms.length}곳 가운데 가장 잦습니다.` : `가장 자주 들은 곳은 100문장에 ${most[0].rate}번인 <a href="${ctx.base}room/${most[0].id}/">${most[0].name}</a>입니다.`}</p>
 <p><small>${dayName(ctx.week)} 주 측정이고 우리가 센 수입니다.${older(ctx, things)}</small></p>`,
-    hero: heroPot(ctx, best, 'steel'),
+    hero: heroPot(ctx, best, 'blue'),
     rest: who.length ? `<h2>이곳의 말로 시작하는 추천서</h2>${who.map((p) => trio(ctx, p)).join('')}` : '',
   })}
 <section class="store"><div>${shelf(ctx, things)}

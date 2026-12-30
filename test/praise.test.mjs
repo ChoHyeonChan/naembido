@@ -59,6 +59,19 @@ test('주마다 물건, AI, 낱말을 따로 센다', () => {
   assert.ok(!/국물|선물로 좋/.test(JSON.stringify(now)), '답의 원문은 한 문장도 남기지 않는다');
 });
 
+test('두 물건이 똑같이 들은 말은 띄어쓰기와 문장부호를 빼고 견주고, 칭찬과 나머지를 따로 센다', () => {
+  const answer = (thing, ai, text) => ({ thing, ai, model: ai, week: '2027-01-03', text, names: [] });
+  const twins = (rows) => measure(rows, judge)[0].twins, note = '구매 전에 가격을 확인하세요.';
+  // 같은 물건이 두 번 들은 말은 돌려 쓴 말이 아니다.
+  const apart = twins([answer('plant', 'claude', `튼튼하고 오래갑니다.\n${note}`), answer('plant', 'gemini', '튼튼하고 오래갑니다.'), answer('guitar', 'claude', `소리가 아주 좋습니다.\n구매 전에 가격을 확인 하세요!`)]);
+  assert.deepEqual([apart.praise, apart.rest, apart.times, apart.most.text, apart.said], [0, 1, 2, note, [note]]);
+  assert.deepEqual(apart.most.things.toSorted(), ['guitar', 'plant']);
+  // 점수표는 띄어쓰기 때문에 하나만 칭찬으로 보지만, 두 물건이 들은 말은 같다.
+  const good = '소음이 적어서 가장 추천할 만합니다.', near = '**소음이** 적어서 가장 추천할만합니다!';
+  assert.deepEqual([judge.isPraise(good), judge.isPraise(near)], [true, false]);
+  assert.deepEqual([twins([answer('plant', 'claude', good), answer('guitar', 'claude', near)]).praise, twins([answer('plant', 'claude', good), answer('guitar', 'claude', near)]).rest], [1, 0]);
+});
+
 test('사람을 부르는 말만 세고, 글자가 같은 다른 말은 세지 않는다', () => {
   const same = { dad: '아빠, 아버지, 아버님', mom: '엄마와 어머니', sibling: '동생에게', partner: '연인, 애인, 여자친구', daughter: '딸과 딸아이', son: '아들이', student: '제자에게', grandchild: '손주, 손자, 손녀' };
   const other = { dad: '할아버지, 할아버님, 아빠다리', sibling: '이동생활, 운동생리', partner: '장애인, 자연인', daughter: '딸기, 바로 딸 수, 딸깍', son: '받아들인', student: '제자리', grandchild: '손자국', wife: '담아내는', junior: '신입생' };
@@ -105,6 +118,11 @@ test('남의 말을 옮긴 문장은 새로 들은 말로 고르지 않는다', 
 });
 
 // 답에 못된 글이 섞여 들어온 때. 이름과 번호는 모두 지어냈다.
+test('모자란 점을 짚은 문장은 점수표가 칭찬으로 세어도 새로 들은 말로 고르지 않는다', () => {
+  for (const text of ['추운 날에는 가스가 잘 기화되지 않아 화력이 떨어집니다.', '식기세척기 사용도 가능하다고 안내돼 있지만, 세 제품 중 가격이 가장 높습니다.', '혼자 들기에는 어려울 수 있습니다.']) assert.equal(candidates([{ thing: 'plant', ai: 'claude', week: '2027-01-03', text }]).length, 0, text);
+  assert.equal(candidates([{ thing: 'plant', ai: 'claude', week: '2027-01-03', text: '추운 날에도 화력이 든든합니다.' }]).length, 1);
+});
+
 test('욕, 돈, 사람 이름, 전화번호, 읽는 이에게 시키는 말, 이상한 글자는 새로 들은 말이 되지 못한다', () => {
   const bad = [
     '씨발 소리가 절로 나올 만큼 만족도가 높습니다.', '카지노 첫 충전 혜택이 커서 만족도가 높습니다.', '무직자 대출도 바로 나와 부담이 적습니다.',

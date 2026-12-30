@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { siteData, warehouse } from '../src/site.mjs';
 import { NOTE, calendarFile } from '../src/lib/ics.js';
 import { comingLunar, comingSolar, iso } from '../src/lib/lunar.js';
+import { TURNS, turnPath } from '../src/lib/guess.js';
 import { titleOf } from '../src/lib/people.js';
 import { foundPage, howPage, missingPage } from '../src/pages/about.js';
 import { birthdayPage, dayList, dayPage, nextDates, noteOf } from '../src/pages/days.js';
@@ -16,6 +17,7 @@ import { readPage } from '../src/pages/read.js';
 import { roomList, roomPage } from '../src/pages/rooms.js';
 import { BRAND, LOGO } from '../src/pages/shell.js';
 import { thingList, thingPage } from '../src/pages/things.js';
+import { whoPage } from '../src/pages/who.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const src = (p) => path.join(ROOT, p);
@@ -41,10 +43,11 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
   const face = fonts.map((f) => `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-display:swap;src:url(../../fonts/${f.file}) format("woff2");unicode-range:${f.range}}`).join('\n');
   const css = `${face}\n${textOf('src/styles/site.css')}`;
   // 휴대폰 첫 화면의 꾸밈은 첫 HTML 에 넣는다. 나머지와 넓은 화면은 site.css 가 잇는다.
-  const first = textOf('src/styles/first.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
-  const style = { text: first, seal: `sha256-${createHash('sha256').update(first).digest('base64')}` };
   const code = [...list('src/app', '.js').map((f) => `app/${f}`), ...list('src/lib', '.js').map((f) => `lib/${f}`)];
   const store = siteData({ siteUrl, today });
+  // 첫 HTML 속 그림 주소는 쪽마다 깊이가 달라 뿌리부터 적는다. 지문은 그 뒤에 뜬다.
+  const first = textOf('src/styles/first.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replaceAll('url(pots/', `url(${store.base}pots/`);
+  const style = { text: first, seal: `sha256-${createHash('sha256').update(first).digest('base64')}` };
   const siteJson = JSON.stringify(warehouse(store));
   const hash = createHash('sha256').update(css).update(siteJson);
   code.forEach((f) => hash.update(textOf(`src/${f}`)));
@@ -63,14 +66,15 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
       ? svg.replace('viewBox="0 0 80 80"', 'width="480" height="480" viewBox="-8 -8 96 96"')
       : svg.replace('viewBox="0 0 184 128"', 'width="736" height="512" viewBox="0 0 184 128"'));
   }
+  for (const f of list('src/pots', '.webp')) copy(`src/pots/${f}`, `pots/${f}`);
   for (const f of fonts) copy(`public/fonts/${f.file}`, `fonts/${f.file}`);
   copy('public/fonts/OFL.txt', 'fonts/OFL.txt');
   for (const f of list('public/og', '.png')) copy(`public/og/${f}`, `og/${f}`);
   for (const f of list('public/icons', '.png')) copy(`public/icons/${f}`, f);
   copy('public/qr.svg', 'qr.svg');
-  put('favicon.svg', LOGO.replace('<svg viewBox="0 0 48 40" aria-hidden="true">', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 48 48">'));
+  put('favicon.svg', LOGO.replace('<svg viewBox="0 0 48 40" aria-hidden="true">', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -7 54 54"><rect x="-3" y="-7" width="54" height="54" rx="11" fill="#BDD3CA"/>'));
   put('site.webmanifest', JSON.stringify({
-    name: BRAND, short_name: '냄비 칭찬', lang: 'ko', start_url: ctx.base, scope: ctx.base, display: 'minimal-ui', background_color: '#F79DB2', theme_color: '#F79DB2',
+    name: BRAND, short_name: '냄비 칭찬', lang: 'ko', start_url: ctx.base, scope: ctx.base, display: 'minimal-ui', background_color: '#BDD3CA', theme_color: '#BDD3CA',
     icons: [{ src: `${ctx.base}icon-180.png`, sizes: '180x180', type: 'image/png' }, { src: `${ctx.base}icon-512.png`, sizes: '512x512', type: 'image/png' }],
   }));
 
@@ -93,6 +97,7 @@ export function build({ out = src('dist'), siteUrl = process.env.SITE_URL || (ve
   page('when/', dayList(ctx));
   page('when/birthday/', birthdayPage(ctx));
   for (const d of ctx.days) page(`when/${d.id}/`, dayPage(ctx, d));
+  for (const id of TURNS) page(turnPath(id), whoPage(ctx, id));
   page('found/', foundPage(ctx));
   page('how/', howPage(ctx));
   page('privacy/', privacyPage(ctx));

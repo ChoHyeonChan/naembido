@@ -14,14 +14,18 @@ import { LIMIT, decodeLetter } from '../src/lib/letter.js';
 import { comingLunar } from '../src/lib/lunar.js';
 import { saidOf, sinceOf, titleOf } from '../src/lib/people.js';
 import { nextCount } from '../src/lib/rest.js';
+import { TURNS, nextTurn, seatsFor, turnPath } from '../src/lib/guess.js';
 import { foundPage } from '../src/pages/about.js';
+import { aloneLine, aloneOf } from '../src/pages/alone.js';
 import { askedLine, mostAsked } from '../src/pages/asked.js';
 import { writePage } from '../src/pages/letter.js';
 import { original } from '../src/pages/parts.js';
 import { thingPage } from '../src/pages/things.js';
+import { whoPage } from '../src/pages/who.js';
 import { weeklyPart } from '../src/pages/weekly.js';
 import { siteData } from '../src/site.mjs';
 import { sealOf } from '../src/weekly/match.js';
+import { praiseJudge } from '../src/weekly/praise.js';
 
 const out = path.join(os.tmpdir(), 'naembi-test');
 const siteUrl = 'https://example.com/sub/';
@@ -270,7 +274,7 @@ test('되물은 수와 그림은 모아 둔 답과 같다', () => {
 test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 센 대로 적고, 많이 빠진 주에는 그 말을 내린다', () => {
   const all = ctx.things.length, few = Math.ceil(all / 10) + 1;
   // 앞에서부터 quiet 번은 되묻지 않고 그냥 답한 주. lost 는 답이 안 온 물건의 수
-  const week = (quiet, { lost = 0, ...more } = {}) => ({ ...ctx, asked: {
+  const week = (quiet, { lost = 0, ...more } = {}) => ({ ...ctx, latest: { ...ctx.latest, twins: null }, asked: {
     week: '2027-01-03', before: '2026-12-27', ai: 'naver-tab', answers: all - lost, pairs: all, asks: all - 3, praise: 180, kept: 2,
     rows: ctx.things.slice(lost).map((t, i) => ({ thing: t.id, text: i < quiet ? '' : '누구와 함께 가시나요?', seals: [] })), ...more } });
   const screens = (c) => [foundPage(c), writePage(c, ctx.person('dad'), true), writePage(c, ctx.person('mom'), false)].map((h) => h.replace(/<style>.*?<\/style>|<script.*?<\/script>/gs, '').replace(/<[^>]*>/g, ''));
@@ -290,6 +294,48 @@ test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 �
   const stays = /질문은 남았습니다|되물은 말 \d+개 가운데/;
   assert.ok(screens(week(0)).slice(0, 2).every((text) => stays.test(text)), '질문이 남은 주');
   for (const text of screens(week(0, { asks: all / 2 }))) assert.ok(!stays.test(text), '질문도 바뀐 주');
+});
+
+test('두 물건이 똑같이 들은 칭찬이 하나라도 나온 주에는 그런 칭찬이 없다고 하지 않는다', () => {
+  const twins = ctx.latest.twins, all = Object.keys(ctx.latest.things).length;
+  const text = (html) => html.replace(/<style>.*?<\/style>|<script.*?<\/script>/gs, '').replace(/<[^>]*>/g, '');
+  const week = (more) => ({ ...ctx, latest: { ...ctx.latest, twins: { ...twins, ...more } } });
+  const most = twins.most ?? { text: '구매 전 체크포인트', things: Object.keys(ctx.latest.things) };
+  const none = week({ praise: 0, times: Math.max(twins.times, 20), most }), a = aloneOf(none);
+  if (a) {
+    // 표에 선 물건은 서로 다르고, 오른쪽 말을 정말로 들었다.
+    assert.equal(new Set(a.rows.map((r) => r.thing)).size, a.rows.length);
+    for (const r of a.rows) assert.ok(r.week === ctx.latest.week && most.things.includes(r.thing), r.text);
+    for (const html of [foundPage(none), writePage(none, ctx.person('dad'), true)]) assert.ok(text(html).includes(aloneLine));
+    assert.equal(text(foundPage(none)).includes(`물건 ${all}가지에 다 똑같이 붙은 말`), most.things.length === all);
+  }
+  // 새 주에는 사람이 고른 말이 없다. 월요일에 골라 온 새 말은 스물네 자를 넘기 일쑤라, 그런 말만 있어도 표가 서야 이 이야기가 사라지지 않는다.
+  const { isPraise } = praiseJudge(ctx.praise), next = { ...none.latest, week: '2099-01-04', twins: { ...none.latest.twins, most: { ...most, things: ctx.things.map((t) => t.id) } } }, seen = new Set();
+  const fresh = ctx.lines.filter((l) => l.text.length > 24 && l.text.length <= 40 && isPraise(l.text) && !seen.has(l.thing) && seen.add(l.thing)).slice(0, 4).map((l) => ({ ...l, week: next.week }));
+  assert.equal(aloneOf({ ...ctx, latest: next, fresh })?.rows.length, 4);
+  for (const c of [week({ praise: 1 }), { ...ctx, latest: { ...ctx.latest, twins: undefined } }]) {
+    assert.equal(aloneOf(c), null);
+    for (const html of [foundPage(c), writePage(c, ctx.person('dad'), true)]) assert.ok(!text(html).includes('두 물건'), '그런 칭찬이 나온 주');
+  }
+});
+
+test('「누가 떠오르세요?」는 말마다 한 쪽이고, 물건은 고르기 전에 보이지 않으며, 스크립트가 없어도 추천서로 간다', () => {
+  assert.equal(new Set(TURNS.map((id) => ctx.line(id).thing)).size, TURNS.length, '물건이 겹친다');
+  let at = TURNS[0];
+  for (const id of TURNS) {
+    const line = ctx.line(id), html = pages.get(turnPath(id)), name = ctx.thing(line.thing).name, head = html.split('</head>')[0];
+    const { near, more } = seatsFor(line, ctx.shown);
+    assert.deepEqual([...near, ...more].map((p) => p.id).toSorted(), ctx.shown.map((p) => p.id).toSorted(), id);
+    for (const p of ctx.shown) assert.ok(html.includes(`href="/sub/to/${p.id}/?with=${id}"`), `${id} ${p.id}`);
+    // 링크를 받은 사람이 미리보기에서 답을 알지 못한다.
+    assert.ok(head.includes(esc(line.text)) && !head.replaceAll(esc(line.text), '').includes(name), `${id} 의 제목이나 설명에 「${name}」`);
+    at = nextTurn(at);
+  }
+  assert.equal(at, TURNS[0], '「다음 말」이 한 바퀴를 돌지 않는다');
+  assert.ok(pages.get('').includes('href="/sub/who/"'), '첫 화면에 가는 길이 없다');
+  // 말한 주와 센 주가 달라져도 날짜를 따로 적는다.
+  const later = whoPage({ ...ctx, live: '2027-01-03' }, TURNS[0]);
+  assert.match(later.replace(/<[^>]*>/g, ''), /AI가 \d+월 \d+일 주에 물건에게 한 말입니다/);
 });
 
 test('답이 덜 온 까닭을 밝힌다', () => {
@@ -374,14 +420,14 @@ test('화면의 글자가 글꼴 조각에 다 들어 있다', () => {
   const ours = ctx.asked.rows.reduce((html, r) => (r.text ? html.replaceAll(esc(r.text), '') : html), [...pages.values()].join(''));
   const text = new Set(ours.replace(/<script.*?<\/script>/gs, '') + fs.readFileSync(path.join(out, 'data/site.json'), 'utf8'));
   // Naembi Serif 에는 낫표가 없다. 그 글자만 Naembi Sans 가 대신 그린다.
-  for (const [weight, borrowed] of [[500, ''], [700, ''], [800, '「」']]) {
-    const have = fonts.filter((f) => f.weight === weight).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
+  for (const [family, weight, borrowed] of [['Naembi Sans', 400, ''], ['Naembi Sans', 600, ''], ['Naembi Lent', 700, ''], ['Naembi Serif', 600, '「」']]) {
+    const have = fonts.filter((f) => f.family === family && f.weight === weight).flatMap((f) => f.range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))));
     const missing = [...text].filter((c) => c >= ' ' && !borrowed.includes(c) && !have.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
-    assert.deepEqual(missing, [], `두께 ${weight}. 글을 고쳤으면 scripts/fonts.py 를 다시 돌려야 한다`);
+    assert.deepEqual(missing, [], `${family} ${weight}. 글을 고쳤으면 scripts/fonts.py 를 다시 돌려야 한다`);
   }
 });
 
-test('대야의 첫 칸은 어떤 일이었는지 묻고, 보기는 모두 칸에 담긴다', () => {
+test('맨 아래 냄비의 첫 칸은 어떤 일이었는지 묻고, 보기는 모두 칸에 담긴다', () => {
   // rest 는 손님이 칠 때만 받는 큰 글꼴 조각(하나에 80KB에서 140KB)이다. 이름표나 보기에 그 글자가 있으면 열자마자 받게 된다.
   const { range } = JSON.parse(fs.readFileSync(new URL('../public/fonts/fonts.json', import.meta.url), 'utf8')).find((f) => f.file.includes('-rest-'));
   const rest = range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16)));
@@ -463,10 +509,10 @@ test('세어 본 결과의 냄비 더미와 빈 그릇은 센 수와 같고, 사
   const w = ctx.latest, best = ctx.things.filter((t) => w.things[t.id] && /가장 좋은|제일 좋/.test(t.ask));
   const week = (more, all = {}) => {
     const things = { ...w.things, ...Object.fromEntries(best.map((t) => [t.id, { ...w.things[t.id], ...more }])) };
-    return { ...ctx, asked: null, latest: { ...w, ...all, things } };
+    return { ...ctx, asked: null, latest: { ...w, twins: null, ...all, things } };
   };
   const sum = (word) => best.reduce((n, t) => n + w.things[t.id][word], 0);
-  if (mostAsked(ctx) && sum('가성비') > sum('최고')) assert.ok(/「최고」보다 「가성비」가 많습니다<\/h2>\s*<figure class="piles">/.test(pages.get('found/').replace(/<\/?span[^>]*>/g, '')), '되물은 이야기가 맨 위인 주에는 아래로 내려온다');
+  if ((aloneOf(ctx) || mostAsked(ctx)) && sum('가성비') > sum('최고')) assert.ok(/「최고」보다 「가성비」가 많습니다<\/h2>\s*<figure class="piles">/.test(pages.get('found/').replace(/<\/?span[^>]*>/g, '')), '다른 이야기가 맨 위인 주에는 아래로 내려온다');
 
   // 「가성비」가 더 많은 주 : 냄비 하나가 한 번이다
   const more = foundPage(week({ 최고: 1, 가성비: 11 }));

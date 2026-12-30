@@ -1,7 +1,7 @@
-# 글꼴 둘을 웹에서 쓸 만큼만 잘라 public/fonts/ 에 woff2 로 둔다. 화면 글이 크게 바뀔 때만 다시 돌린다.
-# Hahmlet 은 Naembi Serif(제목과 빌린 말), IBM Plex Sans KR 은 Naembi Sans(나머지 글)가 된다.
-#   node scripts/build.mjs && python scripts/fonts.py <ttf 폴더>      (둘 다 https://github.com/google/fonts 의 ofl/ 에 있다)
-# 조각 셋 : first(첫 화면), site(나머지 쪽), rest(손님이 칠 수 있는 나머지 한글. 그 글자를 칠 때만 받는다)
+# 글꼴 셋을 웹에서 쓸 만큼만 잘라 public/fonts/ 에 woff2 로 둔다. 화면 글이 크게 바뀔 때만 다시 돌린다.
+# Hahmlet 은 Naembi Serif(제목), Gowun Batang 은 Naembi Lent(빌린 말과 사람이 쓴 말), IBM Plex Sans KR 은 Naembi Sans(나머지 글)가 된다.
+#   node scripts/build.mjs && python scripts/fonts.py <ttf 폴더>      (셋 다 https://github.com/google/fonts 의 ofl/ 에 있다)
+# 조각 셋 : first(첫 화면에서 그 글꼴로 적는 글자), site(나머지 쪽), rest(손님이 칠 수 있는 나머지 한글. 그 글자를 칠 때만 받는다)
 import hashlib
 import io
 import json
@@ -17,7 +17,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = pathlib.Path(sys.argv[1])
 OUT = ROOT / 'public' / 'fonts'
-CUTS = [('Naembi Serif', 800, 'Hahmlet[wght].ttf'), ('Naembi Sans', 500, 'IBMPlexSansKR-Medium.ttf'), ('Naembi Sans', 700, 'IBMPlexSansKR-Bold.ttf')]
+CUTS = [('Naembi Serif', 600, 'Hahmlet[wght].ttf'), ('Naembi Lent', 700, 'GowunBatang-Bold.ttf'), ('Naembi Sans', 400, 'IBMPlexSansKR-Regular.ttf'), ('Naembi Sans', 600, 'IBMPlexSansKR-SemiBold.ttf')]
+# 첫 화면에서 그 글꼴로 적는 자리. 없으면 첫 화면의 글자를 다 넣는다.
+SPOTS = {'Naembi Serif': r'<h1.*?</h1>', 'Naembi Lent': r'<p class="say.*?</p>|<div class="dome">.*?</div>|<p class="ask"><strong.*?</strong>'}
 
 pages = sorted((ROOT / 'dist').rglob('*.html'))
 text = {p.relative_to(ROOT / 'dist').as_posix(): re.sub(r'<(script|style)[^>]*>.*?</\1>', '', p.read_text(encoding='utf-8'), flags=re.S) for p in pages}
@@ -28,17 +30,24 @@ def top(html):
     return html.split('<section class="store">')[0]
 
 
-first = set(basic)
-for name, html in text.items():
-    if name == 'index.html' or name.startswith(('to/', 'r/')):
-        first |= set(top(html))
+tops = [top(html) for name, html in text.items() if name == 'index.html' or name.startswith(('to/', 'r/'))]
+
+
+def first_of(family):
+    spot = SPOTS.get(family)
+    return {c for html in tops for part in (re.findall(spot, html, re.S) if spot else [html]) for c in re.sub(r'<[^>]*>' if spot else r'$^', '', part) if ord(c) >= 0x20} | basic
+
+
 code = ''.join(f.read_text(encoding='utf-8') for d in ('app', 'lib') for f in sorted((ROOT / 'src' / d).glob('*.js')))
 site = set(''.join(text.values())) | set((ROOT / 'dist/data/site.json').read_text(encoding='utf-8')) | set(''.join(re.findall(r"'[^'\n]*'|`[^`]*`", code)))
 ksx = {bytes([a, b]).decode('euc-kr') for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)}
 jamo = {chr(c) for c in range(0x3131, 0x3164)}
-first = {c for c in first if ord(c) >= 0x20}
 site = {c for c in site if ord(c) >= 0x20}
-slices = {'first': first, 'site': site - first, 'rest': (ksx | jamo | set('♡♥')) - site - first}
+
+
+def slices(family):
+    first = first_of(family)
+    return {'first': first, 'site': site - first, 'rest': (ksx | jamo | set('♡♥')) - site - first}
 
 
 def ranges(codes):
@@ -98,8 +107,8 @@ def cut(job):
 
 
 if __name__ == '__main__':
-    jobs = [(*face, part, sorted(map(ord, chars))) for face in CUTS for part, chars in slices.items()]
-    with ProcessPoolExecutor(max_workers=8) as pool:
+    jobs = [(*face, part, sorted(map(ord, chars))) for face in CUTS for part, chars in slices(face[0]).items()]
+    with ProcessPoolExecutor(max_workers=4) as pool:
         done = list(pool.map(cut, jobs))
     for row, letters, size, _ in done:
         print(f"{row['file']}  글자 {letters}  {size / 1024:.0f}KB")

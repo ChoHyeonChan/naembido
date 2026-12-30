@@ -1,4 +1,4 @@
-// 뚜껑이 달그락거리다 열리고, 물건이 고개를 내밀고, 냄비 귀가 선다.
+// 뚜껑이 달그락거리다 열리고, 냄비에 꽃이 피면서 말이 드러난다.
 // hide : 처음에 숨겨 두는 냄비 수. 쓰는 화면은 첫 냄비만, 받는 화면은 셋 다 숨긴다.
 import { still } from './env.js';
 
@@ -60,14 +60,14 @@ export function createStage(tower, lid, pots, hide = pots.length) {
       }
     }, { threshold: 0.5 });
     pots.slice(1, hide).forEach((p) => seen.observe(p));
-    // 첫 화면 끝에 걸친 둘째 냄비는 이어서 고개를 내민다. 아래에 더 있다는 신호다.
+    // 첫 화면 끝에 걸친 둘째 냄비는 이어서 드러난다. 아래에 더 있다는 신호다.
     later(() => {
       if (pots[1] && pots[1].getBoundingClientRect().top < innerHeight) reveal(1);
     }, delay + 1300);
     watch = [seen];
   }
 
-  // 말 하나만 바꾼다. 물건이 숨었다가 다른 물건이 나온다. 숨은 사이에 또 누르면 기다리지 않고 그다음 말로 간다.
+  // 말 하나만 바꾼다. 꽃이 졌다가 새 말과 함께 다시 핀다. 지는 사이에 또 누르면 기다리지 않고 그다음 말로 간다.
   function swap(i, fill) {
     const p = pots[i];
     if (still) {

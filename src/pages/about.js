@@ -2,6 +2,7 @@
 import { aiName, dayName, esc, fullDay, genrank, keep, linkName, num } from '../lib/html.js';
 import { andOf, josa } from '../lib/josa.js';
 import { bowls, piles, statePot } from './art.js';
+import { aloneHead, aloneHero, aloneLine, aloneOf, alonePart, aloneTold } from './alone.js';
 import { askedArt, askedHead, askedLine, askedPart, askingsPart, mostAsked } from './asked.js';
 import { asks, counted, heroPot, share, sheet, shelf } from './parts.js';
 import { BRAND, shell } from './shell.js';
@@ -86,7 +87,7 @@ function ownersPart(ctx, w) {
   const [but, but2] = lent.toSorted((a, b) => b.w.다만 - a.w.다만);
   return `<p>추천서에 빌린 말 ${ctx.lines.length}줄 가운데 ${first.n}줄은 ${esc(first.name)}의 답에서 왔습니다. ${rest.map((a) => `${esc(a.name)} ${a.n}줄`).join(', ')}입니다.${none.length ? ` ${josa(esc(andOf(none.map((a) => a.name))), '은는')} 빌릴 말이 없었습니다.` : ''}</p>
 <p>말투도 다릅니다. 아래 막대는 AI마다 100문장에 칭찬이 몇 문장이었는지입니다.</p>
-<ul class="facts bars">${byRate.map((a) => `<li><span>${esc(a.name)}</span><b>${rate(a)}문장</b><svg width="100%" height="10" aria-hidden="true"><rect width="${rate(a)}%" height="10" rx="5" fill="#F4C03C"/></svg></li>`).join('')}</ul>
+<ul class="facts bars">${byRate.map((a) => `<li><span>${esc(a.name)}</span><b>${rate(a)}문장</b><svg width="100%" height="10" aria-hidden="true"><rect width="${rate(a)}%" height="10"/></svg></li>`).join('')}</ul>
 <p>「다만」이나 「단,」은 ${josa(esc(but.name), '과와')} ${josa(esc(but2.name), '이가')} 많이 씁니다(${but.w.다만}번, ${but2.w.다만}번).</p>
 <p><small>이 주에 답한 모델 이름은 ${lent.map((a) => a.w.model).filter((m) => !/^(?:google|naver)-/.test(m)).sort().map(esc).join(', ')}입니다. 나머지는 답에 모델 이름이 따로 없습니다.</small></p>`;
 }
@@ -101,18 +102,23 @@ export function foundPage(ctx) {
   const w = ctx.latest, best = bestOf(ctx, w);
   const now = ctx.things.filter((t) => w.things[t.id]), old = ctx.things.filter((t) => ctx.count(t.id).week !== w.week);
   const loved = Object.keys(w.loved), lovers = ctx.ais.filter((a) => w.ais[a.id].사랑받);
-  // 맨 위에는 되물은 이야기를 둔다. 열에 하나 넘게 그냥 답한 주에는 「최고」와 「가성비」가 다시 맨 위로 온다.
-  const a = mostAsked(ctx), bestTitle = 'AI에게 가장 좋은 것을 물어도 「최고」보다 「가성비」가 많습니다';
+  // 맨 위에는 되물은 이야기를 둔다. 열에 하나 넘게 그냥 답한 주에는 「최고」와 「가성비」가 다시 맨 위로 온다. 두 물건이 똑같이 들은 칭찬이 하나도 없는 주에는 그 이야기가 가장 먼저다.
+  const one = aloneOf(ctx), a = mostAsked(ctx), bestTitle = 'AI에게 가장 좋은 것을 물어도 「최고」보다 「가성비」가 많습니다';
   const [bed, cafe] = ['mattress', 'seongbuk-cafe'].map((id) => a?.rows.find((r) => r.thing === id)?.text);
-  const bestPiles = best && piles([['「최고」', best.최고], ['「가성비」', best.가성비]]);
-  const body = keep(sheet(ctx, {
-    head: `<h1>${a ? askedHead(a) : best ? `${bestTitle}.` : oneLine(w)}</h1>`,
-    hero: a ? askedArt(ctx, a) : bestPiles
-      || (w.folks.dad ? heroPot(ctx, ctx.line('Ix72')) : piles([['「가성비」', w.words.가성비], ['「아빠」', 0]])),
-    rest: `${a ? `<p class="lead">${bed && cafe ? `매트리스를 물어도 카페를 물어도, 답을 마치며 「${esc(cafe)}」처럼 되물었습니다. ` : ''}${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 AI ${ctx.ais.length}곳에 똑같이 물은 답을 ${mine(ctx)}. 「예산을 알려 주세요」처럼 물음표가 없는 부탁은 뺐습니다.</p>
-<p>${share(`${askedLine(a)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>
+  const bestPiles = best && piles(ctx.base, [['「최고」', best.최고], ['「가성비」', best.가성비]]);
+  const askedStory = a ? `<p class="lead">${bed && cafe ? `매트리스를 물어도 카페를 물어도, 답을 마치며 「${esc(cafe)}」처럼 되물었습니다. ` : ''}${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 AI ${ctx.ais.length}곳에 똑같이 물은 답을 ${mine(ctx)}. 「예산을 알려 주세요」처럼 물음표가 없는 부탁은 뺐습니다.</p>${one ? '' : `
+<p>${share(`${askedLine(a)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>`}
 
-${askedPart(ctx, a)}` : best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
+${askedPart(ctx, a)}` : '';
+  const body = keep(sheet(ctx, {
+    head: `<h1>${one ? aloneHead : a ? askedHead(a) : best ? `${bestTitle}.` : oneLine(w)}</h1>`,
+    hero: one ? aloneHero(ctx, one) : a ? askedArt(ctx, a) : bestPiles
+      || (w.folks.dad ? heroPot(ctx, ctx.line('Ix72')) : piles(ctx.base, [['「가성비」', w.words.가성비], ['「아빠」', 0]])),
+    rest: `${one ? `${alonePart(ctx, one, fullDay(w.week))}
+<p>${share(`${aloneLine} ${aloneTold(one)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>
+${a ? `
+<h2>${askedHead(a)}</h2>
+${askedStory}` : ''}` : a ? askedStory : best ? bestPart(ctx, w, best) : `<p class="lead">${out(genrank.home, 'GenRank.com')}이 ${fullDay(w.week)} 주에 모은 답을 ${mine(ctx)}. <a class="nb" href="#asks">어떤 질문이었는지 보기</a></p>
 <p>${share(`${oneLine(w)} ${counted(ctx)}`, 'found/', '친구에게 보내기')}</p>`}
 
 ${a ? '' : `${askingsPart(ctx, 'AI가 되물은 말을 사람에게 해 보세요')}
@@ -123,7 +129,7 @@ ${parentsPart(ctx, w)}
 
 ${thanksPart(ctx, w)}
 
-${a && best ? `<h2>${bestTitle}</h2>
+${(one || a) && best ? `<h2>${bestTitle}</h2>
 ${bestPiles}
 ${bestPart(ctx, w, best)}
 
@@ -139,8 +145,8 @@ ${loved.length ? fold(`사랑받는다는 말을 들은 물건 ${loved.length}�
 ${fold('누구 말을 많이 빌렸나', ownersPart(ctx, w))}</div>`,
   }));
   return shell(ctx, {
-    path: 'found/', title: `${a ? askedLine(a).slice(0, -1) : `「가성비」 ${w.words.가성비}번, 「아빠」 ${w.folks.dad}번. AI의 추천 답 ${w.answers}편을 세어 보니`} : ${BRAND}`, og: 'found', script: 'bowls', body,
-    description: `${a?.stay ? `한 주 전에 되물은 말 ${a.pairs}개 가운데 ${a.asks}개는 글자까지 그대로이고, 칭찬은 ${a.praise}문장 가운데 ${a.kept}문장만 남았습니다. ` : best ? `${bestLine(best)} ` : ''}GenRank.com이 모은 추천 답 ${w.answers}편에서 「아빠」와 「고맙다」도 세어 봤습니다.`,
+    path: 'found/', title: `${one ? aloneLine.slice(0, -1) : a ? askedLine(a).slice(0, -1) : `「가성비」 ${w.words.가성비}번, 「아빠」 ${w.folks.dad}번. AI의 추천 답 ${w.answers}편을 세어 보니`} : ${BRAND}`, og: 'found', script: 'bowls', body,
+    description: `${one ? `${aloneTold(one)} ` : a?.stay ? `한 주 전에 되물은 말 ${a.pairs}개 가운데 ${a.asks}개는 글자까지 그대로이고, 칭찬은 ${a.praise}문장 가운데 ${a.kept}문장만 남았습니다. ` : best ? `${bestLine(best)} ` : ''}GenRank.com이 모은 추천 답 ${w.answers}편에서 「아빠」와 「고맙다」도 세어 봤습니다.`,
   });
 }
 
@@ -157,9 +163,9 @@ export function howPage(ctx) {
 <p>빌린 말은 한 글자도 고치지 않습니다. 줄머리 기호와 굵은 글씨 표시, 각주 번호만 뗍니다. 줄마다 어떤 물건에게 한 말인지, 어느 AI의 답인지, 어느 주에 잰 것인지 적습니다.</p>
 <p>줄마다 붙은 GenRank.com 링크를 누르면 그 질문에 그 AI가 한 답으로 갑니다. 거기서 「답변 전문 보기」를 펼치면 빌린 말이 그대로 있습니다. 다만 GenRank.com의 질문 페이지는 이번 주에 받은 답만 보여 줍니다. 그래서 이번 주의 말에는 「원문」이라고 적고, 주가 지난 말에는 「질문」이라고 적습니다.</p>
 <p>빌린 말은 원문과 맞춰 봅니다. 새로 들은 말과 물어볼 말까지 ${checked}줄을 맞춰 봤고 ${same}줄이 글자까지 같았습니다(맞춰 본 날은 ${from === to ? dayName(from) : `${dayName(from)}부터 ${dayName(to)}까지`}).</p>
-<p>쓰는 화면을 열거나 「다른 말」을 누르면, 냄비에 담긴 말이 지금도 GenRank.com에 있는지 한 번 더 묻습니다. 답이 늦거나 오지 않으면 흰 그릇 맨 위에 까닭을 적고, 받아 둔 말을 그대로 보여 드립니다. 이때 서버로 가는 것은 물건 이름뿐입니다.</p>
+<p>쓰는 화면을 열거나 「다른 말」을 누르면, 냄비에 담긴 말이 지금도 GenRank.com에 있는지 한 번 더 묻습니다. 답이 늦거나 오지 않으면 맨 아래 냄비 첫 줄에 까닭을 적고, 받아 둔 말을 그대로 보여 드립니다. 이때 서버로 가는 것은 물건 이름뿐입니다. 첫 화면과 「누가 떠오르세요?」의 칭찬 횟수는 그때 받은 답을 같은 점수표로 다시 센 것이고, 답이 안 오면 월요일에 센 수를 그대로 둡니다.</p>
 <p>상표 이름이 들어간 말은 뺐습니다. 받는 분의 몸이나 건강을 건드리는 말, 어른께 싸다거나 나이 들었다는 뜻으로 들릴 말도 뺐습니다.</p>`,
-    hero: heroPot(ctx, ctx.line('BufI'), 'steel'),
+    hero: heroPot(ctx, ctx.line('BufI'), 'blue'),
     rest: `<h2>칭찬은 이렇게 셉니다</h2>
 <p>답에서 뽑은 문장을 AI가 읽고 칭찬인지 아닌지 판정했습니다. ${num(j.alone)}개는 Claude가 혼자, ${j.both}개는 Claude와 OpenAI의 Codex가 따로 읽었고, 둘의 판정이 갈린 ${j.split}개는 뺐습니다. 그 판정으로 점수표를 하나 만들었습니다. 매주 새 답은 그 점수표가 셉니다. 그래서 같은 답이면 언제 세어도 같은 수가 나옵니다.</p>
 <p>따로 떼어 둔 ${p.tested}문장으로 시험했습니다. 점수표가 칭찬이라고 센 것 100개 가운데 ${right}개가 맞았고, 진짜 칭찬 100개 가운데 ${caught}개를 찾아냈습니다. 판정이 갈린 애매한 문장까지 넣으면 ${j.hard[0]}개와 ${j.hard[1]}개까지 내려갑니다.</p>
@@ -167,6 +173,7 @@ export function howPage(ctx) {
 <p>낱말은 비슷한 말을 함께 셉니다. 「아빠」에는 아버지와 아버님, 「엄마」에는 어머니와 어머님, 「애인」에는 연인과 여자친구, 남자친구, 「손주」에는 손자와 손녀, 「수고」에는 애쓰다를 넣었습니다. 「담아내는」의 아내나 「바로 딸 수 있어」의 딸처럼 사람이 아닌 글자는 뺍니다.</p>
 <p>방마다 센 수는 물건을 우리가 ${ctx.rooms.length}곳으로 나눈 뒤 더한 것입니다.</p>
 <p>되물은 말은 「~나요?」 「~가요?」 「~까요?」 「~어요?」 「~세요?」로 끝나는 문장입니다. 기사 제목에 붙은 물음표는 뺐습니다. 지난주와 견줄 때는 글자가 하나라도 다르면 바뀐 것으로 셌습니다.</p>
+<p>두 물건이 똑같은 말을 들었는지는 문장끼리 글자를 맞춰 봤습니다. 띄어쓰기와 문장부호만 다르면 같은 문장으로 봤고, 뜻만 비슷한 말은 다른 문장입니다. 문장을 통째로 견준 것이라 「무난한 선택」처럼 짧은 조각은 여러 물건이 함께 들었습니다.</p>
 <p>우리가 센 수는 GenRank.com의 순위나 점수가 아닙니다.</p>
 
 <h2>쓴 글은 우리에게 오지 않습니다</h2>
@@ -189,7 +196,7 @@ export function howPage(ctx) {
 
 <h2>출처와 만든 도구</h2>
 <p>모든 추천 답은 ${out(genrank.home, 'GenRank.com')}이 모은 것입니다. 빌린 말은 그 답을 쓴 AI 서비스의 약관도 따릅니다. GenRank.com 개발·영상 공모전 2027의 개발 트랙에 내려고 만든 사이트이며, GenRank.com이 추천하거나 보증하는 곳이 아닙니다. ChatGPT, Gemini, Claude, 네이버, Google의 이름은 그 말을 쓴 AI를 밝히려고 적었습니다. 이 회사들은 이 사이트를 만들거나 추천하거나 보증하지 않습니다.</p>
-<p>글꼴은 ${out('https://github.com/hyper-type/hahmlet', 'Hahmlet')}과 ${out('https://github.com/IBM/plex', 'IBM Plex Sans KR')}(둘 다 SIL OFL 1.1)에서 필요한 글자만 남겨 썼습니다. 냄비와 물건 ${ctx.things.length}개의 그림은 이 사이트에 쓰려고 새로 그렸습니다. 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼습니다. OpenAI Codex는 주제 후보 내기와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼습니다.${ctx.repo ? ` 코드는 ${out(ctx.repo, 'GitHub')}에 있습니다. 틀린 곳이나 뺐으면 하는 말은 ${out(`${ctx.repo}/issues`, '문의 게시판')}에 적어 주세요. 누구나 볼 수 있는 곳이니 추천서 주소와 이름, 연락처는 적지 말아 주세요.` : ''}</p>
+<p>글꼴은 ${out('https://github.com/hyper-type/hahmlet', 'Hahmlet')}, ${out('https://github.com/yangheeryu/Gowun-Batang', 'Gowun Batang')}, ${out('https://github.com/IBM/plex', 'IBM Plex Sans KR')}(셋 다 SIL OFL 1.1)에서 필요한 글자만 남겨 썼습니다. 냄비와 물건 ${ctx.things.length}개의 그림은 이 사이트에 쓰려고 새로 만들었습니다. 냄비는 Blender로 만든 입체 그림입니다. 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼습니다. OpenAI Codex는 주제 후보 내기와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼습니다.${ctx.repo ? ` 코드는 ${out(ctx.repo, 'GitHub')}에 있습니다. 틀린 곳이나 뺐으면 하는 말은 ${out(`${ctx.repo}/issues`, '문의 게시판')}에 적어 주세요. 누구나 볼 수 있는 곳이니 추천서 주소와 이름, 연락처는 적지 말아 주세요.` : ''}</p>
 <p><small>${dayName(w.week)} 주에 읽은 답 ${w.answers}편, ${num(w.sentences)}문장. <span class="nb">만든 사람 : 미래ai개발자</span></small></p>`,
   }));
   return shell(ctx, {

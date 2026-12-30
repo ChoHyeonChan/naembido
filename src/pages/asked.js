@@ -1,4 +1,4 @@
-// AI 가 우리에게 되물은 말. 세어 보니(/found/)의 첫머리와, 첫 화면 대야 밑의 한 덩어리.
+// AI 가 우리에게 되물은 말. 세어 보니(/found/)의 첫머리와, 첫 화면 맨 아래 냄비 밑의 한 덩어리.
 import { dayName, esc, genrank, linkName } from '../lib/html.js';
 import { josa } from '../lib/josa.js';
 import { toOf } from '../lib/people.js';

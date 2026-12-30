@@ -1,11 +1,14 @@
 Copyright 2020 The Hahmlet Project Authors (https://github.com/hyper-type/hahmlet)
 
+Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang)
+
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
 Modified Versions: the woff2 files in this folder keep only the glyphs this
-website uses. "Naembi Serif" is made from Hahmlet 1.002 (weight 800).
-"Naembi Sans" is made from IBM Plex Sans KR 1.001 (Medium and Bold), with the
-empty half of the corner brackets removed. Line spacing was adjusted in both.
+website uses. "Naembi Serif" is made from Hahmlet 1.002 (weight 600).
+"Naembi Lent" is made from Gowun Batang 2.000 (Bold). "Naembi Sans" is made
+from IBM Plex Sans KR 1.001 (Regular and SemiBold). In the last two, the empty
+half of the corner brackets was removed. Line spacing was adjusted in all three.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

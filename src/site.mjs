@@ -39,7 +39,7 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
   };
   // 제목은 물건 둘의 수를 한 문장에 적는다. 무쇠냄비와 같은 주에 센 수만 달아 둔다.
   const side = weeks.find((w) => w.week === count(POT).week).things;
-  const things = read('things.json').map((t) => ({ ...t, praise: side[t.id]?.praise ?? 0 }));
+  const things = read('things.json').map((t) => ({ ...t, praise: side[t.id]?.praise ?? 0, asked: Object.keys(side[t.id]?.by ?? {}).length }));
   const people = read('people.json').map((p) => ({ ...p, said: latest.folks[p.id] ?? 0 }));
   // 방끼리 견주는 비율은 같은 주에 잰 물건으로만 낸다. 이번에 안 잰 물건은 선반에만 둔다.
   const rooms = read('rooms.json').map((r) => {
@@ -70,7 +70,7 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
 export const warehouse = (d) => ({
   week: d.week, answers: d.latest.answers,
   people: d.people.map(({ place, ...p }) => p),
-  things: d.things.map(({ id, name, question, ask, praise }) => ({ id, name, question, ask, praise })),
+  things: d.things.map(({ id, name, question, ask, praise, asked }) => ({ id, name, question, ask, praise, asked })),
   ais: d.ais.map(({ id, name, card }) => ({ id, name, card })),
   lines: [...d.lines, ...d.fresh.map((l) => ({ ...l, fresh: 1 }))],
   asks: d.asks,

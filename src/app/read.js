@@ -5,7 +5,7 @@ import { josa } from '../lib/josa.js';
 import { cautionOf, decodeLetter } from '../lib/letter.js';
 import { titleOf, toOf, whyOf } from '../lib/people.js';
 import { replyLine } from '../lib/reply.js';
-import { lidSize, potInner } from '../lib/tower.js';
+import { FLOWERS, lidSize, potInner } from '../lib/tower.js';
 import { $, $$, DRAFT, PEEK, REPLY, base, busy, fitBig, given, loadSite, sound, still, toast } from './env.js';
 import { keepsake } from './keepsake.js';
 import { drawInk, inkHeight, replay } from './pen.js';
@@ -81,7 +81,7 @@ function ink(letter) {
   };
   if (scrollY) hide();
   else addEventListener('scroll', hide, { once: true, passive: true });
-  // 창이 높아 그릇이 처음부터 다 보이면, 뚜껑과 냄비가 열린 뒤에 쓴다.
+  // 창이 높아 맨 아래 냄비가 처음부터 다 보이면, 뚜껑과 냄비가 열린 뒤에 쓴다.
   setTimeout(() => { if (armed) seen.observe(box); }, at.bottom <= innerHeight ? 3700 : 0);
   // 다 보기 전에 종이로 뽑아도 마지막 줄이 있다.
   onprint = () => {
@@ -150,7 +150,7 @@ async function open() {
   $('#whenOut').hidden = !letter.when;
   pots.forEach((p, i) => {
     p.hidden = !rows[i];
-    if (rows[i]) p.innerHTML = potInner({ ...rows[i], first: i === 0 });
+    if (rows[i]) p.innerHTML = potInner({ ...rows[i], flower: FLOWERS[i] });
   });
   // 보낸 분이 하나 물었으면, 답장 단추 바로 위에 그 질문을 놓는다.
   const ask = site.asks.get(letter.ask);
@@ -210,7 +210,7 @@ $('#backs').addEventListener('click', (e) => {
     return;
   }
   try {
-    // 보낸 탭에서 그대로 열어 봤으면 보낸 글이 남아 있다. 답장은 빈 그릇에서 시작한다.
+    // 보낸 탭에서 그대로 열어 봤으면 보낸 글이 남아 있다. 답장은 빈칸에서 시작한다.
     sessionStorage.removeItem(DRAFT);
     sessionStorage.setItem(REPLY, JSON.stringify({ to: new URL(a.href).pathname.match(/\/to\/([a-z]+)\//)?.[1], from, strokes, text, ask, by: now.by }));
   } catch {

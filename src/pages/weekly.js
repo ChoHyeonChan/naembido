@@ -15,8 +15,8 @@ function pairs({ things, before, latest }) {
 }
 
 // 화살표는 글꼴 조각에 없어서 그림으로 그리고, 글자로는 「50번에서 47번」이라고 적는다.
-const pots = (ctx, title, things, color) => (things.length ? `<h3>${title}</h3>
-<ul class="moved ${color}">${things.map((t) => `<li><a href="${ctx.base}thing/${t.id}/"><img src="${ctx.base}art/${t.id}.svg" alt="" loading="lazy" width="96" height="96"><span><b>${t.was}번<i>에서</i> ${t.now}번</b></span>${esc(t.name)}</a><a class="raw" href="${genrank.question(t.question)}" target="_blank" rel="noopener" aria-label="${esc(t.name)}, GenRank.com 질문">질문</a></li>`).join('')}</ul>
+const pots = (ctx, title, things) => (things.length ? `<h3>${title}</h3>
+<ul class="moved">${things.map((t) => `<li><a href="${ctx.base}thing/${t.id}/"><img src="${ctx.base}art/${t.id}.svg" alt="" loading="lazy" width="96" height="96"><span><b>${t.was}번<i>에서</i> ${t.now}번</b></span>${esc(t.name)}</a><a class="raw" href="${genrank.question(t.question)}" target="_blank" rel="noopener" aria-label="${esc(t.name)}, GenRank.com 질문">질문</a></li>`).join('')}</ul>
 ` : '');
 
 export function weeklyPart(ctx) {
@@ -29,7 +29,7 @@ export function weeklyPart(ctx) {
   const left = ctx.things.filter((t) => before.things[t.id] && latest.things[t.id] && !all.some((x) => x.id === t.id)).map((t) => t.name);
   return `<h2>같은 질문인데 ${gap === 1 ? '한 ' : gap}주 만에 칭찬이 달라졌습니다</h2>
 <p>GenRank.com은 ${dayName(latest.week)} 주에도 AI ${ctx.ais.length}곳에 똑같이 물었습니다. 물건 ${all.length}가지 ${moved.length < all.length ? `가운데 ${moved.length}가지는` : '모두'} 칭찬 수가 ${dayName(before.week)} 주와 달랐습니다.</p>
-${pots(ctx, '많이 늘어난 물건', up, 'gold')}${pots(ctx, '많이 줄어든 물건', down, 'steel')}<p>같은 물건을 두고 AI가 다르게 답했습니다. ${left.length && left.length < 4 ? `${esc(josa(left.join(', '), '은는'))} 답한 AI가 두 주에 달라서 뺐습니다.` : '두 주에 같은 AI들이 답한 물건만 견줬습니다.'}</p>
+${pots(ctx, '많이 늘어난 물건', up)}${pots(ctx, '많이 줄어든 물건', down)}<p>같은 물건을 두고 AI가 다르게 답했습니다. ${left.length && left.length < 4 ? `${esc(josa(left.join(', '), '은는'))} 답한 AI가 두 주에 달라서 뺐습니다.` : '두 주에 같은 AI들이 답한 물건만 견줬습니다.'}</p>
 `;
 }
 

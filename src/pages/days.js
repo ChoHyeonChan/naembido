@@ -59,7 +59,7 @@ export function dayList(ctx) {
     head: `<h1>언제 건네면 좋을까요?</h1>
 <p class="lead">추천서는 아무 날에나 써도 됩니다. 날을 잡아 두려면 아래에서 고르세요.</p>
 <p><a class="go" href="${ctx.base}when/birthday/">음력 생신이 며칠인지 보기</a></p>`,
-    hero: heroPot(ctx, ctx.line('TfNz'), 'steel'),
+    hero: heroPot(ctx, ctx.line('TfNz'), 'blue'),
     rest: `<ul class="days">${dayRows(ctx, dated)}
 ${free.map((d) => `<li>${pictureOf(ctx, d.pot)}<a href="${ctx.base}when/${d.id}/"><b>${d.name}</b></a></li>`).join('')}</ul>`,
   });

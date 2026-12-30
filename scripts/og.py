@@ -1,7 +1,7 @@
 """링크를 보냈을 때 붙는 그림(public/og/)과 아이콘(public/icons/)을 그린다.
 
-    node scripts/serve.mjs                    (다른 창에서. 그림 틀은 src/app/card.js 의 drawPreview, drawAsked, drawTally)
-    python scripts/og.py [주소] [이름 …]      (이름을 적으면 그것만)
+    node scripts/serve.mjs                    (다른 창에서. 그림 틀은 src/app/card.js 의 drawPreview, drawAlone, drawAsked, drawTally)
+    python scripts/og.py [주소] [이름 …]      (이름을 적으면 그것만. 아이콘은 icon)
 
     pip install playwright pillow && playwright install chromium
 """
@@ -10,6 +10,7 @@ import base64
 import io
 import json
 import pathlib
+import re
 import sys
 
 from PIL import Image
@@ -18,6 +19,9 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:4173/')
 WANT = [a for a in sys.argv[1:] if not a.startswith('http')]
+
+
+TURNS = re.findall(r"'([\w-]{4})'", (ROOT / 'src/lib/guess.js').read_text(encoding='utf-8').split('TURNS = ')[1].split(';')[0])
 
 
 def read(name):
@@ -30,7 +34,7 @@ def ends(word, closed, opened):
 
 
 def plan():
-    """그림 이름 → (뚜껑 글, 냄비에 쓸 글, 물건, 왼쪽 위에 적을 글). 물건이 없으면 냄비 글은 쪽 주소고, 그 쪽 첫 냄비의 말과 물건을 그대로 쓴다.
+    """그림 이름 → (뚜껑 글, 냄비에 쓸 글, 물건, 왼쪽 위에 적을 글, 오른쪽 위에 물을 말). 물건이 없으면 냄비 글은 쪽 주소고, 그 쪽 첫 냄비의 말과 물건을 그대로 쓴다.
 
     이 그림은 매주 다시 그리지 않는다. 그래서 주마다 바뀌는 숫자를 적지 않는다. 숫자가 있는 found 에는 어느 주인지도 적는다.
     """
@@ -55,6 +59,9 @@ def plan():
         out[f"room-{r['id']}"] = (r['name'], '칭찬을 몇 번 들었을까요?', r['things'][0])
     for d in days:
         out[f"when-{d['id']}"] = (f"{d['name']} 추천서" if len(d['name']) < 6 else d['name'], f"/when/{d['id']}/")
+    # 답을 미리 알려 주지 않게 뚜껑을 덮고 물음표만 적는다.
+    for n, one in enumerate(TURNS):
+        out[f'who-{one}' if n else 'who'] = ('?', next(x['text'] for x in read('lines.json') if x['id'] == one), None, None, '누가 떠오르세요?')
     return out
 
 
@@ -78,8 +85,8 @@ def tally():
 
 
 def small(png):
-    """색을 줄여 가볍게 한다. 원래 색이 적은 그림이라 티가 나지 않는다."""
-    picture = Image.open(io.BytesIO(png)).convert('RGB').quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    """색을 128가지로 줄여 가볍게 한다. 법랑의 밝은 면에 얼룩이 안 지게 그림마다 색을 골라 맞춘다."""
+    picture = Image.open(io.BytesIO(png)).convert('RGB').quantize(colors=128, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
     out = io.BytesIO()
     picture.save(out, 'PNG', optimize=True)
     return out.getvalue()
@@ -87,18 +94,28 @@ def small(png):
 
 CARD = "await import(document.querySelector('script[type=module]').src.replace(/[a-z]+\\.js$/, 'card.js'))"
 FOUND = f"async ([kind, facts]) => (await ({CARD})[kind](facts)).toDataURL('image/png').split(',')[1]"
-DRAW = '''async ([lid, body, thingId, from]) => {
+DRAW = '''async ([lid, body, thingId, from, ask]) => {
   const { drawPreview } = ''' + CARD + ''';
   const pot = async (path) => {
     const page = new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
-    return { said: page.querySelector('#tower .pot .say, .hero-thing .say')?.textContent, thing: page.querySelector('#tower .pot .item img, .hero-thing img').getAttribute('src').match(/art\\/([a-z-]+?)(?:-wide)?\\.svg/)[1] };
+    const item = page.querySelector('#tower .pot .item, .hero-thing .item');
+    return { said: page.querySelector('#tower .pot .say, .hero-thing .say')?.textContent, thing: item?.dataset.thing ?? page.querySelector('.hero-thing img').getAttribute('src').match(/art\\/([a-z-]+)\\.svg/)[1] };
   };
   if (body.startsWith('/')) {
     const got = await pot(body);
     body = got.said ?? '몇 번 들었을까요?';
     thingId = got.thing;
   }
-  return (await drawPreview({ lid, body, thingId, from })).toDataURL('image/png').split(',')[1];
+  return (await drawPreview({ lid, body, thingId, from, ask })).toDataURL('image/png').split(',')[1];
+}'''
+
+# 물건마다 다른 칭찬이 맨 앞에 선 주에만 그 표에서 물건 셋을 가져온다.
+ALONE = '''async () => {
+  const page = new DOMParser().parseFromString(await (await fetch('/found/')).text(), 'text/html'), rows = [...page.querySelectorAll('.same tbody tr')];
+  return rows.length && {
+    rows: rows.slice(0, 3).map((r) => ({ thing: r.querySelector('img').getAttribute('src').match(/art\\/([a-z-]+)\\.svg/)[1], text: r.querySelector('td').textContent })),
+    count: page.querySelector('.same tfoot td:nth-child(2)').firstChild.textContent.replace(/에$/, ''),
+  };
 }'''
 
 ICON = '''async (size) => {
@@ -107,12 +124,21 @@ ICON = '''async (size) => {
   img.src = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg ', '<svg width="480" height="480" '));
   await img.decode();
   const c = Object.assign(document.createElement('canvas'), { width: size, height: size }), x = c.getContext('2d');
-  x.fillStyle = '#F79DB2';
+  x.fillStyle = '#BDD3CA';
   x.fillRect(0, 0, size, size);
-  const w = size * 0.76;
+  const w = size;
   x.drawImage(img, (size - w) / 2, (size - w) / 2, w, w);
   return c.toDataURL('image/png').split(',')[1];
 }'''
+
+
+async def found(page):
+    """세어 본 결과의 그림. 그 쪽의 맨 앞에 선 이야기를 따라간다."""
+    alone = await page.evaluate(ALONE)
+    if not alone:
+        return ['drawAsked', asked()] if asked() else ['drawTally', tally()]
+    _, month, day = map(int, max((ROOT / 'data/weeks').glob('*.json')).stem.split('-'))
+    return ['drawAlone', {'rows': alone['rows'], 'said': '두 물건이 똑같이 들은 칭찬', 'times': '0번', 'note': f"{month}월 {day}일 주 칭찬 {alone['count']}을 우리가 셌습니다"}]
 
 
 async def main():
@@ -125,11 +151,11 @@ async def main():
         await page.goto(BASE, wait_until='networkidle')
         total = 0
         for name in [*jobs, *(['found'] if not WANT or 'found' in WANT else [])]:
-            data = await page.evaluate(FOUND, ['drawAsked', asked()] if asked() else ['drawTally', tally()]) if name == 'found' else await page.evaluate(DRAW, list(jobs[name]))
+            data = await page.evaluate(FOUND, await found(page)) if name == 'found' else await page.evaluate(DRAW, list(jobs[name]))
             png = small(base64.b64decode(data))
             (ROOT / f'public/og/{name}.png').write_bytes(png)
             total += len(png)
-        if not WANT:
+        if not WANT or 'icon' in WANT:
             for size in (180, 512):
                 data = await page.evaluate(ICON, size)
                 (ROOT / f'public/icons/icon-{size}.png').write_bytes(small(base64.b64decode(data)))

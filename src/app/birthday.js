@@ -51,11 +51,11 @@ function answer() {
     make('p', { className: 'found', textContent: `${first.date.slice(0, 4)}년 ${dayName(first.date)} ${weekday(first.date)}` }),
     make('p', { textContent: `${left === 0 ? '오늘입니다.' : `${left}일 남았습니다.`}${first.moved ? ` 그해 그 달은 ${kind === 'lunar' ? 29 : 28}일까지라 하루 당겼습니다.` : ''}` }),
     list,
-    make('p', { className: 'memo' }, '달력에 적힐 글', make('b', { textContent: title }), note),
     make('a', { className: 'btn main', ...file, textContent: '휴대폰 달력에 넣기' }),
     make('a', { className: 'btn', target: '_blank', rel: 'noopener', href: googleCalendarUrl({ title, note, url, date: first.date }), textContent: '구글 캘린더에 넣기' }),
     make('a', { className: 'btn', href: url, textContent: `${letterName} 쓰러 가기` }),
     make('p', { className: 'note', textContent: `휴대폰 달력에는 앞으로 다섯 해 날짜가 한 번에 들어갑니다. 그날 아침 9시에 알려 줍니다.${shared ? ` 이 휴대폰에서는 달력에 「생일 추천서 쓰는 날」이라고만 적히고, 고른 월과 일이 접속 기록에 남습니다. 「${title}」이라고 적으려면 구글 캘린더에 넣어 주세요.` : ''}` }),
+    make('p', { className: 'memo' }, '달력에 적힐 글', make('b', { textContent: title }), note),
   );
 }
 for (const id of ['who', 'kind', 'month', 'date']) $(`#${id}`).addEventListener('change', answer);
