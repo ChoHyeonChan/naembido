@@ -5,6 +5,7 @@ import { dayName } from './lib/html.js';
 import { encodeLetter } from './lib/letter.js';
 import { lunarMonths, ms } from './lib/lunar.js';
 import { compareAsks } from './weekly/ask.js';
+import { compareStay } from './weekly/stay.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`data/${p}`, root), 'utf8'));
@@ -50,6 +51,8 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
   });
   // AI 가 되물은 말. 큰 숫자와 같은 주의 것을 쓰고, 이레 앞 주가 있으면 견준다.
   const books = all('asks'), book = books.find((b) => b.week === latest.week), last = book && books.find((b) => ms(book.week) - ms(b.week) === 7 * 86_400_000);
+  // 여섯 AI 의 칭찬이 한 주 뒤에 얼마나 남았는지도 같은 두 주로 본다.
+  const stays = all('stay'), [was, is] = [last?.week, latest.week].map((week) => stays.find((b) => b.week === week));
   const year = Number(today.slice(0, 4));
   const base = new URL(siteUrl).pathname;
   // 다 쓴 보기 한 장. 이름과 사연은 지어냈고, 받는 화면에 그렇게 적는다. 날짜까지 묶어 두어 주소가 늘 같다.
@@ -58,7 +61,7 @@ export function siteData({ siteUrl, today, v = 'dev', repo = '', weeks = all('we
   const sampleHash = encodeLetter(sample, people.map((p) => p.id));
   return {
     siteUrl, base, sample: `${base}r/${sample.to}/#${sampleHash}`, sampleTo: sample.to, sampleHash, today, v, repo, preload: '',
-    things, ais, lines, asks, asked: book && { ...book, before: last?.week, ...(last && compareAsks(last, book)) }, fresh, people, rooms, days: read('days.json'), praise: read('praise.json'), judged: read('judged.json'), care: read('care.json'), areas: read('areas.json'), parents: read('parents.json'), seen: read('seen.json'), keeper: read('keeper.json'),
+    things, ais, lines, asks, asked: book && { ...book, before: last?.week, ...(last && compareAsks(last, book)) }, stay: was && is ? { before: was.week, week: is.week, ...compareStay(was, is) } : null, fresh, people, rooms, days: read('days.json'), praise: read('praise.json'), judged: read('judged.json'), care: read('care.json'), areas: read('areas.json'), parents: read('parents.json'), seen: read('seen.json'), keeper: read('keeper.json'),
     weeks, full, latest, before, week: latest.week, live, now: when(latest.week), months: lunarMonths(year - 1, year + 7),
     shown: [...people].sort((a, b) => a.place - b.place),
     ask: byId(asks, 'asks.json'), thing: byId(things, 'things.json'), ai: byId(ais, 'ais.json'), line: byId([...lines, ...fresh], 'lines.json'), person: byId(people, 'people.json'),

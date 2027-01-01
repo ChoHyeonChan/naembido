@@ -1,5 +1,5 @@
 # 월요일 아침마다 GenRank.com 의 새 측정 주를 읽어 칭찬을 다시 센다.
-# 세어 둔 숫자(data/weeks), 새로 골라 온 말(data/fresh), 원문과 맞춰 본 기록(data/seen.json)만 커밋한다. 답 원문은 남기지 않는다.
+# 세어 둔 숫자(data/weeks), 되물은 말(data/asks), 칭찬의 지문(data/stay), 새로 골라 온 말(data/fresh), 원문과 맞춰 본 기록(data/seen.json)만 커밋한다. 답 원문은 남기지 않는다.
 # 공모전 심사 동안(1월 12일부터 19일까지)에는 week.mjs 가 스스로 쉰다. 그 뒤로는 다시 월요일마다 센다.
 name: 월요일에 다시 세기
 
@@ -53,7 +53,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          git add data/weeks data/asks data/fresh
+          git add data/weeks data/asks data/stay data/fresh
           if git diff --cached --quiet; then
             echo '새 숫자가 없다'
             exit 0

@@ -26,6 +26,7 @@ import { weeklyPart } from '../src/pages/weekly.js';
 import { siteData } from '../src/site.mjs';
 import { sealOf } from '../src/weekly/match.js';
 import { praiseJudge } from '../src/weekly/praise.js';
+import { compareStay, stayBook } from '../src/weekly/stay.js';
 
 const out = path.join(os.tmpdir(), 'naembi-test');
 const siteUrl = 'https://example.com/sub/';
@@ -302,6 +303,21 @@ test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 �
   const stays = /질문은 남았습니다|되물은 말 \d+개 가운데/;
   assert.ok(screens(week(0)).slice(0, 2).every((text) => stays.test(text)), '질문이 남은 주');
   for (const text of screens(week(0, { asks: all / 2 }))) assert.ok(!stays.test(text), '질문도 바뀐 주');
+});
+
+test('한 주 뒤에도 남은 칭찬은 같은 질문에 같은 AI가 한 답끼리 글자까지 견줘 세고, 많이 남은 주에는 적지 않는다', () => {
+  const judge = { isPraise: (s) => s.includes('좋') };
+  const book = (week, texts) => stayBook(week, Object.entries(texts).map(([at, text]) => ({ week, thing: at.split('/')[0], ai: at.split('/')[1], text })), judge.isPraise);
+  const was = book('2026-12-27', { 'plant/claude': '향이 정말 좋습니다. 물은 적게 주세요. 잎이 참 좋습니다.', 'plant/gemini': '향이 정말 좋습니다.', 'tent/claude': '튼튼해서 좋습니다.' });
+  const now = book('2027-01-03', { 'plant/claude': '향이 정말 좋습니다. 잎이 아주 좋습니다.', 'plant/gemini': '잎이 참 좋습니다.' });
+  // 한 글자라도 다르거나 다른 AI 가 한 말이면 남은 것이 아니다. 답이 안 온 자리는 견주지 않는다.
+  assert.deepEqual(compareStay(was, now), { pairs: 2, praise: 3, kept: 1 });
+  // 실은 수는 센 주와 맞는다.
+  const text = (c) => foundPage(c).replace(/<style>.*?<\/style>|<script.*?<\/script>/gs, '').replace(/<[^>]*>/g, '');
+  const on = { ...ctx, stay: { before: '2026-12-27', week: '2027-01-03', pairs: 250, praise: 1800, kept: 9 } };
+  assert.ok(text(on).includes('지난 칭찬 1,800문장 가운데 그대로 9문장'));
+  for (const stay of [null, { ...on.stay, kept: 90 }, { ...on.stay, pairs: 120 }]) assert.ok(!text({ ...on, stay }).includes('한 주를 거의 못 갑니다'));
+  if (ctx.stay) assert.ok(ctx.stay.pairs <= ctx.latest.answers && ctx.stay.praise <= ctx.weeks.find((w) => w.week === ctx.stay.before).praise && ctx.stay.kept <= ctx.stay.praise);
 });
 
 test('두 물건이 똑같이 들은 칭찬이 하나라도 나온 주에는 그런 칭찬이 없다고 하지 않는다', () => {

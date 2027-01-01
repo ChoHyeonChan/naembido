@@ -41,5 +41,11 @@ export function specks(all, kept, wide = Math.ceil(Math.sqrt(all * 1.6))) {
   return `<svg viewBox="0 0 ${wide * 10} ${Math.ceil(all / wide) * 12}" role="img" aria-label="${all}개 가운데 ${kept}개"><g fill="none" stroke-width="7.6" stroke-linecap="round"><path class="dots" d="${dots.slice(kept).join('')}"/><path class="hits" d="${dots.slice(0, kept).join('')}"/></g></svg>`;
 }
 
+// 천 문장이 넘으면 점을 하나씩 적지 않고 무늬로 깐다. 그대로 남은 것만 그 위에 짙게 찍는다.
+export function field(all, kept, wide = Math.ceil(Math.sqrt(all * 1.6))) {
+  const full = Math.floor(all / wide), left = all % wide;
+  return `<svg viewBox="0 0 ${wide * 10} ${Math.ceil(all / wide) * 12}" role="img" aria-label="${all}개 가운데 ${kept}개"><defs><pattern id="speck" width="10" height="12" patternUnits="userSpaceOnUse"><circle class="speck" cx="5" cy="6" r="3.1"/></pattern></defs><path fill="url(#speck)" d="M0 0h${wide * 10}v${full * 12}H0z${left ? `M0 ${full * 12}h${left * 10}v12H0z` : ''}"/><path class="hits" fill="none" stroke-width="9" stroke-linecap="round" d="${at(kept, wide, (x, y) => `M${x} ${y}h.01`)}"/></svg>`;
+}
+
 // 사람마다 빈 그릇 하나. 추천서를 보낸 사람의 그릇에는 app/bowls.js 가 밥을 담는다.
 export const bowls = (base, people) => `<ul class="bowls">${people.map((p) => `<li><a href="${base}to/${p.id}/" data-to="${p.id}"><span><img class="rice" src="${base}pots/rice.webp" alt="" loading="lazy"></span>${p.name}</a></li>`).join('')}</ul>`;

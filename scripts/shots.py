@@ -195,6 +195,9 @@ async def pages(browser):
     async def weekly(page):
         await page.evaluate("() => [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('같은 질문인데')).scrollIntoView({ behavior: 'instant' })")
 
+    async def stay(page):
+        await page.evaluate("() => [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('한 주를 거의')).scrollIntoView({ behavior: 'instant' })")
+
     async def fresh(page):
         await opened(page)
         await page.evaluate("() => [...document.querySelectorAll('.store h2')].find((h) => h.textContent.includes('새로 들은 말')).scrollIntoView({ behavior: 'instant' })")
@@ -219,7 +222,7 @@ async def pages(browser):
         keep(sheet.resize((1800, round(sheet.height * 1800 / sheet.width)), Image.Resampling.LANCZOS), 'widths')
 
     await asyncio.gather(
-        phone('birthday', 'when/birthday/', birthday), phone('found', 'found/'), phone('weekly', 'found/', weekly), phone('thing', 'thing/iron-pot/'), phone('room', 'room/'),
+        phone('birthday', 'when/birthday/', birthday), phone('found', 'found/'), phone('stay', 'found/', stay), phone('weekly', 'found/', weekly), phone('thing', 'thing/iron-pot/'), phone('room', 'room/'),
         phone('words', 'to/mom/', words), phone('fresh', '', fresh), widths(),
     )
 

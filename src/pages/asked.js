@@ -3,6 +3,7 @@ import { dayName, esc, genrank, linkName } from '../lib/html.js';
 import { josa } from '../lib/josa.js';
 import { toOf } from '../lib/people.js';
 import { marks, specks } from './art.js';
+import { stayPart } from './stay.js';
 
 // 열에 아홉은 되물은 주에만 크게 적는다. 그보다 적으면 null 이다. back 은 되물은 답의 수, rows 는 그 답들이다.
 // all 은 물은 물건마다 답이 왔는지. stay 는 질문은 절반 넘게 남고 칭찬은 절반도 안 남은 주에만 참이다. 「질문은 남았습니다」는 그때만 적는다.
@@ -66,7 +67,7 @@ export function askedPart(ctx, a) {
 ${keptArt(a)}
 <p>${esc(a.name)}에 ${dayName(a.before)} 주와 ${dayName(a.week)} 주에 똑같이 물은 답을 글자까지 견줬습니다.</p>
 
-` : ''}${askingsPart(ctx, '그 질문을 사람에게 해 보세요', a.ai)}
+` : ''}${stayPart(ctx)}${askingsPart(ctx, '되물은 말을 사람에게 해 보세요', a.ai)}
 <details class="fold"><summary><span>되물은 말 ${a.back}개 모두 보기</span></summary><ul class="asks">${a.rows.map((r) => {
     const t = ctx.thing(r.thing);
     return `<li>${esc(r.text)}<small>${esc(josa(t.name, '을를'))} 물었을 때 <a href="${genrank.answer(t.question, ctx.ai(a.ai))}" target="_blank" rel="noopener" title="${esc(t.ask)}">${linkName(a.week, ctx.live)}</a></small></li>`;

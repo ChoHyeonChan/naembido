@@ -23,7 +23,9 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 
 **한 주 뒤에 칭찬은 바뀌고 질문은 남았다.** 네이버 AI 탭이 되물은 말 42개 가운데 39개는 다음 주에도 글자까지 같았다. 같은 답의 칭찬은 185문장 가운데 2문장만 그대로였다.
 
-순위표에는 안 나온다. 답의 원문을 두 주 치(2026년 12월 20일 주, 27일 주) 받아 문장마다 견줘야 보인다. 이 웹은 그 질문을 사람에게 돌린다. 매트리스를 고를 때 듣는 「평소 잠잘 때 어떤 점이 가장 불편하신가요?」가 아빠 추천서 끝에 붙어 있다. 그대로 보내면 안부가 된다.
+**여섯 AI를 다 세면 칭찬은 한 주를 거의 못 간다.** 12월 20일 주의 칭찬 1,809문장 가운데 다음 주에도 글자까지 남은 것은 7문장이다. 거의 같은 것까지 넣어도 26문장이다. GenRank.com의 질문 쪽에는 이번 주 답만 떠서, 지나간 칭찬은 거기서 다시 찾기 어렵다. 이 웹은 고른 말을 어느 주의 것인지 적어 남겨 두고, 월요일마다 새 말을 들인다.
+
+순위표에는 안 나온다. 답의 원문을 두 주 치(2026년 12월 20일 주, 27일 주) 받아 문장마다 견줘야 보인다. 이 웹은 AI가 되물은 질문을 사람에게 돌린다. 매트리스를 고를 때 듣는 「평소 잠잘 때 어떤 점이 가장 불편하신가요?」가 아빠 추천서 끝에 붙어 있다. 그대로 보내면 안부가 된다.
 
 ## 열자마자 쓰고, 다시 여는 까닭
 
@@ -31,6 +33,16 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 - **보낸 자리에서 다음 추천서가 시작된다.** 다음에 쓸 사람과 날(아빠라면 설날)을 권한다. 휴대폰 달력에 넣으면 그날 아침 9시 알림과 추천서를 쓰는 주소가 일정에 같이 들어간다. 알림이 오면 그 주소를 눌러 다시 쓴다.
 - **월요일마다 새 말이 들어온다.** 「다른 말」을 두 번 누르면 이번 주에 새로 들은 말이 나온다. 딸, 아들, 손주, 제자에게는 미리 골라 둔 말만 내놓는다. 공모전 심사를 하는 1월 12일부터 19일까지는 쉰다.
 - **받은 사람이 다음 사람이 된다.** 받은 글씨를 보면서 답장을 쓴다.
+
+## 추천서를 본 뒤 바로 할 일
+
+| 화면에 뜬 것 | 누르는 단추 | 이어지는 일 |
+|---|---|---|
+| 안 맞는 줄 하나 | 「다른 말」 | 그 줄만 바뀐다 |
+| 비어 있는 맨 아래 냄비 | 「한 줄 쓰기」 | 그 냄비로 내려가 손가락으로 쓴다 |
+| 다 쓴 추천서 | 「보내기」 | 공유 창이 뜬다(컴퓨터는 주소 복사) |
+| 엄마에게 보낸 자리 | 「설날을 달력에 넣기」 | 그날 아침 9시에 알림이 온다 |
+| 아빠가 받은 추천서 | 「딸 추천서 쓰기」 | 받은 글씨를 보면서 답장을 쓴다 |
 
 ## 휴대폰 화면
 
@@ -61,14 +73,14 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 
 ## 주소마다 다른 제목, 설명, 공유 그림
 
-주소 90개가 따로 열린다. 주소마다 제목, 설명, 공유 그림이 모두 다르고, 겹치는 것이 없는지 [테스트](test/site.test.mjs)가 90개를 다 대조한다. 글은 첫 HTML에 들어 있다. `robots.txt`는 모두 열려 있고 [`sitemap.xml`](https://naembido.vercel.app/sitemap.xml)에 90개가 다 있다.
+주소 90개가 따로 열린다. **물건을 물은 GenRank.com의 질문 42개마다 한 쪽, 그 카테고리 34개를 묶은 방 8쪽이 있다.** 주소마다 제목, 설명, 공유 그림이 모두 다르고, 겹치는 것이 없는지 [테스트](test/site.test.mjs)가 90개를 다 대조한다. 셋은 [`shell.js`](src/pages/shell.js#L38-L47)가 첫 HTML에 적고, 쪽마다 다르게 정하는 코드는 아래 [「주소를 짓는 코드」](#주소를-짓는-코드)에 있다. 글은 첫 HTML에 들어 있다. `robots.txt`는 모두 열려 있고 [`sitemap.xml`](https://naembido.vercel.app/sitemap.xml)에 90개가 다 있다.
 
 | 주소 | `<title>`의 앞부분(12월 27일 주) | `og:image` |
 |---|---|---|
-| [`/thing/iron-pot/`](https://naembido.vercel.app/thing/iron-pot/) 등 42개 | 무쇠냄비가 AI에게 들은 칭찬 50번 | `thing-iron-pot.png` |
-| [`/to/mom/`](https://naembido.vercel.app/to/mom/) 등 18개 | 엄마 추천서 쓰기, AI가 물건에게 한 말 33줄 | `to-mom.png` |
-| [`/room/kitchen/`](https://naembido.vercel.app/room/kitchen/) 등 8개 | 부엌이 AI에게 들은 칭찬, 100문장에 33번 | `room-kitchen.png` |
-| [`/when/birthday/`](https://naembido.vercel.app/when/birthday/) | 음력 생신 양력 변환, 2027년부터 세 해 | `when-birthday.png` |
+| 질문 : [`/thing/iron-pot/`](https://naembido.vercel.app/thing/iron-pot/) 등 42개 | 무쇠냄비가 AI에게 들은 칭찬 50번 | `thing-iron-pot.png` |
+| 받는 사람 : [`/to/mom/`](https://naembido.vercel.app/to/mom/) 등 18개 | 엄마 추천서 쓰기, AI가 물건에게 한 말 33줄 | `to-mom.png` |
+| 카테고리 : [`/room/kitchen/`](https://naembido.vercel.app/room/kitchen/) 등 8개 | 부엌이 AI에게 들은 칭찬, 100문장에 33번 | `room-kitchen.png` |
+| 건넬 날 : [`/when/birthday/`](https://naembido.vercel.app/when/birthday/) 등 9개 | 음력 생신 양력 변환, 2027년부터 세 해 | `when-birthday.png` |
 
 ## GenRank API를 부르는 곳
 
@@ -87,7 +99,7 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 
 ```sh
 npm run dev      # http://localhost:4173 (Node 22.9 이상)
-npm test         # 테스트 106개
+npm test         # 테스트 107개
 ```
 
 ## 여섯 장면
@@ -158,7 +170,7 @@ npm test         # 테스트 106개
 
 ## 월요일마다 새 주를 받아 저장한다
 
-[`week.yml`](.github/workflows/week.yml)이 한국 시간 월요일 아침 9시 30분에 [`week.mjs`](scripts/week.mjs)를 돌린다. 새 답을 세어 `data/`에 저장하고, 테스트 106개를 통과하면 커밋한다. 커밋이 올라가면 웹이 새 숫자로 다시 지어진다.
+[`week.yml`](.github/workflows/week.yml)이 한국 시간 월요일 아침 9시 30분에 [`week.mjs`](scripts/week.mjs)를 돌린다. 새 답을 세어 `data/`에 저장하고, 테스트 107개를 통과하면 커밋한다. 커밋이 올라가면 웹이 새 숫자로 다시 지어진다.
 
 ```yaml
 # .github/workflows/week.yml 에서 줄인 것
@@ -168,7 +180,7 @@ on:
 steps:
   - run: node scripts/week.mjs  # 받아서 센다
   - run: npm test               # 하나라도 틀리면 여기서 멈춘다
-  - run: git add data/weeks data/asks data/fresh && git commit && git push
+  - run: git add data/weeks data/asks data/stay data/fresh && git commit && git push
 ```
 
 ```js
@@ -176,10 +188,11 @@ steps:
 const answers = known(await latestAnswers(questions));         // GET /questions/results
 for (const w of measure(answers, judge)) write(`weeks/${w.week}.json`, w);  // 주마다 센 숫자
 write(`asks/${w}.json`, askBook(w, answers));                  // AI가 되물은 말
+write(`stay/${w}.json`, stayBook(w, answers));                 // 칭찬 문장마다의 지문
 write(`fresh/${week}.json`, pickFresh(now));                   // 새로 빌릴 말
 ```
 
-저장해 둔 것은 [`data/weeks/`](data/weeks)(12월 20일 주, 27일 주), [`data/asks/`](data/asks), [`data/fresh/`](data/fresh)에 있다. 방문자가 부르는 서버 함수도 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 저장해 두고 쓴다. 그 기한이 지나고 하루 안에 온 사람에게는 저장한 답을 먼저 보여 주면서 새로 받는다. ([`still.js`](api/still.js)의 `keepFor`)
+저장해 둔 것은 [`data/weeks/`](data/weeks)(12월 20일 주, 27일 주), [`data/asks/`](data/asks), [`data/stay/`](data/stay), [`data/fresh/`](data/fresh)에 있다. 방문자가 부르는 서버 함수도 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 저장해 두고 쓴다. 그 기한이 지나고 하루 안에 온 사람에게는 저장한 답을 먼저 보여 주면서 새로 받는다. ([`still.js`](api/still.js)의 `keepFor`)
 
 ## 주소를 짓는 코드
 
@@ -260,6 +273,13 @@ shell(ctx, {
 
 맨 위에 적은 42개, 39개, 2문장은 2026년 12월 20일 주와 27일 주의 답을 문장까지 나눠 견준 결과다. 물음표가 붙은 말만 셌고 「예산을 알려 주세요」 같은 부탁은 뺐다. 센 코드는 [`ask.js`](src/weekly/ask.js), 되물은 말 42개와 센 값은 [`data/asks/`](data/asks)에 있다.
 
+1,809문장과 7문장은 같은 질문에 같은 AI가 한 답 251쌍을 견준 것이다. 12월 20일 주의 칭찬은 모두 1,815문장인데, 다음 주 답이 비어서 온 한 편(전기자전거, Google AI 개요)의 6문장은 견줄 수 없어 뺐다. 칭찬 문장마다 지문(해시)을 남겨 두고 다음 주의 지문과 맞춰 본다. 센 코드는 [`stay.js`](src/weekly/stay.js), 두 주의 지문은 [`data/stay/`](data/stay)에 있다. 26문장은 두 글자씩 자른 조각이 80% 이상 겹치는 문장까지 넣은 것으로, 저장소의 코드 밖에서 따로 셌다.
+
+<p align="center">
+<img src="docs/found.png" width="240" hspace="4" vspace="4" alt="네이버 AI 탭에 물건 42가지를 물었더니 42번 다 되물었습니다라는 제목 아래, 물음표 마흔두 개와 다른 AI 다섯 곳이 되물은 수를 나란히 놓은 화면">
+<img src="docs/stay.png" width="240" hspace="4" vspace="4" alt="AI의 칭찬은 한 주를 거의 못 갑니다라는 제목 아래, 점 1,809개 가운데 7개만 짙게 칠한 그림과 새로 들은 말로 쓰기 단추가 있는 화면">
+</p>
+
 [`/found/`](https://naembido.vercel.app/found/)나 추천서 끝의 쪽지에서 질문을 고르면 받는 사람의 화면에 그 질문이 함께 뜬다.
 
 **AI는 똑같은 칭찬을 두 물건에게 하지 않았다.** 2026년 12월 27일 주에 AI 6곳이 물건 42가지를 추천한 답은 4,842문장이다. 그 문장을 띄어쓰기와 문장부호를 빼고 서로 견줬다.
@@ -269,10 +289,9 @@ shell(ctx, {
 | 칭찬 | 1,800 | **0** |
 | 안내와 나머지 말 | 3,042 | 17가지가 84번 나옴 |
 
-돌려 쓴 말 가운데 가장 흔한 것은 「AI 답변으로 정확하지 않은 정보가 포함될 수 있어요.」이다. 네이버 AI 탭이 물건 42가지의 답에 다 붙여서 84번 가운데 42번을 차지한다. 칭찬은 같은 물건을 추천한 AI끼리도 겹치지 않았다(이것만 저장소의 코드 밖에서 따로 셌다). 칭찬인지는 글자 조각마다 점수를 매긴 표(아래 「칭찬을 세는 방법」)가 가르니 겹친 17가지를 모두 읽어 봤고, 제목과 안내, 되묻는 말뿐이었다(`twins.said`). 한 주 전 답에서도 칭찬 1,815문장에 겹친 것이 없었다. 문장을 통째로 견준 결과라서 「무난한 선택」 같은 짧은 조각은 여러 물건이 함께 들었다. 센 코드는 [`measure.js`](src/weekly/measure.js)의 `shared`, 센 값은 [`data/weeks/`](data/weeks)의 `twins`에 있다. 겹치는 칭찬이 하나라도 나오는 주에는 [`/found/`](https://naembido.vercel.app/found/)에서 이 이야기가 저절로 빠진다.
+돌려 쓴 말 가운데 가장 흔한 것은 「AI 답변으로 정확하지 않은 정보가 포함될 수 있어요.」이다. 네이버 AI 탭이 물건 42가지의 답에 다 붙여서 84번 가운데 42번을 차지한다. 칭찬은 같은 물건을 추천한 AI끼리도 겹치지 않았다(이것도 저장소의 코드 밖에서 따로 셌다). 칭찬인지는 글자 조각마다 점수를 매긴 표(아래 「칭찬을 세는 방법」)가 가르니 겹친 17가지를 모두 읽어 봤고, 제목과 안내, 되묻는 말뿐이었다(`twins.said`). 한 주 전 답에서도 칭찬 1,815문장에 겹친 것이 없었다. 문장을 통째로 견준 결과라서 「무난한 선택」 같은 짧은 조각은 여러 물건이 함께 들었다. 센 코드는 [`measure.js`](src/weekly/measure.js)의 `shared`, 센 값은 [`data/weeks/`](data/weeks)의 `twins`에 있다. 겹치는 칭찬이 하나라도 나오는 주에는 [`/found/`](https://naembido.vercel.app/found/)에서 이 이야기가 저절로 빠진다.
 
 <p align="center">
-<img src="docs/found.png" width="240" hspace="4" vspace="4" alt="네이버 AI 탭에 물건 42가지를 물었더니 42번 다 되물었습니다라는 제목 아래, 물음표 마흔두 개와 다른 AI 다섯 곳이 되물은 수를 나란히 놓은 화면">
 <img src="docs/weekly.png" width="240" hspace="4" vspace="4" alt="같은 질문인데 한 주 만에 칭찬이 베이커리 카페는 26번에서 44번으로 늘고 청소기는 59번에서 37번으로 줄었다는 화면">
 <img src="docs/fresh.png" width="240" hspace="4" vspace="4" alt="이번 주에 새로 들은 말로 추천서를 시작하는 화면">
 </p>

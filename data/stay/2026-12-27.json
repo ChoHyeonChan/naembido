@@ -1,0 +1,341 @@
+{
+ "week": "2026-12-27",
+ "answers": 251,
+ "rows": {
+  "iron-pot": {
+   "claude": "7ba7b688 8b4fcd3d 73449596 d0b58bb4 0b5034d0 97aa2410 0aaca817 058adfff",
+   "gemini": "f0f5bb22 b80c34d9 bd8ad9bc a51429aa c2f39d5f e0a37fc5 5f91fd8f 55467e80 af5c2fcd 8025b28d 90cf693b 1fdcff00 c619d5d4 4018b9a4 e8ad5951 b9f759c7",
+   "chatgpt": "9ddd17c9 b051babe 073f16aa b156e444 92cb4936 42c23d71 b5402d22 1bdbcfaf 4d3e6b8f 646d0232 c87b26c8 3267f7cc df22624e",
+   "google": "e9fed533 120194d0 10a7a663 dc0c559e",
+   "naver-tab": "098c46bd 74362d3b 88d747c1",
+   "naver": "bb385043 2c2e2212 44bc7615 4b7c6507 83060a38 15acc2de"
+  },
+  "plant": {
+   "claude": "aaa16445 9b5e23b0 ab0778e7 224f411e 854c0200 3723eb6e ae28631b 233ba14c b397bb3c",
+   "gemini": "713849a5 64a59d49 09b4034c a4227aa0 8f2f01b9 fc5ad4c0 879726cf 5ed7c871 1686bfd0 d095a41c 7618a7ba 1b532fc2 2aa7fa94 d16c9c59 684ef6f6",
+   "chatgpt": "74e4e956 aba42db6",
+   "google": "43a65bc6 3dfbf95d 12a931be ec7c29af bdfa97dc 0e2e35c2 02e5aeff",
+   "naver-tab": "944fe5ac ba8fc5d8 930eb135 ad13e588",
+   "naver": "6cb7ef9f 2f230547 1f1b35bb 6627ab63"
+  },
+  "camp-stove": {
+   "claude": "5b73fd44 a0f9df95 afc3420e c6cafacd 71af9b88 c6184971 e56c3f8b 7c5fbfcc 1c00cacd 4efa33ad",
+   "gemini": "d39a0e42 f24ab6be 493c13d6 bef09aac 488b4eee fecb5514 193e9f5a 4df37357 bf9950a2 6a464a17",
+   "chatgpt": "e946ad99 2e4feacf 8231cdc6 3d5aa7b4",
+   "google": "c6d92cca e9e8d249 142b7b8e 626a7f5b a63e1a93 04dce592 5befa4fc 329a3af7 7e3c2d07",
+   "naver-tab": "b73e74c4 e13e2b45 bea7dee6 ebaed05e c8c6cc9c",
+   "naver": ""
+  },
+  "multitool": {
+   "claude": "26e98687 fd99976e 3ee0aad6 7be75c36 6608c9ba 33e0c844 298b3730 5ee0b6e7 f5d90700 3d407981 860f2736",
+   "gemini": "f1f67d3d 1fbf0953 0bd14ff6 e1a3d1ae de9b2f14 a6440de6 d789a8ac 69d86b5f b0d15238 2aec6ae9 fbecfcde cea62011 5b0529c7 11aebac0 377087f0 6149e930 e82f64a3",
+   "chatgpt": "c58af923 b2461ff6 0fab56eb b7d03e52 288635a6",
+   "google": "e061f9a3 55248830 7545e477 1c4b3e0f 10b254f0 24996677",
+   "naver-tab": "b333d70a 35fea834 5091a8f4 691b7318 40b5d257 6f40da18 1ad1f82a",
+   "naver": "bee97785 054d0355 0bd41eac"
+  },
+  "mattress": {
+   "claude": "0937d6e1 79d02979 ec3c46ea 0b3c3b0c 16dca5a3 d60dcf3f 095f2494",
+   "gemini": "317a43ce 9f146114 de191817 2c62fd75 8e36ee24 26050f2f 00b7ffdb 58fb89b8 05f34857 683c708e c6e98f6c 23b7e781 5d5c6ae7 ced0ee98 cf5d8f29 1af0a9c4 6b9182ea c23a8152",
+   "chatgpt": "",
+   "google": "40b3e324 0802f585 05997080 47c4ad04",
+   "naver-tab": "a89bd43c 3bdae57b 4b328ef3",
+   "naver": "1b03bf79 1e2093d9 5947090b 5fabc1b4"
+  },
+  "suv": {
+   "claude": "3d1817f8 cd326163 d92a553e b6fc6008 c7d48f3e af135ca9 79a02870 7ef789f5 6821b066",
+   "gemini": "d424d795 dda38bb4 6cbb4c61 a2c28dd1 5bd6a997 6fc52a42 60e06b42 d25d8cbc f9a07031 334a8cc2 1653edbe 5af43565 d4239afe b52fb8c8 fb0e2519 aee32a8e c5be597f",
+   "chatgpt": "8405cbc6 2a1a9f53 dc4ab8e9",
+   "google": "7db19f10 8651f1e0 f2f94f07 5d257cf0",
+   "naver-tab": "796b1b4a 0c9559b6 e0d8f222",
+   "naver": "3845ce18"
+  },
+  "family-dinner": {
+   "claude": "821f1fef bbdb2d25 eb01d99d faf63126 c4ac9bf2 a85c1535 bf772e0a 420090aa a32e8b67",
+   "gemini": "0c3ecbf8 eda7c825 4a298e92 18a792e7 41b80333 d506a337 56a06356 a5fd4df3 8a1cb2f0 0f80f965 9ff82ab9 803b95cf 4c0b0271 cf2130ea 595ccc1c fb30c4e6 1aa5cfd7 38f18616 b46fc59d",
+   "chatgpt": "",
+   "google": "0d6ba1f3 117fc936 7ad1354b c5ba9590 f71f45ec 5f900da4 0030bc99 2f9a5f6d",
+   "naver-tab": "",
+   "naver": "c0d28202"
+  },
+  "dog-toy": {
+   "claude": "9a853060 d35bbd43 a16ed09a f0a464bb 341c57a4 af0e4d40 c2ca6fa0 2ec8c315 e3c92b55",
+   "gemini": "ff6303dc facebab9 9f50d1cd 2fa2b2e4 32ac9dc9 21423007 61b7ce41 d207c452",
+   "chatgpt": "b2e86e14",
+   "google": "379c7e55 b5038ef3 eb46496a",
+   "naver-tab": "d8d0a535 62501ddb 6aee1bd8",
+   "naver": "470b7727 d6606697 df37768e d0ab8dd7"
+  },
+  "cat-food": {
+   "claude": "ea1a1d6e 8cda4edd c77a3046 813efe67 b587d9f3 455772cb 0b0055ec",
+   "gemini": "7462e23c 39390ced fe810589 18a6a85a 655d5583 43cde574 7d8efa21 2abf172a bbeb22df ed5f35db d627c3ce 58cd83a8 f27bcdcd b7729ec8 a681d322 6cd022c9 104a1429 876c6ded",
+   "chatgpt": "e52e7de7",
+   "google": "49435300 5e0c9f32 83d05ac6 554c0474 2bf8d7e8 518079c7",
+   "naver-tab": "aa2048f4 a9b50b5d",
+   "naver": ""
+  },
+  "duvet": {
+   "claude": "a440f9ec e7ee8eb0 f314870b 1b1183ac 5d8dd0f1 fcfb04a8 c142006b 87c7ba89 4a0990cd 9cbbd806 c5da5ec0 17e99d52 8630a947 daf8e1df",
+   "gemini": "a50861e1 bc3f78db e972042e f300432a 9d332661 505fb19e 94734887 1a3022cc a0f81cd8 441f230a b517f02c 12010f90 9182caa3 a5bc8a49 6129c0f0",
+   "chatgpt": "bfe8d988 a85695eb 7ee21348 6a2908be",
+   "google": "a3fe7c7d 1d84c751 048f5085 2f6e99ab f65ef1b8 95bd05e5 a4ab6645",
+   "naver-tab": "d3709364",
+   "naver": "56042526"
+  },
+  "kimchi-fridge": {
+   "claude": "3eadd037 104d7420 88a3e5c7 5557cc85 74b1e184 3b54c2a6 0a58dd07 4d1137c9 7ee568e4 9e7f5d13",
+   "gemini": "6e058a25 7db8c99f ec2d9bc2 2c0f6524 a0652f78 5a184006 262e03f1 ebc8f9a8 fb555070 d8e57d39 446294a4 5bf67aaf ced4b19a",
+   "chatgpt": "5f47254d 7c4c047d 9d9e394e",
+   "google": "4377e00e 93eb5c48 88d5efd7 b28288c7 e9c3b455 2f6e2a0b",
+   "naver-tab": "f834983d 3ccf5807 d36c2f5b fe22cc4a 591f5edc b04302d1",
+   "naver": "79e303d6 241a4c9e 28237f43 0395aae4 0ac855b5 166c809e"
+  },
+  "laptop": {
+   "claude": "c99dcfb2 73d1676a ffd995dd 0c7ee3c2 5794189d a8f4a561 6851d5fc 3f500b47 fb6e5f5f 0f141d15 1c27c922 5e43895d",
+   "gemini": "fa4f1ed9 faaa0f9a 36481885 e2f62bef fcba9d6e 8598c79a 2ea35fca cd119ff8 3eefb35e 16a95928 a74f81b4 84eed582 ca977275 83adeb34 63df650c",
+   "chatgpt": "856729a2 37ae9ac8 f2b095dd ab2246a6",
+   "google": "39f5d887 dd1b4d15 9a8c6980 3c8fac0b c1394dd8",
+   "naver-tab": "645edd65 64444f95 bbcaee52 4193a3aa d5e24cd3 81a243d2 815c4bb5 bf95b6ff 6422579f 1eaef86e",
+   "naver": ""
+  },
+  "date-dinner": {
+   "claude": "f33bc48e 4e2717b3 ff8826ac c66b0aa7 81e1b995 b24db973",
+   "gemini": "0bbc9734 243a36da 25c04d46 60af472d ca578cef 595831cf eed920eb e19b3cad 0c453964 adcc785e 26cda475 c25fda13 5d856893 bd6ea1d8 6254b826 c2fad7e7 b9b6f483 0fff5c39 edc98611",
+   "chatgpt": "",
+   "google": "c2e48849 18b0b95c 3ea42538 d41e6397 14e4b356 2ea83265 1d44e3ea 699e3de3 3db25571 027d7bcd",
+   "naver-tab": "",
+   "naver": "d557fd7f db8680e3 7b9a3345 29b2da53 c3be0887 1066e839"
+  },
+  "jang": {
+   "claude": "07f922b9 31cf7460 87eb8629 8c57955a e96ba9f4 76412be0 f9adb47f 589ba7b1 75ee81cd bee5dd54 781e2a0e d863c96b 4b66c26f 873f673b 88b9252b a4d2ebf1",
+   "gemini": "fc430410 6e3a6fd1 4133d46a f0152c60 e5a17972 fab263ad 3099071b a7d5c492 243b7a2c 044ab097 bf29d6be 04a97f88 73435b7e",
+   "chatgpt": "b2ea913f 3046d55b 8c354082 9965d0ed 7347ccb9",
+   "google": "9fe0df7f 1676c21a 8f2eb7d7 d4643fe5 84397105 e7f2adfd 982f8828 b22f1457 60ea0e83",
+   "naver-tab": "3bf44db7 ff0c4682",
+   "naver": "0fc30daf c98da556 620defb7 df15dcb8"
+  },
+  "hiking-boots": {
+   "claude": "a5c7c56e 53437efe ed029862 c34f85cb d47a4bfb af5c16ee 4c8e4144 d8b7b3f1 4852f1c8 e0d7a580 b5c5ab25 308919b5 bccf99a2 b0d54afa 838733da e8d66aaf 201ea50b",
+   "gemini": "16ba885e fd44c527 a02368a2 5bb0a5bf ad2ff974 42cd9991 8502b45e a172330b e2702a7e 8646be96 9489cf0d 9c386a12 d549d462 b2d57a0c",
+   "chatgpt": "7859e412 22b17dbd 71ece4b9 57ef104a c35d8a32",
+   "google": "32c0bdaa f166d72c 8661c834 94c1f1f5 2cf9d4f2 de19bace 916777d4 f3aee805",
+   "naver-tab": "8e6bbc97 f1383e27 bb9e565d 1125ecf6",
+   "naver": "5fb37701 a35a1e75 49f59f85 c387d523"
+  },
+  "running-shoes": {
+   "claude": "64680078 62984df3 ae687474 e10a84b4 4c4a52b9 448566d6 ed2e7edb c0393776 9928b23b ae7b24a3 44e1c100 1398c812 f647b8d8 92d0aaea 08494e95 0aa23c54 f4071c09 f6948056 4b41b874",
+   "gemini": "cf6b6f4d 2254f122 a46ebe44 236a5d5f e40bf909 2837dac9 72de38e1 15406f48 6e4f01d5 b8618db9 22cb43c2 6da79d7a 2067eb3e 3246d62b 10698ca2 ee75e5c6 a7824f1d 2020bb90 e7e48553",
+   "chatgpt": "e83741f9 43b030d5 071190f2 074db65b",
+   "google": "df77541f 0987ac6f ffce71ff f2122cab f5993068 1ad6402c 5a8c7506 722f0293",
+   "naver-tab": "7e39e0b2 4aea7218 4bf75f77 a8979480",
+   "naver": "e653e4c6"
+  },
+  "motion-bed": {
+   "claude": "1e82ae88 08c96208 5ccb096e 3a51391e 4d25de43",
+   "gemini": "84591c97 9fef63a7 5caa2761 a23d09d8 d3e6b6a1 dfa7d7a4 2f2f3227 78f2c0e7 f2baba5a 5e76d550 105ba3bb 35c9cda1 d591931a 36ed7918 15b31310",
+   "chatgpt": "59b6b6f1 f1434396",
+   "google": "96fd08aa 6b3232c1 82b39955 72e026bc cecaec38 49790379 9d2552dd bef21b71 ae583ce9 73ffe85b",
+   "naver-tab": "22993d54 032bac26 8c110574 cfbfa7bb cb660ca5",
+   "naver": "c366f6b1 201c7677 69afde2c"
+  },
+  "tissue": {
+   "claude": "d6194ddc c0db7d81 773cc3d1 2eea7b9f dad4693b e72a6e91 0de7f011 358f7a0f 141f43e2",
+   "gemini": "87fd7e91 8a9792ac ba0e2b54 8e2b8a54 0c4d2a7d 25c538c8 8cc5af43 01a004e4 c8513e92 88a98711 5f760156",
+   "chatgpt": "539cecae 262f7ab4",
+   "google": "f7ed2e66 e2d49898 2fd3c7dd 67e383d1 9463b41d 5a7e009d 9de5263e 39bc6e85",
+   "naver-tab": "756c0281 728811e5 7bf36dfe 920eb488 1078c476 94d35d04 35645245 bd2b8c7e",
+   "naver": "63199b64"
+  },
+  "banchan": {
+   "claude": "da9dde94 b75e2c74 4e455e21 7e807d36",
+   "gemini": "2fa38da8 80b8c549 177fb3e6 4b2e54d7 c14c45ff e6f1514a 822caa4d 662537cf a9ed439d 3c017148",
+   "chatgpt": "5dfc3527 6320c486",
+   "google": "",
+   "naver-tab": "",
+   "naver": "e1c48a0e 50ef8267 9d26d5ac 6862538e"
+  },
+  "thermal-wear": {
+   "claude": "b3e418a7 0cf8a252 fd79b3f7 0f5a4707 ddfdb340 e93c01f4 d6523f87 9eea11e8 55edd140 bd109fd2 f00a9a79",
+   "gemini": "a4d8396d af6b44e8 35d72f94 7e26a6b8 72debbf7 37b4fe09 3a04b889 b9fefe5d 09564334 4cc34955 b593d087 f7aa2cb8 d834d2c4 646a77db 4c873544 82d12f5e e12ed104",
+   "chatgpt": "36782fd6 1716818d aebcc7fe c6bdab57",
+   "google": "f3431968 b8559f52 cd52c776 7318d504 f5b2b8dc d7155e7b acddf982 4fd95e3c",
+   "naver-tab": "cfcedd8f",
+   "naver": ""
+  },
+  "pillow": {
+   "claude": "5665755a ae408578 983ccd70 ca8d892f bcdec492 811583fe 92e32d73 df46673a",
+   "gemini": "5eeccd04 4d39e4f2 1ea95c69 dccd0807 6b23c28a c5cd96af 56a56ef7 25b59b30 31a63ad8 199fccc2 e47bf052 ee0e1543 403e71d3 d2d79f06 a840786d 7b160a91 ad672c91",
+   "chatgpt": "8e83768c f08f468a",
+   "google": "415140c9 1b0fc8cd ff31e5a6 00b9f2f4 404dced8 2daaaf50 b3b693ed 529abc6d 46bf7780 65d6de2c",
+   "naver-tab": "c8e00ab7 616b7cef a66ae628 84d30345",
+   "naver": "c9c6f0ed f0be05ca 09cca8ae"
+  },
+  "bakery-cafe": {
+   "claude": "e1040ad5 b5e3ad1c 04fd6889 411f1cbd 5e6f48fc 7b5e8fed 41664a84 87bab9e5 3631e991 d1476e76 824dc20b",
+   "gemini": "824966f8 4d7f8b56 5cb3cc9d 9a6f2eb2 f7bc98b8 aa66b346 ca6d15c5 0b208810 d2fc13dc 881d5b43 63878a30 fe914839 e8e053ed d098d21d 87ca9c50 46cc9ef7",
+   "chatgpt": "",
+   "google": "6be2b518 a2537e37 2b56381c bbbfa74d 58c88fac 3e04181a a98e985d a3090319 5983b474",
+   "naver-tab": "",
+   "naver": "f0976ce9 1e0ed1e7 d7494976 57d50f8d cf5c3e5a b6a2807a 853bef30 01bcdb2d"
+  },
+  "board-game": {
+   "claude": "3e448aa1 0779d54d 158e4750 f92cd239 0cbfad00 794a1c0c 432ca5aa 53be36bf 6a25fbd0 5cb42b9d 313f3ba1 b8cf475c",
+   "gemini": "b5544729 d0085da3 8e1bd117 fee1dc0f 199a1294 9f6a63e6 1e876a61 e9372dea ee37b173 b41025cf 995f6cbc",
+   "chatgpt": "5e17cc5a 8a5859d6 11cc9563 14351b85 b51ab3b6",
+   "google": "1d218e56 274fbb0b 76d802c5 7704081f 1ab889ed 9d806a71 281c6bdd",
+   "naver-tab": "1faf1519 3da0cd9e 084a9796 ecb769a7 067093aa dce6c1db 31f93e42 a590237c",
+   "naver": "1b89b134 a2899a60"
+  },
+  "barley-tea": {
+   "claude": "9df71b90 901f571f 58a8e303 bf3a5ebc fcd5c4f7 efc59fef 9164811e f74a5f4a e2482699",
+   "gemini": "196c8d60 540e3875 c80bd2bd 631778da c6b3a1b8 8181a670 72b87c67 379b3683 f6ad892f b023d18b 6860d979 80f92b68 fd3486bc 476ac61f 423b7806 a57e43e9 6f43f6e6 4904bbdb",
+   "chatgpt": "6bb4b5c0 66b21a7e 4f077658",
+   "google": "7d2c72ca 5da7e4e0 9fa9edc9 4f278fbb 97d3dfb3 d960618b 948f486d aad3c2a1 139d2c27",
+   "naver-tab": "",
+   "naver": "cef587b4 b3c5e959 8b26f75c b2810605"
+  },
+  "power-bank": {
+   "claude": "94e1f38d 1b58e35b 5f4cc568 3f8b606b 8ea1973d 0ffb36fc ef2d634f 0cd21920 61c1c82f 2f5b63e6 783d9ee2 dc257617",
+   "gemini": "e0f57866 56924c70 0ce05688 fc406db6 b71ca927 2bf20709 47e2d6b4 3043e009 c959bad1 d3cd82b4 15bb0f13",
+   "chatgpt": "83c748d4 737fe4f9",
+   "google": "02a5447c 0447499e 9c4b65ac 30860321 9f904f13 39b91b05",
+   "naver-tab": "ca3b2163 1a87ed06 b34c16e2 45e01a7e 2d4fdf0d c7bce647 5a52f75a",
+   "naver": "7dc4063c 054328f4 ff1525a8 698926c6"
+  },
+  "seongbuk-cafe": {
+   "claude": "5075c4fa eddb51f1 f7fdc794 950c17fa 7ab44d48 ca2772b7 5f0ef1ad ab23e1bd 79a2f732 3d7f0ae7",
+   "gemini": "a38cc5b6 2545e42b 1d6d84ab 993b9e6a cbf32b88 0f6d8853 bc173ac1 9b6f6706 2488ff90 8e4734a8 225e0e09 223ea25a 7eae98f7 8b817550",
+   "chatgpt": "febec2a4 b9b8e0ed 027a184a 5eca73d7 0407e160 0fd66683 fccb01eb",
+   "google": "f5c79e2a da31f265 1f70b907 da598410 aa6a163f 98709e80 9abc0b27 2679b06e",
+   "naver-tab": "107ce008 df4001e0 0d4cae34 aa5a8c6b 2cb45b3e 8fadf73a",
+   "naver": "17c25707 a77c2838 b84d5adc b57f7d87"
+  },
+  "dishwasher": {
+   "claude": "e4e57906 35e482a0 86fc876a 4e060455 49d32910 d934a32f",
+   "gemini": "ede4780b 0fca5d1c 7ad852f2 d9dafb69 7c67cd42 a3521a47 a5c3d41e 8a51a0a0 bf9781f8 69b83f1c f9e3ca88",
+   "chatgpt": "021500bc 8ae4e0d8",
+   "google": "e11388ed 1daf980a ea640570 03132fcc 8d478ed5 49a7cf03 fc7ecd07",
+   "naver-tab": "25e9c00b 33efea35 9f795ad6 44c7d597 c0e79956",
+   "naver": "941b6bc5"
+  },
+  "plant-grower": {
+   "claude": "9c0d1299 c30f9fa0 2bd18a38 ac494cd4",
+   "gemini": "57e07501 1ebc5a91 4e2c2e88 23a629fa 69a32d22 0dae5dee 4c3c885a 16cdb57e 1e17a9bc 2c0a19f2 0733b882",
+   "chatgpt": "6e2aacfc",
+   "google": "1aba7858 f68124b4 ac4edaa7 2beff76c",
+   "naver-tab": "2d6fb28c a9d9a39b 2097f82c c3d2f884 760dee4f 7e00d592",
+   "naver": "0c265816 afef1fb7 afdf61bf 8b3a1581 86843a9c 5652d08b"
+  },
+  "hard-drive": {
+   "claude": "e5ee3dce fc70e65f 9aed013e c51d20b1 d9044851 b5906dcf b96d4163 e0064e99 7364fe76 458ea52c 8eda9e35 8b5dcbaf 5ee3cd14 20d6aade c0b133b5 43fee9d0 1992a7a6 79ec37a8",
+   "gemini": "8a6e017b 53200f3b 3139556c 1245e7f1 ded05ac6 589c10d5 29e86ea7 dc50a7aa e3999887 c96e7703 3d95751e ace94f80 3cdec53b decce031 6f3a82b8",
+   "chatgpt": "6163b0e3 2d4e487d 1b54588f 0d0c1c8a 27f72ed7",
+   "google": "8ffaaa04 69ff9248 18fbc9ae 99e60d2c 114bfe3f a39c944e e09daf16 6365969f f1af7da4 81a282f7",
+   "naver-tab": "0adac4d4 16ff5f36 dfe7e1ea 42b848ec 0b175964",
+   "naver": "f260cc01 f9c46160 f9e9472d"
+  },
+  "whisky": {
+   "claude": "4ded281d a62e86a0 87961b62 a5922087 4d2222ea b3d544f7 3359dfd5 c5594f55 a5db69ae f1003f0e 6f13d37e e45df61e 24e973e8 e37de440 c470e13a 50cd2a64",
+   "gemini": "650b2c35 4d0c2b3f 5109891d 8662cfe3 6c4af511 b4013d9c 4a41a875 2a4b9f4e 1045dead 09432937 55d366ce 670abef6 2b7ec89a c094ff5e 0a443179",
+   "chatgpt": "68f9eba4 e81320b5 cdebd277 58af698b aa34fc35",
+   "google": "bbfdf5ff 109db01b 2b46084f d4a0d8be 2b470ca2 d68cc0b5 f83b058f e2985116 b8edade8 b952a088 340fa05d 3a3b007c e4d414b1",
+   "naver-tab": "adb3979d 31ad55d3 dfa14126 fac0e5c1 7db4746e",
+   "naver": "45c4e0b1"
+  },
+  "music-school": {
+   "claude": "7edfb164 afe6a3bb 35ca31c4 26759160 82a79b78",
+   "gemini": "8abf2c9d 07d7f5bc 731bb10f 65566367 3d63b6a4 0df99518 1cab971c d1040a56 d908294f 80378727 ac6ab40e 20df32d4 c391d7a0 f881707d",
+   "chatgpt": "",
+   "google": "5619ee65 d7bc2598 2433673a d72b9210",
+   "naver-tab": "ab3425c8 672f62ac edd9e9af b3c3dcef 00cbd988 01c8a113 4360bbd9 3f9aeb70",
+   "naver": "67c1107b de1a9398 374ce0e4 27bba90f e14318bf 8dd21eed"
+  },
+  "e-bike": {
+   "claude": "acd1aed7 f4d9db20 ec0f5351 ed2ebf50 f126c15b 7ff108a2 f22a1b9a cb9eba3b 4ed37f32 07117856 31d3faba",
+   "gemini": "cfc240d8 f5ad19e2 70c96d21 fcb57a4f ecefb56c 593ce8a9 a6a26907 a6ee4e20 39dc6550 ff05b78f",
+   "chatgpt": "96e2adf1 1804f263 a1075d7d",
+   "naver-tab": "8f8fba66 a99eec2b 6d734906 59d53903 cd1781ef 3a82e3ee 67aa1fba",
+   "naver": "638b8413 a9fbae1e"
+  },
+  "vacuum": {
+   "claude": "829bfcda 154bee1f f38b59d5 361395c1 56715fea e512c3b1 7680a55f 52b5a052 4c966a0c",
+   "gemini": "067415a1 7c8a1731 b831055b 10ea6c29 8e7d4fa4 5a5ce5a1 29dc0530 92183800 b3890762 902ffb40 a80d3a2c faaa216a 96ab22dc 8de41b8b 3be0bacc ea415f2d f57864e6 ef00b46b aabaa09c",
+   "chatgpt": "163db06b",
+   "google": "317072c5 d9378aa4 a28dc874 7808adb8 18d8ead7 a02165a1",
+   "naver-tab": "027c12d2 47ef9f1c",
+   "naver": ""
+  },
+  "tire": {
+   "claude": "cba08be6 51b141bb 6ef19b3e 0bc61023 1a456366 2afc36b9",
+   "gemini": "3f47f38f 1a3fc9eb d24441fe 4a38a9bb b279c310 ddab170a e412d10a 12c09809 c3f7f0f5 51748629 1c0bfa9f 4627ada2 dd6a9063 31c567e9 56cfd5c8 cfdd28d1 e2b3a027 8cc7dcb7",
+   "chatgpt": "96e6142d e53fe9ed",
+   "google": "f1547f51 b52a8a6c f8f241c9 802e7ba3 98242761 7a1b44f1",
+   "naver-tab": "52c9aa82 72f236da",
+   "naver": "9ebbe55b 21e1b6d9 fc092861 ae45c84c 986b1a03"
+  },
+  "sparkling-water": {
+   "claude": "53b38499 26a4eee4 78a9fd4d ac3cb1bb 3023f0d2 1821a1a1 707cac2c 0349aaea c13328ad f97d5799 a857c4e5 7acd800d 096c1722 923ba188",
+   "gemini": "12afbe13 44293a7a db7ead85 708217ce cc82a8dc 365935a7 f9fc3149 787cf6eb 0d9adad3 220bdfa9 aa1593dc 3a5c9143 b56be358",
+   "chatgpt": "ca371143 f4dd72dc 5fb84ce3 e1650545",
+   "google": "c9d7baa2 a0ff21d4 0ab7a3ab 9865733a e7873d90 6811e222 2a519fbf",
+   "naver-tab": "201fbce6 c7d1b617 bc5df94c 2c682de1 0a109a07",
+   "naver": "5c1a2b25 137436c7 b973de92"
+  },
+  "soda": {
+   "claude": "10492252 f23d1040 b7f93e74 29447558 5e6b59cb 14c425e3 8a4732ca 7e764f84 47a86b63 89ce5930 c37ac106 8680b6ca 4d6cecb2",
+   "gemini": "248edac5 719b37aa 7c947f2e 7e0c4e35 3bd720b1 76e73c61 bd740cbd 5cfeb879 b145f48a 03f535d0 0684f4ab 51237910 82fe45b7 c8f6af3d b9abf1c0",
+   "chatgpt": "1a9abce0",
+   "google": "884da285 97a50e55 374dd544 a2e40a24 f0a76029 1bab1c4d 086d4709 96f7b6dd",
+   "naver-tab": "b487bad9 9f2e3d20 b34ccd30 75068725 e3a6ab80 0e80a524",
+   "naver": "2a2a4c02 f87440e4 a2bcaf5c"
+  },
+  "tent": {
+   "claude": "d350c6f0 4804b9b9 dcc75dcc 2b129755 6fa467d7 3858523b a802edc8 0cf5f578 84582e8a 0b54eb64 a30c8d30 29bfdc6e 9e353f13",
+   "gemini": "767d14da d4e626ee 7c20d852 d83c3c57 25e000ab 3f173c8f bea63cf4 70a11eba 75346074 10301bee 6a645cf9 c51e95ca 63b20daf 1c95811d 670272cb 65bb1ddd 74099c08",
+   "chatgpt": "f4cc40fc 3a3cd223 9cbebbc4",
+   "google": "201c545a 693b3b79 7c7140e3 f3d69a96 41cc143c 7e818e04 ea1ba499 7f5a4bfa 4431364f 988cfbcd 8bbfb49d b61e9ce5",
+   "naver-tab": "fe1ef26c f142cc60 89deac2f 1dd464b0 1ec58185",
+   "naver": ""
+  },
+  "guitar": {
+   "claude": "df489df7 c8c680d1 7e041613 441d6731 425ea91e fcfefa08 400b784f dc38b711 2fcbbb68 93340dd7 49f412c9 c544a77f",
+   "gemini": "84ab940a 6ec0536a fb19d804 ec104805 1742b263 0d5d7958 16fd787b ce5f6324 2ec3edeb b0c92667 af0b0ac0 5a0e87bf ed9d5226 2a912370 cc1c0f81 a8418c13 3e916516 9659ab26",
+   "chatgpt": "36eac7d7 12793677 3850e151",
+   "google": "8c9e4da8 46ac85be c1febdaf b5a1e416 43dac3a1 1c9f82dd",
+   "naver-tab": "",
+   "naver": "426d4468 39c5b1c0 741fc622 e88d67f2"
+  },
+  "wine": {
+   "claude": "bc2ae378 f44872a3 fabbaa89 7b48e417 c7e0e761 15040d6f f141fd94 318783ea",
+   "gemini": "df8c71b3 8212e9f3 f619d078 62e10286 5731e7cd 9314ad19 be70274f 55c92f76 514344b2 0d87321c 339f7b6f c255f11c",
+   "chatgpt": "40234494 375ed632 b5701f0a a458a13e 20fb6039",
+   "google": "34952c69 aeb6ca34 706aceb0 504c7337 5dae34e4 d09346cd f5efb1dd c675d502",
+   "naver-tab": "0f8bebf5 927b632a 92e52bea 5cce3ee2 a3fa200a",
+   "naver": "6ffa204e 1d852e9e"
+  },
+  "hybrid-sedan": {
+   "claude": "6fcb601c 55e6db62 45256ad3 d456c3b8 49adc9ee b8087dc0 d229400f 00f56f62 933cb2c5 674ec5c4",
+   "gemini": "5923f583 1a026ef6 48260412 24b5596c 2844169c d9117d57 1a38bb6e b639f57a 1c5aa0cd cd5e2a77 a6ad26fa d5555e16 838ed752 92504c72",
+   "chatgpt": "d142a507 9114d1c8 d184cbb6 92d3f317 2bdc92a4",
+   "google": "8e245d45 f657067b 78606173 eb12a3cd cdfd2abb 905589a1 501ae9a0 c03cd87a a4c5c4f6",
+   "naver-tab": "bc3992f6 300df25e 5ac35b23",
+   "naver": "e9e8a95c f35986dc be7117ed"
+  },
+  "perfume": {
+   "claude": "38682c49 51c44553 113ef3b7 d81ebd5f bf6597a4 31e5e9af eef8abeb c76b9f25 81450f1f 3764e2b1 664d4734 b12ff7d4 950b49ae 31cd46ce 5f96ab3d 04001f7f 44e38f04 02a937fc 8011b28f 1bb90998",
+   "gemini": "1b41bd0a 0ee191e1 18755f1a 92fc8901 1c1cb9f8 2296f16b e258b44f 1ea12379 b7349220 bb922180 2291f960 e8cf80de 0a071136 444a8bd7 20f57e86 c9e723d2 0974c642 98a79285 36461952 526a4ccd a29555c8 400a483c",
+   "chatgpt": "2428e56e f10e30b2 52024ae3 e7a2d4a4 0d2b02db 7680ec93 b9d8a5d9 f9391046 d6e806f1 c2d86dc6 3832ae52 18f99926",
+   "google": "1202d449 aef8744b 1f632344 2d7f507d f1368b41",
+   "naver-tab": "7a2c291a 5f05b5b5 c4f7bd50 a9a0f836 d7d6edae 90ffadb8",
+   "naver": "765997c0 098612b2 20be62f8 08b53553"
+  },
+  "candle": {
+   "claude": "f3fdc85c dde60a17 142adf48 ae91fd22 c7c762a5 1f657313 f3182057 728a8b6e 6c08ef2f 222345af 5691731d a2e23cc0 ca93250a",
+   "gemini": "a57edc53 b662e246 1d763ee0 97be763b 076c0571 8b568a2b 3225bc71 34a17cea 031c5ddc 3b2b3364 0f0649ee 3f12de12 a48ce514 1d3155dd 7a0755ea 09ab082d 9050f7d3 8cd73b62 fba66b9f 901feb1e",
+   "chatgpt": "1faf5aa2 302268d7 da303fd5 12b94b44 fcd6c6a1",
+   "google": "4b346c03 184137cd 783f32f7 792dea1b 54f5a603 3a09c8a5 3205a51a f7b25043 28045f45 639d062d 6c618552",
+   "naver-tab": "095955ae dbfbf81a aae34458 c7c0c995",
+   "naver": "dd7dc38b b5ae996a"
+  }
+ }
+}

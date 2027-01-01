@@ -56,6 +56,8 @@ def same(got, want, what):
 
 
 async def draw(page, strokes, wide=480):
+    # 안내가 두 줄로 늘면 쓰는 칸이 20px 내려간다. 첫 화면이 다 열린 뒤에 자리를 재야 획이 제자리에 그어진다.
+    await page.wait_for_function("() => document.querySelector('#tower')?.classList.contains('open')")
     await page.evaluate("document.querySelector('#pad').scrollIntoView({ block: 'center' })")
     box = await page.locator('#ink').bounding_box()
     k = box['width'] / wide

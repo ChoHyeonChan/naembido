@@ -1,7 +1,7 @@
 // 새 측정 주의 답을 받아 숫자를 다시 세고, 새로 들은 말을 골라 온다. 월요일마다 .github/workflows/week.yml 이 돌린다.
 //   npm run week                                    GenRank API 에서 받는다. 물건 질문 42개와 돌봄 질문 하나, 모두 43번의 한도를 쓴다
 //   node scripts/week.mjs --from 답.json             받아 둔 답으로 센다(지난 주를 채우거나 시험할 때)
-// 답 원문은 저장하지 않는다. 센 숫자(data/weeks), AI 가 되물은 말(data/asks), 새로 들은 말 많아야 열두 줄(data/fresh), 두 물건 이상이 똑같이 들은 문장(data/weeks), 대조한 결과(data/seen.json)만 남긴다.
+// 답 원문은 저장하지 않는다. 센 숫자(data/weeks), AI 가 되물은 말(data/asks), 칭찬 문장의 지문(data/stay), 새로 들은 말 많아야 열두 줄(data/fresh), 두 물건 이상이 똑같이 들은 문장(data/weeks), 대조한 결과(data/seen.json)만 남긴다.
 import { latestAnswers } from './api.mjs';
 import { ais, asks, care, fits, freshLines, fromFile, known, picked, read, resting, things, today, write } from './store.mjs';
 import { ASKER, askBook } from '../src/weekly/ask.js';
@@ -9,6 +9,7 @@ import { pickFresh } from '../src/weekly/lend.js';
 import { match, merge } from '../src/weekly/match.js';
 import { measure } from '../src/weekly/measure.js';
 import { praiseJudge } from '../src/weekly/praise.js';
+import { stayBook } from '../src/weekly/stay.js';
 
 const from = process.argv.indexOf('--from');
 if (from < 0 && resting(today())) {
@@ -45,6 +46,13 @@ for (const w of new Set(answers.map((a) => a.week))) {
   if (book.answers < (read(`asks/${w}.json`)?.answers ?? 1)) continue;
   write(`asks/${w}.json`, book);
   console.log(`${w} : ${ais.find((a) => a.id === ASKER).name}의 답 ${book.answers}편 가운데 ${book.rows.filter((r) => r.text).length}편이 되물었습니다.`);
+}
+
+// 칭찬 문장마다의 지문. 다음 주에 몇 문장이 그대로 남았는지 셀 때 쓴다. 답이 덜 온 주로 이미 모은 주를 덮지 않는다.
+for (const w of new Set(answers.map((a) => a.week))) {
+  const book = stayBook(w, answers.filter((a) => a.thing !== care.id), judge.isPraise);
+  if (book.answers < (read(`stay/${w}.json`)?.answers ?? 1)) continue;
+  write(`stay/${w}.json`, book);
 }
 
 // 새로 들은 말. 한번 고른 주는 다시 고르지 않는다. 그 말로 쓴 추천서가 이미 나가 있을 수 있다.
