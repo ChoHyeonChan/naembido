@@ -9,7 +9,10 @@ import { marks, specks } from './art.js';
 export function mostAsked(ctx) {
   const a = ctx.asked, rows = a?.rows.filter((r) => r.text) ?? [];
   if (!a || a.answers < 30 || rows.length < a.answers * 0.9) return null;
-  return { ...a, rows, back: rows.length, name: ctx.ai(a.ai).name, all: a.answers === ctx.things.length, stay: a.pairs > 0 && a.asks * 2 > a.pairs && a.kept * 2 < a.praise };
+  // 다른 AI 들이 되물은 답의 수. 이 AI 만 그런지 견줄 때 쓴다.
+  const others = ctx.ais.filter((x) => x.id !== a.ai), things = Object.values(ctx.latest.things);
+  const rest = { ais: others.length, answers: others.reduce((n, x) => n + things.filter((t) => x.id in t.by).length, 0), back: others.reduce((n, x) => n + ctx.latest.ais[x.id].asks, 0) };
+  return { ...a, rows, rest, back: rows.length, name: ctx.ai(a.ai).name, all: a.answers === ctx.things.length, stay: a.pairs > 0 && a.asks * 2 > a.pairs && a.kept * 2 < a.praise };
 }
 
 // 「다」는 한 번도 안 빼놓은 주에만 붙인다.
@@ -20,6 +23,8 @@ export const askedLine = (a) => `${toldLine(a)} ${backLine(a)}`;
 // 제목에서는 「42번 다 되물었습니다」가 두 줄로 갈라지지 않게 묶는다.
 export const askedHead = (a) => `${esc(toldLine(a))} <span class="ib">${backLine(a)}</span>`;
 
+export const restLine = ({ rest }) => `다른 AI ${rest.ais}곳은 답 ${rest.answers}편 가운데 ${rest.back ? `${rest.back}편에서만 되물었습니다` : '한 편도 되묻지 않았습니다'}.`;
+
 // 앞 주의 문장 가운데 한 주 뒤에도 글자까지 그대로인 것. 점 하나가 한 문장이다.
 const keptArt = ({ pairs, asks, praise, kept }) => `<div class="kept"><figure>${specks(praise, kept)}<p>지난 칭찬 ${praise}문장 가운데 <b>그대로 ${kept}문장</b></p></figure><figure>${specks(pairs, asks)}<p>지난 질문 ${pairs}개 가운데 <b>그대로 ${asks}개</b></p></figure></div>`;
 
@@ -28,7 +33,7 @@ export function askedCard(ctx, a) {
   const { thing, text } = a.rows.find((r) => r.thing === 'seongbuk-cafe') ?? a.rows[0];
   return `<div class="count">${marks(a.answers, a.back, 14)}
 <div><h2>${askedHead(a)}</h2>
-<p class="lead">${esc(josa(ctx.thing(thing).name, '을를'))} 물었더니 「${esc(text)}」라고 되물었습니다.${a.stay ? `</p>
+<p class="lead">${esc(josa(ctx.thing(thing).name, '을를'))} 물었더니 「${esc(text)}」라고 되물었습니다. ${restLine(a)}${a.stay ? `</p>
 <p class="big">한 주 뒤에 칭찬은 바뀌고 질문은 남았습니다.</p>
 ${keptArt(a)}
 <p>GenRank.com이 모은 ${dayName(a.before)} 주와 ${dayName(a.week)} 주의 답을 견줬습니다.` : ''} <a class="nb" href="${ctx.base}found/">세어 본 결과 보기</a></p></div></div>

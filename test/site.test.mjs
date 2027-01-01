@@ -17,7 +17,7 @@ import { nextCount } from '../src/lib/rest.js';
 import { TURNS, nextTurn, seatsFor, turnPath } from '../src/lib/guess.js';
 import { foundPage } from '../src/pages/about.js';
 import { aloneLine, aloneOf } from '../src/pages/alone.js';
-import { askedLine, mostAsked } from '../src/pages/asked.js';
+import { askedLine, mostAsked, restLine } from '../src/pages/asked.js';
 import { writePage } from '../src/pages/letter.js';
 import { original } from '../src/pages/parts.js';
 import { thingPage } from '../src/pages/things.js';
@@ -89,7 +89,7 @@ test('보낸 분께 다음에 쓸 날은 이레가 지난 가까운 날이고, �
   }
 });
 
-test('쪽마다 제목과 설명이 다르고 큰 제목은 하나다', () => {
+test('쪽마다 제목과 설명과 공유 그림이 다르고 큰 제목은 하나다', () => {
   const open = [...pages].filter(([, html]) => !html.includes('content="noindex"'));
   for (const re of [/<title>(.*?)<\/title>/, /<meta name="description" content="(.*?)">/]) {
     const all = open.map(([, html]) => html.match(re)[1]);
@@ -97,6 +97,9 @@ test('쪽마다 제목과 설명이 다르고 큰 제목은 하나다', () => {
     assert.ok(all.every((t) => t.length >= 12 && t.length <= 170), all.find((t) => t.length < 12 || t.length > 170));
   }
   for (const [p, html] of open) assert.equal(html.match(/<h1[ >]/g).length, 1, p);
+  const cards = open.map(([, html]) => html.match(/<meta property="og:image" content=".*?\/og\/([\w-]+\.png)">/)[1]);
+  assert.equal(new Set(cards).size, open.length, '공유 그림이 겹친다');
+  for (const f of cards) assert.ok(fs.existsSync(new URL(`../public/og/${f}`, import.meta.url)), f);
   const map = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
   assert.deepEqual(inner(map, /<loc>(.*?)<\/loc>/g), open.map(([p]) => siteUrl + p));
 });
@@ -266,6 +269,11 @@ test('되물은 수와 그림은 모아 둔 답과 같다', () => {
   for (const q of ctx.asks.filter((x) => x.week === book.week)) assert.equal(book.rows.find((r) => r.thing === q.thing).text, q.text, q.id);
   if (!a) return;
   assert.ok(text.includes(askedLine(a)), askedLine(a));
+  // 다른 AI 들의 수는 첫 화면과 세어 본 결과에 똑같이 적힌다.
+  const others = ctx.ais.filter((x) => x.id !== book.ai), done = others.map((x) => [Object.values(ctx.latest.things).filter((t) => x.id in t.by).length, ctx.latest.ais[x.id].asks]);
+  assert.deepEqual([a.rest.ais, a.rest.answers, a.rest.back], [others.length, ...[0, 1].map((i) => done.reduce((n, d) => n + d[i], 0))]);
+  for (const page of [html, pages.get('')]) assert.ok(page.replace(/<[^>]*>/g, '').includes(restLine(a)), restLine(a));
+  assert.equal(restLine({ rest: { ais: 5, answers: 209, back: 0 } }), '다른 AI 5곳은 답 209편 가운데 한 편도 되묻지 않았습니다.');
   assert.equal(text.includes(`지난 칭찬 ${a.praise}문장 가운데 그대로 ${a.kept}문장`) && text.includes(`지난 질문 ${a.pairs}개 가운데 그대로 ${a.asks}개`), a.stay, '견준 수');
   for (const r of a.rows) assert.ok(html.includes(`<li>${esc(r.text)}<small>`), r.thing);
   for (const q of ctx.asks) assert.ok(html.includes(`/sub/to/${q.to[0]}/?ask=${q.id}"`), q.id);
@@ -299,7 +307,8 @@ test('다 되물은 주에만 「다」를 붙이고, 몇 번 빠진 주에는 �
 test('두 물건이 똑같이 들은 칭찬이 하나라도 나온 주에는 그런 칭찬이 없다고 하지 않는다', () => {
   const twins = ctx.latest.twins, all = Object.keys(ctx.latest.things).length;
   const text = (html) => html.replace(/<style>.*?<\/style>|<script.*?<\/script>/gs, '').replace(/<[^>]*>/g, '');
-  const week = (more) => ({ ...ctx, latest: { ...ctx.latest, twins: { ...twins, ...more } } });
+  // 되물은 이야기가 있는 주에는 그 이야기가 앞에 서니, 여기서는 그 이야기가 없는 주로 본다.
+  const week = (more) => ({ ...ctx, asked: null, latest: { ...ctx.latest, twins: { ...twins, ...more } } });
   const most = twins.most ?? { text: '구매 전 체크포인트', things: Object.keys(ctx.latest.things) };
   const none = week({ praise: 0, times: Math.max(twins.times, 20), most }), a = aloneOf(none);
   if (a) {
@@ -307,6 +316,13 @@ test('두 물건이 똑같이 들은 칭찬이 하나라도 나온 주에는 그
     assert.equal(new Set(a.rows.map((r) => r.thing)).size, a.rows.length);
     for (const r of a.rows) assert.ok(r.week === ctx.latest.week && most.things.includes(r.thing), r.text);
     for (const html of [foundPage(none), writePage(none, ctx.person('dad'), true)]) assert.ok(text(html).includes(aloneLine));
+    // 되물은 이야기가 있는 주에는 첫 화면에 그 이야기만 적고, 세어 본 결과에서는 그다음에 온다.
+    const both = { ...none, asked: ctx.asked }, first = mostAsked(both);
+    if (first) {
+      const found = text(foundPage(both)), home = text(writePage(both, ctx.person('dad'), true));
+      assert.ok(home.includes(askedLine(first)) && !home.includes(aloneLine), '첫 화면');
+      assert.ok(found.indexOf(askedLine(first)) < found.lastIndexOf(aloneLine.slice(0, -1)) && foundPage(both).match(/<h1>(.*?)<\/h1>/s)[1].includes('되물었습니다'), '세어 본 결과');
+    }
     // 한 AI 만 붙인 말에는 그 이름을 적고, 여러 곳이 붙였거나 누가 붙였는지 모르면 이름을 안 적는다.
     const told = (ais, things = Object.keys(ctx.latest.things)) => [foundPage, (c) => writePage(c, ctx.person('dad'), true)].map((page) => text(page(week({ praise: 0, times: 84, most: { ...most, things, ais } }))));
     for (const page of told(['naver-tab'])) assert.ok(page.includes(`네이버 AI 탭이 물건 ${all}가지에 다 똑같이 붙인 말은 「`));

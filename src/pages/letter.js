@@ -46,14 +46,14 @@ function homeStore(ctx, person) {
   const { most, least } = ends(inside(ctx));
   const kitchen = ctx.rooms.find((r) => r.id === 'kitchen');
   const other = most.includes(kitchen) ? least[0] : kitchen;
-  const w = ctx.latest, one = aloneOf(ctx), a = one ?? mostAsked(ctx), art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
-  return `${one ? aloneCard(ctx, one) : a ? askedCard(ctx, a) : ''}<h2>다음에 쓸 날</h2>
+  const w = ctx.latest, a = mostAsked(ctx), one = a ? null : aloneOf(ctx), art = (id) => `<img src="${ctx.base}art/${id}.svg" alt="" width="96" height="96" loading="lazy">`;
+  return `${a ? askedCard(ctx, a) : one ? aloneCard(ctx, one) : ''}<h2>다음에 쓸 날</h2>
 <p class="lead">휴대폰 달력에 넣어 두면 그날 아침 9시에 알려 드립니다. <a class="nb" href="${ctx.base}when/">다른 날 보기</a></p>
 <ul class="days" data-show="2">${dayRows(ctx, comingDays(ctx).slice(0, 5), 2)}${birthRow(ctx)}</ul>
 ${freshStore(ctx, person, fresh)}
 <h2>더 둘러보기</h2>
 <ul class="ways">
-${a ? '' : `<li><span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span></li>
+${a || one ? '' : `<li><span class="shelf">${art('iron-pot')}</span><a href="${ctx.base}found/">AI의 추천 답 ${w.answers}편을 세어 봤습니다</a><span>${saidOf(ctx.person('dad'))}</span></li>
 `}<li><span class="shelf">${most[0].things.slice(0, 3).map(art).join('')}</span><a href="${ctx.base}room/">우리 집에서 칭찬을 가장 자주 듣는 곳</a><span>${most.map((r, i) => roomLink(ctx, r, i < most.length - 1 ? '과와' : '은는')).join(' ')} 100문장에 ${most[0].rate}번, ${roomLink(ctx, other, '은는')} ${other.rate}번입니다.</span></li>
 <li><span class="shelf">${['iron-pot', 'plant', 'e-bike'].map(art).join('')}</span><a href="${ctx.base}thing/">AI가 칭찬한 물건 ${ctx.things.length}개</a><span>${thingLink(ctx, 'iron-pot')} ${ctx.count('iron-pot').praise}번, ${thingLink(ctx, 'plant')} ${ctx.count('plant').praise}번입니다.</span></li>
 </ul>

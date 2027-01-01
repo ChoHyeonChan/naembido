@@ -42,6 +42,7 @@ def plan():
     out = {
         'home': ('아빠 추천서', 'AI가 화분에게 한 말로 씁니다', 'plant'),
         'how': ('만든 방법', '한 글자도 고치지 않습니다', 'multitool'),
+        'privacy': ('개인정보', '쓴 글은 우리에게 오지 않습니다', 'hard-drive'),
         'thing': ('AI가 칭찬한 물건', '몇 번씩 들었을까요?', 'camp-stove'),
         'room': ('우리 집에서', '칭찬을 가장 자주 듣는 곳은?', 'vacuum'),
         'when': ('추천서', '언제 건네면 좋을까요?', 'candle'),
@@ -109,7 +110,7 @@ DRAW = '''async ([lid, body, thingId, from, ask]) => {
   return (await drawPreview({ lid, body, thingId, from, ask })).toDataURL('image/png').split(',')[1];
 }'''
 
-# 물건마다 다른 칭찬이 맨 앞에 선 주에만 그 표에서 물건 셋을 가져온다.
+# 되물은 이야기가 없고 물건마다 다른 칭찬이 맨 앞에 선 주에만 그 표에서 물건 셋을 가져온다.
 ALONE = '''async () => {
   const page = new DOMParser().parseFromString(await (await fetch('/found/')).text(), 'text/html'), rows = [...page.querySelectorAll('.same tbody tr')];
   return rows.length && {
@@ -134,9 +135,11 @@ ICON = '''async (size) => {
 
 async def found(page):
     """세어 본 결과의 그림. 그 쪽의 맨 앞에 선 이야기를 따라간다."""
+    if asked():
+        return ['drawAsked', asked()]
     alone = await page.evaluate(ALONE)
     if not alone:
-        return ['drawAsked', asked()] if asked() else ['drawTally', tally()]
+        return ['drawTally', tally()]
     _, month, day = map(int, max((ROOT / 'data/weeks').glob('*.json')).stem.split('-'))
     return ['drawAlone', {'rows': alone['rows'], 'said': '두 물건이 똑같이 들은 칭찬', 'times': '0번', 'note': f"{month}월 {day}일 주 칭찬 {alone['count']}을 우리가 셌습니다"}]
 

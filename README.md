@@ -3,22 +3,92 @@
 AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, 사람 추천서를 쓰는 휴대폰 웹이다. 세 줄은 이미 차 있고 마지막 한 줄만 손가락으로 쓴다.
 
 <p align="center">
-<img src="docs/demo.gif" width="240" align="middle" alt="첫 화면에서 말을 바꾸고, 맨 아래 냄비에 손으로 쓰고, 물어볼 말을 골라 보내고, 받는 사람이 여는 데까지">
-<a href="https://www.youtube.com/watch?v=WJrkflesci0"><img src="docs/video.jpg" width="480" align="middle" alt="누르면 유튜브에서 1분 시연 영상이 열린다"></a>
-<br><sub>움직이는 그림은 지금 화면이고 22초 동안 소리 없이 돈다. 재생 단추가 있는 그림을 누르면 12월 28일에 찍은 시연 영상(1분 3초, 소리 있음)이 유튜브에서 열린다. 영상에는 냄비를 새로 만들기 전의 분홍 화면이 나온다. 쓰는 차례는 지금과 같다.</sub>
+<img src="docs/demo.gif" width="240" align="middle" alt="첫 화면에서 말을 바꾸고, 손으로 쓰고, 보내고, 받는 사람이 여는 데까지">
+<a href="https://www.youtube.com/watch?v=0o5DAwS705s"><img src="docs/video.jpg" width="480" align="middle" alt="시연 영상 55초"></a>
+<br><sub>왼쪽은 지금 화면이다. 오른쪽을 누르면 시연 영상(55초, 소리 있음)이 열린다.</sub>
 </p>
 
 | 보기 | 주소 |
 |---|---|
 | 써 보기 | **[naembido.vercel.app](https://naembido.vercel.app/)** |
+| 세어 본 결과 | [네이버 AI 탭이 42번 다 되물었다](https://naembido.vercel.app/found/) |
 | 말만 보고 사람 떠올리기 | [「반음지에서도 버팁니다.」 누가 떠오르세요?](https://naembido.vercel.app/who/) |
-| 세어 본 결과 | [AI는 똑같은 칭찬을 두 물건에게 하지 않았다](https://naembido.vercel.app/found/) |
-| 물건별 칭찬 | [무쇠냄비](https://naembido.vercel.app/thing/iron-pot/), [42개 모두](https://naembido.vercel.app/thing/) |
-| 직접 실행 | `npm run dev` (설치할 패키지가 없고 키 없이도 열린다) |
+| 직접 실행 | `npm run dev` (Node 22.9 이상, 설치할 패키지가 없고 키 없이도 열린다) |
 
-명절 아침, 가족 단톡방에 「새해 복 많이 받으세요」만 붙여 넣기는 싫은데 아빠에게 할 말이 안 떠오르는 사람이 연다. 「반음지에서도 버팁니다.」는 AI가 화분에게 한 말이다. 아빠 이름 아래에 붙이면 아빠 이야기가 된다. GenRank.com의 답을 순위를 보는 데 쓰지 않고, 사람에게 건넬 말을 빌리는 데 썼다.
+명절 아침, 가족 단톡방에 「새해 복 많이 받으세요」만 붙여 넣기는 싫은데 아빠에게 할 말이 안 떠오르는 사람이 연다. 「반음지에서도 버팁니다.」는 AI가 화분에게 한 말이다. 아빠 이름 아래에 붙이면 아빠 이야기가 된다. GenRank.com의 답을 순위를 보는 데 쓰지 않고, 사람에게 건넬 말을 빌리는 데 썼다. 받는 사람은 글씨가 써지는 순서와, 쓰다가 멈춘 자리까지 본다. 받는 사람을 바꾸면 세 줄이 바뀌고, 줄마다 「다른 말」로 바꿀 수 있고, 마지막 줄은 손글씨라서 똑같은 추천서는 두 번 나오기 어렵다.
 
-답을 세다가 알게 된 것도 있다. AI 6곳이 물건 42가지에 한 칭찬 1,800문장 가운데 두 물건이 글자까지 똑같이 들은 문장은 하나도 없었다. 새해 인사는 하나를 써서 여러 사람에게 붙여 넣기 쉽다. 이 웹은 한 사람에게 한 장씩 쓰게 한다.
+## 답을 세어 보고 알게 된 사실
+
+**2026년 12월 27일 주에 GenRank.com이 물건 42가지를 추천해 달라고 묻자, 네이버 AI 탭은 42번 다 되물었다.** 같은 주에 다른 AI 5곳은 답 209편 가운데 10편에서만 되물었다. Google AI 개요가 5편, ChatGPT가 4편, Gemini가 1편이고 Claude와 네이버 AI 브리핑은 없다.
+
+**한 주 뒤에 칭찬은 바뀌고 질문은 남았다.** 네이버 AI 탭이 되물은 말 42개 가운데 39개는 다음 주에도 글자까지 같았다. 같은 답의 칭찬은 185문장 가운데 2문장만 그대로였다.
+
+순위표에는 안 나온다. 답의 원문을 두 주 치(2026년 12월 20일 주, 27일 주) 받아 문장마다 견줘야 보인다. 이 웹은 그 질문을 사람에게 돌린다. 매트리스를 고를 때 듣는 「평소 잠잘 때 어떤 점이 가장 불편하신가요?」가 아빠 추천서 끝에 붙어 있다. 그대로 보내면 안부가 된다.
+
+## 열자마자 쓰고, 다시 여는 까닭
+
+- **첫 화면에서 바로 쓴다.** 아빠 추천서 세 줄이 이미 담겨 있다. 로그인도 설치도 없다. 엄마, 팀장님, 신입까지 18명 가운데 누구를 눌러도 세 줄이 그 사람에게 맞게 바뀐다.
+- **보낸 자리에서 다음 추천서가 시작된다.** 다음에 쓸 사람과 날(아빠라면 설날)을 권한다. 휴대폰 달력에 넣으면 그날 아침 9시 알림과 추천서를 쓰는 주소가 일정에 같이 들어간다. 알림이 오면 그 주소를 눌러 다시 쓴다.
+- **월요일마다 새 말이 들어온다.** 「다른 말」을 두 번 누르면 이번 주에 새로 들은 말이 나온다. 딸, 아들, 손주, 제자에게는 미리 골라 둔 말만 내놓는다. 공모전 심사를 하는 1월 12일부터 19일까지는 쉰다.
+- **받은 사람이 다음 사람이 된다.** 받은 글씨를 보면서 답장을 쓴다.
+
+## 휴대폰 화면
+
+![폭 320, 390, 768, 1440에서 연 첫 화면. 휴대폰에서는 냄비를 한 줄로 쌓고, 넓은 화면에서는 글 옆에 놓는다](docs/widths.png)
+
+| 화면 | 큰 물음 | 설명 글 | 가장 낮은 단추 | 옆으로 넘침 |
+|---|---|---|---|---|
+| 320×640 | 42px | 16px | 44px | 0px |
+| 390×844 | 64px | 16px | 44px | 0px |
+| 1440×900 | 106px | 17px | 36px | 0px |
+
+세 화면 모두 첫 냄비의 말과 원문 링크까지 첫 화면에 든다. 폭 195px부터 1920px까지 열한 가지에서 옆으로 넘치지 않는지, 글자를 200%로 키워도 이름이 잘리지 않는지 테스트가 본다. 가장 작은 글도 14px 아래로 내려가지 않는다.
+
+- **순서.** 말하는 차례대로 놓았다. 「아빠는요?」라고 묻고, 뚜껑에 이름을 적고, 냄비 셋에 빌린 말을 한 줄씩 담고, 맨 아래 큰 냄비에 손으로 쓴다.
+- **여백.** 휴대폰 좌우는 20px이다. 말 둘레의 여백은 냄비 폭에 맞춰 늘고 준다. 냄비끼리는 폭의 10.5%를 겹쳐, 카드를 늘어놓지 않고 한 줄로 쌓은 냄비로 보이게 했다.
+- **글꼴.** 세 가지만 쓴다. 냄비에 담는 말과 뚜껑의 이름은 Gowun Batang, 제목은 Hahmlet, 설명은 IBM Plex Sans KR이다.
+- **색.** 옥색 부엌 벽 앞에 꽃무늬 법랑 냄비를 쌓고, 글자와 단추 색은 냄비 테에 맞췄다. 냄비는 Blender로 빚었다. 번지는 배경색, 이모지, 숫자 상자는 쓰지 않는다.
+
+[`first.css`](src/styles/first.css)와 [`site.css`](src/styles/site.css)에서 줄인 것이다.
+
+```css
+:root{--wall:#BDD3CA;--red:#B5382A;--blue:#2C4390;--green:#2C6247;--ink:#1D2C28}
+.punch{--fs:clamp(50px,16.4vw,70px)}       /* 큰 물음 : 휴대폰 폭을 따라간다 */
+.pot+.pot{margin-top:calc(var(--w)*-.105)}  /* 냄비를 겹쳐 쌓는다 */
+@media (max-width:599px) and (max-height:760px){.punch{--fs:clamp(42px,13vw,52px)}}  /* 낮은 휴대폰 */
+@media (min-width:1000px){.stage{display:grid;grid-template-columns:minmax(0,1fr) var(--W)}}  /* PC : 글 옆에 냄비 */
+```
+
+## 주소마다 다른 제목, 설명, 공유 그림
+
+주소 90개가 따로 열린다. 주소마다 제목, 설명, 공유 그림이 모두 다르고, 겹치는 것이 없는지 [테스트](test/site.test.mjs)가 90개를 다 대조한다. 글은 첫 HTML에 들어 있다. `robots.txt`는 모두 열려 있고 [`sitemap.xml`](https://naembido.vercel.app/sitemap.xml)에 90개가 다 있다.
+
+| 주소 | `<title>`의 앞부분(12월 27일 주) | `og:image` |
+|---|---|---|
+| [`/thing/iron-pot/`](https://naembido.vercel.app/thing/iron-pot/) 등 42개 | 무쇠냄비가 AI에게 들은 칭찬 50번 | `thing-iron-pot.png` |
+| [`/to/mom/`](https://naembido.vercel.app/to/mom/) 등 18개 | 엄마 추천서 쓰기, AI가 물건에게 한 말 33줄 | `to-mom.png` |
+| [`/room/kitchen/`](https://naembido.vercel.app/room/kitchen/) 등 8개 | 부엌이 AI에게 들은 칭찬, 100문장에 33번 | `room-kitchen.png` |
+| [`/when/birthday/`](https://naembido.vercel.app/when/birthday/) | 음력 생신 양력 변환, 2027년부터 세 해 | `when-birthday.png` |
+
+## GenRank API를 부르는 곳
+
+- **월요일마다** [`week.yml`](.github/workflows/week.yml)이 아침 9시 30분에 [`week.mjs`](scripts/week.mjs)를 돌린다. `GET /api/v2/questions/results?slugs=…` 질문 43개에 AI 6곳이 한 답의 원문을 받아 칭찬을 세고 건넬 말을 고른다. 결과는 [`data/weeks/`](data/weeks)에 주마다 저장한다.
+- **방문자가 화면을 열 때** `GET /api/v2/questions/{slug}/results` 세 줄이 지금도 그 AI의 답에 있는지 글자까지 맞춰 보고, 칭찬 횟수를 그 답에서 다시 센다. 받은 답은 사흘까지 저장해 두고 쓴다. ([`still.js`](api/still.js))
+
+냄비에 붙는 말은 모두 응답의 `response_text`에서 떼어 온 문장이다. `model_id`는 「AI Claude의 답」, `week_start`는 「12월 27일 주」, `question.slug`는 줄마다 붙은 「GenRank.com 원문」 링크가 된다(주가 지난 말에는 「GenRank.com 질문」이라고 적는다). 첫 화면의 칭찬 횟수를 눌러도 그 답이 모인 GenRank.com의 질문이 열린다. 키는 서버의 환경 변수와 GitHub의 비밀 값에만 두고, 화면으로 내려보내지 않는다.
+
+```json
+{ "question": { "slug": "houseplants-easiest-care-ko" },
+  "responses": [{ "model_id": "anthropic/claude-haiku-5.5", "week_start": "2026-12-27",
+                  "response_text": "… 반음지에서도 버팁니다. …" }] }
+```
+
+답이 3초 넘게 늦으면 「GenRank.com의 답이 늦습니다. 기다리지 말고 쓰셔도 됩니다.」라고 적는다. API 오류면 받아 둔 말을 보여 준다고 알리고 「다시 묻기」를 붙인다. 답이 비었을 때, 한도를 다 썼을 때, 인터넷이 끊겼을 때도 까닭을 따로 적는다.
+
+```sh
+npm run dev      # http://localhost:4173 (Node 22.9 이상)
+npm test         # 테스트 106개
+```
 
 ## 여섯 장면
 
@@ -29,7 +99,7 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 </p>
 
 1. **첫 화면.** 받는 사람 18명 가운데 하나를 고르면 세 줄이 그 사람에게 맞게 바뀐다.
-2. **「다른 말」을 두 번 누르면** 이번 주에 새로 들은 말이 나온다. 「GenRank.com 원문」은 그 말을 한 AI의 답을 연다.
+2. **「다른 말」을 두 번 누르면** 이번 주에 새로 들은 말이 나온다. 「GenRank.com 원문」을 누르면 그 말을 한 AI의 답이 열린다.
 3. **마지막 줄은 손으로 쓴다.** 세 줄이 지금도 GenRank.com에 있는지 확인한 날짜가 바로 위에 뜬다.
 
 <p align="center">
@@ -38,14 +108,9 @@ AI가 물건을 추천하며 쓴 말을 한 글자도 고치지 않고 빌려, �
 <img src="docs/sent.png" width="240" hspace="4" vspace="4" alt="다음에 쓸 사람을 고르고 설날을 달력에 넣는 단추">
 </p>
 
-4. **물어볼 말을 골라 보낸다.** AI가 되물은 말을 사람에게 돌리는 자리다. 휴대폰에서는 공유 창이 뜬다.
+4. **물어볼 말을 보고 보낸다.** 하나가 처음부터 붙어 있고, 바꾸거나 뺄 수 있다. AI가 되물은 말을 사람에게 돌리는 자리다. 휴대폰에서는 공유 창이 뜬다.
 5. **받는 사람이 연다.** 글씨가 쓴 순서대로 다시 써지고, 쓰다가 멈춘 자리에서 멈춘다. 받은 글씨를 보면서 답장도 쓴다.
 6. **보낸 뒤에는** 다음 사람에게 이어 쓰거나 설날과 생신을 휴대폰 달력에 넣는다. 넣어 두면 그날 아침 9시에 알림이 온다.
-
-```sh
-npm run dev      # http://localhost:4173 (Node 22.9 이상)
-npm test         # 테스트 106개
-```
 
 ## 말만 먼저 보고 사람을 떠올린다
 
@@ -56,16 +121,7 @@ npm test         # 테스트 106개
 
 [`/who/`](https://naembido.vercel.app/who/)는 말만 보여 주고 누가 떠오르는지 묻는다. 이름을 누르면 뚜껑이 열리고, 그 말을 들은 물건과 이번 주에 칭찬을 들은 횟수가 나온다. 방금 떠올린 사람의 추천서를 그 말로 시작할 수 있다. 말마다 주소가 따로 있고, 「친구에게 물어보기」로 보내면 미리보기에는 말과 물음표만 뜬다. 물건 이름은 미리 알려 주지 않는다. ([`who.js`](src/pages/who.js))
 
-## GenRank API를 부르는 곳
-
-부르는 코드는 [`scripts/api.mjs`](scripts/api.mjs) 하나에 모았다. 주소는 모두 `https://www.genrank.com/api/v2`로 시작한다.
-
-- **월요일마다** `GET /questions/results?slugs=…` 질문 43개(물건 42, 부모님 돌봄 1)에 AI 6곳이 한 답의 원문을 받아 칭찬을 세고 건넬 말을 고른다. ([`week.mjs`](scripts/week.mjs))
-- **방문자가 첫 화면을 열 때** `GET /questions/{slug}/results` 세 줄이 지금도 그 AI의 답에 있는지 글자까지 맞춰 본다. ([`still.js`](api/still.js))
-- **방문자가 [`/who/`](https://naembido.vercel.app/who/)를 열 때** 같은 주소로 그 물건의 답 여섯 편을 받아, 칭찬 횟수를 그 자리에서 센다. 첫 화면의 「무쇠냄비를 50번, 화분을 41번」도 세 줄을 확인하며 받은 답에서 다시 센 수다. 답이 덜 왔거나 새 주의 답이면 월요일에 센 수를 그대로 둔다. ([`src/app/still.js`](src/app/still.js))
-- **`npm run check`를 돌리면** `GET /questions/{slug}/results?week=…` 빌린 말 전부를 그 주의 답과 다시 대조한다.
-
-### 「반음지에서도 버팁니다.」가 화면에 오기까지
+## 「반음지에서도 버팁니다.」가 화면에 오기까지
 
 첫 냄비의 말도 지어낸 것이 아니라 API 응답에서 떼어 온 문장이다. 차례대로 따라가면 이렇다.
 
@@ -98,7 +154,9 @@ npm test         # 테스트 106개
 { "at": "2026-12-30", "week": "2026-12-27", "lines": { "Ik9B": "same" }, "answers": 6, "praise": 41 }
 ```
 
-### 월요일마다 새 주를 받아 저장한다
+방문자가 [`/who/`](https://naembido.vercel.app/who/)를 열 때도 같은 주소로 그 물건의 답 여섯 편을 받아, 칭찬 횟수를 그 자리에서 센다. 답이 덜 왔거나 새 주의 답이면 월요일에 센 수를 그대로 둔다. ([`src/app/still.js`](src/app/still.js)) 부르는 코드는 [`scripts/api.mjs`](scripts/api.mjs) 하나에 모았고, 주소는 모두 `https://www.genrank.com/api/v2`로 시작한다. `npm run check`를 돌리면 `GET /questions/{slug}/results?week=…`로 빌린 말 전부를 그 주의 답과 다시 대조한다.
+
+## 월요일마다 새 주를 받아 저장한다
 
 [`week.yml`](.github/workflows/week.yml)이 한국 시간 월요일 아침 9시 30분에 [`week.mjs`](scripts/week.mjs)를 돌린다. 새 답을 세어 `data/`에 저장하고, 테스트 106개를 통과하면 커밋한다. 커밋이 올라가면 웹이 새 숫자로 다시 지어진다.
 
@@ -121,21 +179,9 @@ write(`asks/${w}.json`, askBook(w, answers));                  // AI가 되물�
 write(`fresh/${week}.json`, pickFresh(now));                   // 새로 빌릴 말
 ```
 
-저장해 둔 것은 [`data/weeks/`](data/weeks)(12월 20일 주, 27일 주), [`data/asks/`](data/asks), [`data/fresh/`](data/fresh)에 있다. 방문자가 부르는 서버 함수도 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 저장해 두고 쓴다. ([`still.js`](api/still.js)의 `keepFor`)
+저장해 둔 것은 [`data/weeks/`](data/weeks)(12월 20일 주, 27일 주), [`data/asks/`](data/asks), [`data/fresh/`](data/fresh)에 있다. 방문자가 부르는 서버 함수도 받은 답을 다음 일요일 정오까지, 길어야 사흘 동안 저장해 두고 쓴다. 그 기한이 지나고 하루 안에 온 사람에게는 저장한 답을 먼저 보여 주면서 새로 받는다. ([`still.js`](api/still.js)의 `keepFor`)
 
-## 주소마다 다른 화면
-
-주소 90개가 따로 열리고 제목과 설명이 저마다 다르다. 공유 그림도 89장을 따로 그렸다. 글은 첫 HTML에 들어 있어서 자바스크립트를 꺼도 읽힌다. ([`sitemap.xml`](https://naembido.vercel.app/sitemap.xml))
-
-| 주소 | 그 주소의 제목(12월 27일 주, 뒤에 붙는 「 : 냄비도 듣는 칭찬」은 뺐다) |
-|---|---|
-| [`/thing/iron-pot/`](https://naembido.vercel.app/thing/iron-pot/)<br>질문마다 하나, 42개 | 무쇠냄비가 AI에게 들은 칭찬 50번, 「오래 쓰기 좋은 무쇠냄비나 주물냄비 추천해 줘」 |
-| [`/room/kitchen/`](https://naembido.vercel.app/room/kitchen/)<br>분야를 묶은 방 8개 | 부엌이 AI에게 들은 칭찬, 100문장에 33번 |
-| [`/to/mom/`](https://naembido.vercel.app/to/mom/)<br>받는 사람 18명 | 엄마 추천서 쓰기, AI가 물건에게 한 말 33줄 |
-| [`/when/new-year/`](https://naembido.vercel.app/when/new-year/)<br>건넬 날 8개 | 새해와 설날 추천서, 할머니와 할아버지께 건넬 말 |
-| [`/when/birthday/`](https://naembido.vercel.app/when/birthday/) | 음력 생신 양력 변환, 2027년부터 세 해 |
-| [`/who/`](https://naembido.vercel.app/who/)<br>말마다 하나, 6개 | 「반음지에서도 버팁니다.」 누가 떠오르세요? |
-| [`/found/`](https://naembido.vercel.app/found/) | AI는 똑같은 칭찬을 두 물건에게 하지 않았습니다 |
+## 주소를 짓는 코드
 
 쪽은 자료 한 줄마다 하나씩 짓는다. 물건이 늘면 주소도 저절로 는다.
 
@@ -155,7 +201,7 @@ shell(ctx, {
 });
 ```
 
-그렇게 나온 세 주소의 머리다. 지금 배포된 HTML과 같다.
+그렇게 나온 세 주소의 머리다. 12월 27일 주의 숫자로 지은 HTML에서 옮겼다.
 
 ```html
 <!-- https://naembido.vercel.app/thing/iron-pot/ -->
@@ -174,7 +220,7 @@ shell(ctx, {
 <meta property="og:image" content="https://naembido.vercel.app/og/to-mom.png">
 ```
 
-[`site.test.mjs`](test/site.test.mjs)의 「쪽마다 제목과 설명이 다르고 큰 제목은 하나다」가 90개 모두를 대조한다. `robots.txt`는 모두 열어 두었고 [`sitemap.xml`](https://naembido.vercel.app/sitemap.xml)에 90개가 다 있다. 받는 사람의 화면(`/r/dad/`)만 검색에서 뺐다. 남에게 온 추천서를 여는 자리라서 그렇다.
+[`site.test.mjs`](test/site.test.mjs)의 「쪽마다 제목과 설명과 공유 그림이 다르고 큰 제목은 하나다」가 90개 모두를 대조한다. 받는 사람의 화면(`/r/dad/`)만 검색에서 뺐다. 남에게 온 추천서를 여는 자리라서 그렇다.
 
 <p align="center">
 <img src="docs/thing.png" width="240" hspace="4" vspace="4" alt="/thing/iron-pot/ : 무쇠냄비가 이번 주 칭찬을 50번 들었다는 화면">
@@ -188,17 +234,9 @@ shell(ctx, {
 |---|---|
 | ![무쇠냄비 화면을 공유할 때 뜨는 그림](public/og/thing-iron-pot.png) | ![세어 본 결과를 공유할 때 뜨는 그림](public/og/found.png) |
 
-## 휴대폰 화면
+## 냄비를 그린 방법과 색
 
-![폭 320, 390, 768, 1440에서 연 첫 화면. 휴대폰과 태블릿에서는 글 아래에 냄비를 쌓고, 넓은 화면에서는 글 옆에 놓는다](docs/widths.png)
-
-| 화면 | 큰 물음 | 가장 낮은 단추 | 옆으로 넘침 |
-|---|---|---|---|
-| 320×640 | 42px | 44px | 0px |
-| 390×844 | 64px | 44px | 0px |
-| 1440×900 | 106px | 36px | 0px |
-
-옥색 부엌 벽 앞에 꽃무늬 법랑 냄비를 쌓았다. 글자와 단추의 색은 냄비의 테에 맞췄다. ([`first.css`](src/styles/first.css))
+엄지로 내려가며 읽도록 냄비를 한 줄로 쌓았다. 냄비와 물건 그림은 모두 이 웹에만 쓰려고 만들었다. 냄비는 Blender로 빚어서 찍었고([`src/pots/`](src/pots)), 물건은 SVG로 그렸다([`src/art/`](src/art)). 냄비 그림은 가운데 열 줄만 늘어나서, 말이 길어지면 냄비가 깊어질 뿐 테와 손잡이는 찌그러지지 않는다.
 
 ```css
 :root{
@@ -212,11 +250,17 @@ shell(ctx, {
 }
 ```
 
-정보는 말하는 차례대로 놓는다. 「아빠는요?」라고 묻고, 뚜껑에 받는 사람의 이름을 적고, 냄비 세 개에 빌린 말을 한 줄씩 담고, 맨 아래 큰 냄비에 손으로 쓴다. 색이 번지는 배경, 이모지, 숫자 상자를 늘어놓은 격자는 쓰지 않는다. 냄비와 물건 그림은 모두 이 웹에만 쓰려고 만들었다. 냄비는 Blender로 빚어서 찍었고([`src/pots/`](src/pots)), 물건은 SVG로 그렸다([`src/art/`](src/art)). 냄비 그림은 가운데 열 줄만 늘어나서, 말이 길어지면 냄비가 깊어질 뿐 테와 손잡이는 찌그러지지 않는다.
+## 되물은 말과 똑같은 칭찬
 
-세 화면 모두 첫 냄비의 말과 원문 링크까지 첫 화면에 든다. 설명 글은 휴대폰에서 16px, PC에서 17px이고, 가장 작은 글도 14px 아래로 내려가지 않는다. 엄지로 내려가며 읽도록 냄비를 한 줄로 쌓고, 폭 1000px부터 글과 나란히 놓는다. 폭 195px부터 1920px까지 열한 가지에서 옆으로 넘치지 않는지, 글자를 200%로 키워도 이름이 잘리지 않는지 테스트가 본다. AI에게서 빌린 말은 Gowun Batang, 제목은 Hahmlet, 설명은 IBM Plex Sans KR이다. 빌린 말 셋은 Gowun Batang으로, 누가 언제 한 말인지는 IBM Plex Sans KR로 적어서 한 냄비 안에서 둘이 갈린다.
+| GenRank.com의 질문 | 네이버 AI 탭이 되물은 말 |
+|---|---|
+| [가장 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/mattresses-overall-ko#model-answers) | 평소 잠잘 때 어떤 점이 가장 불편하신가요? |
+| [발 편한 등산화 추천해 줘](https://www.genrank.com/ko-kr/q/sports-camping-best-general-4#model-answers) | 주로 어떤 산행을 하시나요? |
+| [성북 카페 추천해 줘](https://www.genrank.com/ko-kr/q/places-cafes--seoul-seongbuk#model-answers) | 누구와 함께 가시나요? |
 
-## 답을 세어 보고 알게 된 사실
+맨 위에 적은 42개, 39개, 2문장은 2026년 12월 20일 주와 27일 주의 답을 문장까지 나눠 견준 결과다. 물음표가 붙은 말만 셌고 「예산을 알려 주세요」 같은 부탁은 뺐다. 센 코드는 [`ask.js`](src/weekly/ask.js), 되물은 말 42개와 센 값은 [`data/asks/`](data/asks)에 있다.
+
+[`/found/`](https://naembido.vercel.app/found/)나 추천서 끝의 쪽지에서 질문을 고르면 받는 사람의 화면에 그 질문이 함께 뜬다.
 
 **AI는 똑같은 칭찬을 두 물건에게 하지 않았다.** 2026년 12월 27일 주에 AI 6곳이 물건 42가지를 추천한 답은 4,842문장이다. 그 문장을 띄어쓰기와 문장부호를 빼고 서로 견줬다.
 
@@ -225,30 +269,15 @@ shell(ctx, {
 | 칭찬 | 1,800 | **0** |
 | 안내와 나머지 말 | 3,042 | 17가지가 84번 나옴 |
 
-돌려 쓴 말 가운데 가장 흔한 것은 「AI 답변으로 정확하지 않은 정보가 포함될 수 있어요.」이다. 네이버 AI 탭이 물건 42가지의 답에 다 붙여서 84번 가운데 42번을 차지한다. 칭찬은 같은 물건을 추천한 AI끼리도 겹치지 않았다. 칭찬인지는 점수표가 가르니 겹친 17가지를 모두 읽어 봤고, 제목과 안내, 되묻는 말뿐이었다(`twins.said`). 문장을 더 잘게 나누고 짧은 말까지 넣어 다시 세어도 겹친 칭찬은 없었다. 한 주 전 답에서도 칭찬 1,815문장에 겹친 것이 없었다. 문장을 통째로 견준 결과라서 「무난한 선택」 같은 짧은 조각은 여러 물건이 함께 들었다. 센 코드는 [`measure.js`](src/weekly/measure.js)의 `shared`, 센 값은 [`data/weeks/`](data/weeks)의 `twins`에 있다. 겹치는 칭찬이 하나라도 나오는 주에는 [`/found/`](https://naembido.vercel.app/found/)의 제목이 저절로 바뀐다.
-
-**네이버 AI 탭에 물건 42가지를 추천해 달라고 했더니 42번 다 되물었다.** 다른 AI는 거의 묻지 않는다. 되물은 답은 Google AI 개요 41편 가운데 5편, ChatGPT 42편 가운데 4편, Gemini 42편 가운데 1편이고, Claude와 네이버 AI 브리핑에는 없다.
-
-**한 주 뒤에 칭찬은 바뀌고 질문은 남았다.** 되물은 말 42개 가운데 39개는 다음 주에도 글자까지 같았다. 같은 답에 든 칭찬은 185문장 가운데 2문장만 그대로였다.
-
-| GenRank.com의 질문 | 네이버 AI 탭이 되물은 말 |
-|---|---|
-| [가장 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/mattresses-overall-ko#model-answers) | 평소 잠잘 때 어떤 점이 가장 불편하신가요? |
-| [발 편한 등산화 추천해 줘](https://www.genrank.com/ko-kr/q/sports-camping-best-general-4#model-answers) | 주로 어떤 산행을 하시나요? |
-| [성북 카페 추천해 줘](https://www.genrank.com/ko-kr/q/places-cafes--seoul-seongbuk#model-answers) | 누구와 함께 가시나요? |
-
-2026년 12월 20일 주와 27일 주의 답을 문장까지 나눠 견준 결과다. 물음표가 붙은 말만 셌고 「예산을 알려 주세요」 같은 부탁은 뺐다. 순위표에는 안 나오는 사실이라 답의 원문을 두 주 치 받아야 보인다. 센 코드는 [`ask.js`](src/weekly/ask.js), 되물은 말 42개와 센 값은 [`data/asks/`](data/asks)에 있다.
-
-서비스에서는 이 질문을 사람에게 돌린다. 매트리스를 고를 때 듣는 질문도 아빠에게 하면 안부가 된다. [`/found/`](https://naembido.vercel.app/found/)나 추천서 끝의 쪽지에서 질문을 고르면 받는 사람의 화면에 그 질문이 함께 뜬다.
+돌려 쓴 말 가운데 가장 흔한 것은 「AI 답변으로 정확하지 않은 정보가 포함될 수 있어요.」이다. 네이버 AI 탭이 물건 42가지의 답에 다 붙여서 84번 가운데 42번을 차지한다. 칭찬은 같은 물건을 추천한 AI끼리도 겹치지 않았다(이것만 저장소의 코드 밖에서 따로 셌다). 칭찬인지는 글자 조각마다 점수를 매긴 표(아래 「칭찬을 세는 방법」)가 가르니 겹친 17가지를 모두 읽어 봤고, 제목과 안내, 되묻는 말뿐이었다(`twins.said`). 한 주 전 답에서도 칭찬 1,815문장에 겹친 것이 없었다. 문장을 통째로 견준 결과라서 「무난한 선택」 같은 짧은 조각은 여러 물건이 함께 들었다. 센 코드는 [`measure.js`](src/weekly/measure.js)의 `shared`, 센 값은 [`data/weeks/`](data/weeks)의 `twins`에 있다. 겹치는 칭찬이 하나라도 나오는 주에는 [`/found/`](https://naembido.vercel.app/found/)에서 이 이야기가 저절로 빠진다.
 
 <p align="center">
-<img src="docs/found.png" width="240" hspace="4" vspace="4" alt="AI는 똑같은 칭찬을 두 물건에게 하지 않았습니다라는 제목 아래, 물건 일곱 가지가 저마다 다르게 들은 칭찬과 모두 똑같이 들은 안내문을 나란히 놓은 표">
+<img src="docs/found.png" width="240" hspace="4" vspace="4" alt="네이버 AI 탭에 물건 42가지를 물었더니 42번 다 되물었습니다라는 제목 아래, 물음표 마흔두 개와 다른 AI 다섯 곳이 되물은 수를 나란히 놓은 화면">
 <img src="docs/weekly.png" width="240" hspace="4" vspace="4" alt="같은 질문인데 한 주 만에 칭찬이 베이커리 카페는 26번에서 44번으로 늘고 청소기는 59번에서 37번으로 줄었다는 화면">
 <img src="docs/fresh.png" width="240" hspace="4" vspace="4" alt="이번 주에 새로 들은 말로 추천서를 시작하는 화면">
 </p>
 
-같은 답 251편에서 「아빠」와 「고맙다」는 한 번도 안 나왔다. 부모님을 모시고 갈 식당을 물은 답 6편에는 칭찬이 37문장 있는데, 부모님을 칭찬한 문장은 없었다.
-
+12월 27일 주의 답 251편에서 「아빠」와 「고맙다」는 한 번도 안 나왔다. 부모님을 모시고 갈 식당을 물은 답 6편에는 칭찬이 37문장 있는데, 부모님을 칭찬한 문장은 없었다.
 
 ## 답이 늦거나, 비었거나, 안 올 때
 
@@ -280,7 +309,7 @@ shell(ctx, {
 
 위 상황은 [`test/browser.py`](test/browser.py)가 브라우저에서 만들어 보고 확인한다(테스트 84개). 그림도 테스트용 응답으로 찍었다. 서버 쪽 응답은 [`still.test.mjs`](test/still.test.mjs)가 본다.
 
-키는 서버의 환경 변수에만 있다. 화면은 `/api/still/?thing=plant`만 부르고, 물은 날짜와 측정 주, 그리고 줄마다 `same`(그대로 있음), `gone`(사라짐), `silent`(그 AI의 답이 비었음) 가운데 하나, 받은 답의 수와 거기서 센 칭찬의 수가 돌아온다. 답의 원문은 내보내지 않는다.
+키는 화면으로 내려가지 않는다. 화면은 `/api/still/?thing=plant`만 부르고, 물은 날짜와 측정 주, 그리고 줄마다 `same`(그대로 있음), `gone`(사라짐), `silent`(그 AI의 답이 비었음) 가운데 하나, 받은 답의 수와 거기서 센 칭찬의 수가 돌아온다. 답의 원문은 내보내지 않는다.
 
 ```sh
 npm run dev -- 4174       # 4173번을 이미 쓰고 있을 때
@@ -375,7 +404,7 @@ test/         단위 테스트와 브라우저 테스트
 
 - 코드와 그림은 [MIT](LICENSE)다. 빌린 말은 GenRank.com이 모은 AI의 답에서 가져온 것이고, 점수표(`praise.json`, `lend.json`)는 그 답에서 배운 것이라 여기에 들지 않는다. 다시 쓰려면 [GenRank.com 약관의 데이터 조항](https://www.genrank.com/terms#data-license)과 그 답을 쓴 AI 서비스의 약관을 따른다. 파일마다 어느 쪽인지는 [`NOTICE`](NOTICE)에 적었다.
 - 글꼴은 [Hahmlet](https://github.com/hyper-type/hahmlet), [Gowun Batang](https://github.com/yangheeryu/Gowun-Batang), [IBM Plex Sans KR](https://github.com/IBM/plex)(셋 다 SIL OFL 1.1)에서 필요한 글자만 남기고 이름을 바꿨다. ([`OFL.txt`](public/fonts/OFL.txt))
-- 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼다. OpenAI Codex는 주제 후보와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼다. 냄비 그림은 Claude Code가 짠 코드로 Blender에서 만들었다. 시연 영상의 소리도 코드로 만들었다.
+- 기획, 코드, 그림, 글, 시연 영상에 Claude Code를 썼다. OpenAI Codex는 주제 후보와 심사, 빌릴 말 고르기, 문장의 칭찬 판정, 검토에, Gemini는 주제 심사와 레퍼런스 찾기, 검토에 썼다. 냄비 그림은 Claude Code가 짠 코드로 Blender에서 만들었다. 시연 영상의 냄비는 three.js(MIT)로 움직였고, 소리도 코드로 만들었다.
 - 그림 속 추천서의 이름과 사연, 「고마워요」 글씨는 지어낸 것이다.
 
 출처: GenRank.com. GenRank.com 개발·영상 공모전 2027의 개발 트랙에 내려고 만들었다. GenRank.com이 추천하거나 보증하는 작품이 아니고, 물건이나 사람의 순위와 품질을 매기지 않는다.

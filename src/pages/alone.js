@@ -1,4 +1,4 @@
-// 두 물건이 글자까지 똑같이 들은 칭찬이 하나도 없는 주에만 맨 앞에 세우는 이야기. 하나라도 나온 주에는 null 이고, 되물은 이야기가 다시 맨 앞에 온다.
+// 두 물건이 글자까지 똑같이 들은 칭찬이 하나도 없는 주에만 적는 이야기. 하나라도 나온 주에는 null 이다. 되물은 이야기(asked.js) 다음에 놓고, 그 이야기가 없는 주에는 맨 앞에 선다.
 import { esc, genrank, num } from '../lib/html.js';
 import { josa } from '../lib/josa.js';
 import { praiseJudge } from '../weekly/praise.js';

@@ -73,7 +73,7 @@ ${list([
 <p><small>${fullDay(since)}부터 적용합니다. 2026년 12월 29일에 「페이지를 열면 저절로 남는 것」에 물건 이름과 질문 번호, 설날 같은 날의 달력 파일 이름을, 「이 기기에 적어 두는 것」에 질문과 답장할 때 받은 글을 더했습니다. ${fullDay(CHANGED)}에는 「누가 떠오르세요?」에서 서버로 가는 물건 이름과 말의 번호를 더했습니다.</small></p>`,
   });
   return shell(ctx, {
-    path: 'privacy/', title: `개인정보 처리방침 : ${BRAND}`, og: 'how', body,
+    path: 'privacy/', title: `개인정보 처리방침 : ${BRAND}`, og: 'privacy', body,
     description: '추천서에 쓴 글과 이름은 우리 서버로 오지 않습니다. 페이지를 열 때 서버에 남는 접속 기록과 이 기기에 적어 두는 것을 하나씩 적었습니다.',
   });
 }
